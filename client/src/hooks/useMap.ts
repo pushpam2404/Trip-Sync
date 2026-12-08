@@ -79,7 +79,7 @@ export function useMap({ containerId, route, waypoints, position }: UseMapOption
       }),
     );
     const first = route.path[0];
-    const last = route.path[route.path.length - 1];
+    const last = route.path.at(-1) ?? first;
     next.push(new window.mappls.Marker({ map: instance, position: first, icon_url: pin('#fafaf7') }));
     next.push(new window.mappls.Marker({ map: instance, position: last, icon_url: pin('#f4c20d') }));
     for (const w of waypoints) {

@@ -99,7 +99,7 @@ describe('parseRoute', () => {
   it('falls back to the start, the step points and the end when there is no geometry', () => {
     const route = parseRoute({ legs: [leg(5000, 400)] }, pune, mumbai);
     expect(route?.path[0]).toEqual(pune);
-    expect(route?.path[route.path.length - 1]).toEqual(mumbai);
+    expect(route?.path.at(-1)).toEqual(mumbai);
     expect(route?.steps[0].location).toEqual({ lat: 18.45, lng: 73.85 });
     expect(route?.steps[0].maneuver).toBe('left');
   });

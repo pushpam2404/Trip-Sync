@@ -49,10 +49,10 @@ export function Sheet({ open, onClose, title, children, focusKey }: SheetProps) 
       const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
       if (items.length === 0) { return; }
       const firstItem = items[0];
-      const lastItem = items[items.length - 1];
+      const lastItem = items.at(-1);
       if (event.shiftKey && document.activeElement === firstItem) {
         event.preventDefault();
-        lastItem.focus();
+        lastItem?.focus();
       } else if (!event.shiftKey && document.activeElement === lastItem) {
         event.preventDefault();
         firstItem.focus();
