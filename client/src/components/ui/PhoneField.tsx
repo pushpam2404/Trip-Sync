@@ -23,7 +23,7 @@ export function PhoneField({ value, onChange, showError = false }: PhoneFieldPro
           inputMode="numeric"
           autoComplete="tel-national"
           value={value}
-          onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 10))}
+          onChange={(e) => onChange(e.target.value.replaceAll(/\D/g, '').slice(0, 10))}
           onBlur={() => setTouched(true)}
           placeholder="98765 43210"
           aria-invalid={!!error}

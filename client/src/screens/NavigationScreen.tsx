@@ -118,7 +118,7 @@ export default function NavigationScreen() {
               </span>
               <div className="min-w-0 flex-1" aria-live="polite">
                 <p className="font-display text-2xl font-semibold leading-tight tnum">{toNextTurn}</p>
-                <p className="truncate text-ink-soft">{step.instruction.replace(/<[^>]*>/g, '')}</p>
+                <p className="truncate text-ink-soft">{step.instruction.replaceAll(/<[^>]*>/g, '')}</p>
               </div>
             </>
           ) : routeError ? (

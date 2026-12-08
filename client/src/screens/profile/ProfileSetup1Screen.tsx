@@ -69,7 +69,7 @@ export default function ProfileSetup1Screen() {
             id="name"
             className="input"
             value={name}
-            onChange={(e) => setName(e.target.value.replace(/[^a-zA-Z\s]/g, ''))}
+            onChange={(e) => setName(e.target.value.replaceAll(/[^a-zA-Z\s]/g, ''))}
             autoComplete="name"
             maxLength={50}
             placeholder="Asha Rao"

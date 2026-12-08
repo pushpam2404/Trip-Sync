@@ -77,7 +77,7 @@ export const formatDuration = (seconds: number): string => {
 
 // ─── Search ───
 
-const plain = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const plain = (text: string) => text.normalize('NFD').replaceAll(/[\u0300-\u036f]/g, '');
 
 const remember = (name: string, address: string, lat: number, lng: number): PlaceSuggestion => {
   const placeId = `${lat},${lng}`;

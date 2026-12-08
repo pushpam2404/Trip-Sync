@@ -22,7 +22,7 @@ export function StepList({ steps, current }: { steps: RouteStep[]; current?: num
             <span className={`grid size-10 shrink-0 place-items-center rounded-[var(--radius-control)] ${active ? 'bg-ink text-bg' : 'bg-raised text-ink-soft'}`}>
               <Icon className="size-5" aria-hidden="true" />
             </span>
-            <span className="min-w-0 flex-1 leading-snug">{step.instruction.replace(/<[^>]*>/g, '')}</span>
+            <span className="min-w-0 flex-1 leading-snug">{step.instruction.replaceAll(/<[^>]*>/g, '')}</span>
             <span className="tnum shrink-0 text-sm text-ink-muted">{formatDistance(step.distance)}</span>
           </li>
         );

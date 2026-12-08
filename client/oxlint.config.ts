@@ -36,7 +36,6 @@ export default defineConfig({
     'unicorn/prefer-at': 'off',
     'unicorn/prefer-dom-node-append': 'off',
     'unicorn/prefer-single-call': 'off',
-    'unicorn/prefer-string-replace-all': 'off',
   },
   overrides: [
     {
