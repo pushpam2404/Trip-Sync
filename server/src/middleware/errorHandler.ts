@@ -27,7 +27,7 @@ export const errorHandler = (err: any, _req: Request, res: Response, _next: Next
     if (err?.type === 'entity.parse.failed') {
         return res.status(400).json({ success: false, message: 'Malformed JSON body' });
     }
-    if (err?.code === 11000) {
+    if (err?.code === 11_000) {
         return res.status(409).json({ success: false, message: 'That value is already in use' });
     }
     console.error('Unhandled error:', err);

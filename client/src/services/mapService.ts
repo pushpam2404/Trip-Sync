@@ -24,7 +24,7 @@ const nominatim = <T>(path: string, params: Record<string, string | number>): Pr
     // The public server is sometimes slow for a few seconds; one retry covers it.
     for (let attempt = 0; ; attempt++) {
       try {
-        const res = await axios.get(`${NOMINATIM}${path}`, { params: { format: 'jsonv2', ...params }, timeout: 15000 });
+        const res = await axios.get(`${NOMINATIM}${path}`, { params: { format: 'jsonv2', ...params }, timeout: 15_000 });
         return res.data as T;
       } catch (err) {
         if (attempt >= 1) { throw err; }
@@ -65,7 +65,7 @@ export const calculateDistance = (a: LatLng, b: LatLng): number => {
 };
 
 export const formatDistance = (metres: number): string =>
-  metres < 1000 ? `${Math.round(metres)} m` : `${(metres / 1000).toFixed(metres < 10000 ? 1 : 0)} km`;
+  metres < 1000 ? `${Math.round(metres)} m` : `${(metres / 1000).toFixed(metres < 10_000 ? 1 : 0)} km`;
 
 export const formatDuration = (seconds: number): string => {
   const minutes = Math.max(1, Math.round(seconds / 60));
@@ -308,7 +308,7 @@ export const getDirections = async (
     const chain = [start, ...waypoints, end].map((p) => `${p.lng},${p.lat}`).join(';');
     const res = await axios.get(`${OSRM}/${chain}`, {
       params: { overview: 'full', steps: 'true', geometries: 'polyline' },
-      timeout: 15000,
+      timeout: 15_000,
     });
 
     return parseRoute(res.data?.routes?.[0], start, end);

@@ -87,7 +87,7 @@ const run = async () => {
         process.exit(1);
     }
 
-    await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 15000 });
+    await mongoose.connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 15_000 });
 
     for (const demo of DEMO_USERS) {
         let user = await User.findOne({ phone: demo.phone });

@@ -25,7 +25,7 @@ describe('formatDistance and formatDuration', () => {
   it('switches from metres to kilometres at 1000 m', () => {
     expect(formatDistance(640)).toBe('640 m');
     expect(formatDistance(1500)).toBe('1.5 km');
-    expect(formatDistance(121400)).toBe('121 km');
+    expect(formatDistance(121_400)).toBe('121 km');
   });
 
   it('formats minutes, whole hours and hours with minutes', () => {
@@ -84,15 +84,15 @@ describe('parseRoute', () => {
   });
 
   it('sums the legs when the route has waypoints and no totals', () => {
-    const route = parseRoute({ legs: [leg(40000, 3000), leg(60000, 4000)] }, pune, mumbai);
-    expect(route?.distance).toBe(100000);
+    const route = parseRoute({ legs: [leg(40_000, 3000), leg(60_000, 4000)] }, pune, mumbai);
+    expect(route?.distance).toBe(100_000);
     expect(route?.duration).toBe(7000);
     expect(route?.steps).toHaveLength(2);
   });
 
   it('prefers the route totals and decodes its geometry', () => {
-    const route = parseRoute({ distance: 121400, duration: 8940, geometry: polyline.encode([[18.5, 73.8], [17.9, 73.6]]), legs: [leg(1, 1)] }, pune, mumbai);
-    expect(route?.distance).toBe(121400);
+    const route = parseRoute({ distance: 121_400, duration: 8940, geometry: polyline.encode([[18.5, 73.8], [17.9, 73.6]]), legs: [leg(1, 1)] }, pune, mumbai);
+    expect(route?.distance).toBe(121_400);
     expect(route?.path).toHaveLength(2);
   });
 
