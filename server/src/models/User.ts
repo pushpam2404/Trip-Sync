@@ -27,7 +27,7 @@ const vehicleSchema = new mongoose.Schema<IVehicle>(
     { _id: false },
 );
 
-const userSchema = new mongoose.Schema<IUser, Model<IUser, {}, UserMethods>, UserMethods>(
+const userSchema = new mongoose.Schema<IUser, Model<IUser, Record<never, never>, UserMethods>, UserMethods>(
     {
         name: { type: String, required: true, trim: true },
         phone: { type: String, required: true, unique: true },
