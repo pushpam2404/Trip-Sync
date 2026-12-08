@@ -1,6 +1,6 @@
 import type { SavedRoute, Trip, TripDetails, WaypointStop } from '../types';
 
-export type NewTrip = TripDetails & { duration?: string; stops: WaypointStop[] };
+export type NewTrip = TripDetails & { duration?: string; stops: Array<WaypointStop> };
 
 const formatDate = (value: string | Date): string =>
   new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });

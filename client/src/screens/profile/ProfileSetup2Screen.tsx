@@ -12,8 +12,8 @@ function PlateInputs({
   showErrors,
 }: {
   title: string;
-  values: string[];
-  onChange: (next: string[]) => void;
+  values: Array<string>;
+  onChange: (next: Array<string>) => void;
   showErrors: boolean;
 }) {
   if (values.length === 0) { return null; }
@@ -44,8 +44,8 @@ function PlateInputs({
 
 export default function ProfileSetup2Screen() {
   const { profileSetupData, hasPendingSignup, completeProfileSetup, isLoading } = useAuth();
-  const [twoWheelers, setTwoWheelers] = useState<string[]>(() => Array(profileSetupData?.numTwoWheelers ?? 0).fill(''));
-  const [fourWheelers, setFourWheelers] = useState<string[]>(() => Array(profileSetupData?.numFourWheelers ?? 0).fill(''));
+  const [twoWheelers, setTwoWheelers] = useState<Array<string>>(() => Array(profileSetupData?.numTwoWheelers ?? 0).fill(''));
+  const [fourWheelers, setFourWheelers] = useState<Array<string>>(() => Array(profileSetupData?.numFourWheelers ?? 0).fill(''));
   const [error, setError] = useState('');
   const [attempted, setAttempted] = useState(false);
 
@@ -54,7 +54,7 @@ export default function ProfileSetup2Screen() {
   const hasVehicles = twoWheelers.length + fourWheelers.length > 0;
   const allFilled = [...twoWheelers, ...fourWheelers].every((reg) => reg.trim() !== '');
 
-  const finish = async (vehicles: { twoWheelers: string[]; fourWheelers: string[] }) => {
+  const finish = async (vehicles: { twoWheelers: Array<string>; fourWheelers: Array<string> }) => {
     setError('');
     const result = await completeProfileSetup(vehicles);
     if (!result.success) { setError(result.message ?? 'Could not create your account.'); }

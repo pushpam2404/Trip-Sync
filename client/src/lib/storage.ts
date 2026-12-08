@@ -43,9 +43,9 @@ function readJson<T>(key: string, fallback: T, getArea: () => Storage = () => lo
   }
 }
 
-function readJsonArray<T>(key: string, getArea: () => Storage = () => localStorage): T[] {
+function readJsonArray<T>(key: string, getArea: () => Storage = () => localStorage): Array<T> {
   const parsed = readJson<unknown>(key, [], getArea);
-  return Array.isArray(parsed) ? (parsed as T[]) : [];
+  return Array.isArray(parsed) ? (parsed as Array<T>) : [];
 }
 
 function writeJson(key: string, value: unknown, getArea: () => Storage = () => localStorage): void {
@@ -79,23 +79,23 @@ export function writeTheme(theme: Theme): void {
   writeRaw(KEYS.theme, theme);
 }
 
-export function readCachedTrips(): Trip[] {
+export function readCachedTrips(): Array<Trip> {
   return readJsonArray<Trip>(KEYS.trips);
 }
 
-export function writeCachedTrips(trips: Trip[]): void {
+export function writeCachedTrips(trips: Array<Trip>): void {
   writeJson(KEYS.trips, trips);
 }
 
-export function readCachedRoutes(): SavedRoute[] {
+export function readCachedRoutes(): Array<SavedRoute> {
   return readJsonArray<SavedRoute>(KEYS.savedRoutes);
 }
 
-export function writeCachedRoutes(routes: SavedRoute[]): void {
+export function writeCachedRoutes(routes: Array<SavedRoute>): void {
   writeJson(KEYS.savedRoutes, routes);
 }
 
-export function readChatCache<T>(): T[] {
+export function readChatCache<T>(): Array<T> {
   return readJsonArray<T>(KEYS.chat, () => sessionStorage);
 }
 

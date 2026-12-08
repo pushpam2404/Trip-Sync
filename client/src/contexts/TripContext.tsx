@@ -14,8 +14,8 @@ import { readCachedRoutes, readCachedTrips, writeCachedRoutes, writeCachedTrips 
 export type { NewTrip };
 
 interface TripContextValue {
-  trips: Trip[];
-  savedRoutes: SavedRoute[];
+  trips: Array<Trip>;
+  savedRoutes: Array<SavedRoute>;
   /** True until the first load finishes. */
   isLoading: boolean;
   /** Set when the first load failed and there was no cached copy to show. */
@@ -35,8 +35,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
   const notify = useToast();
 
-  const [trips, setTrips] = useState<Trip[]>([]);
-  const [savedRoutes, setSavedRoutes] = useState<SavedRoute[]>([]);
+  const [trips, setTrips] = useState<Array<Trip>>([]);
+  const [savedRoutes, setSavedRoutes] = useState<Array<SavedRoute>>([]);
   const [isLoading, setIsLoading] = useState(isAuthenticated);
   const [loadError, setLoadError] = useState<string | null>(null);
 

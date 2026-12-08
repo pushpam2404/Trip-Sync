@@ -25,7 +25,7 @@ interface AddStopSheetProps {
 export function AddStopSheet({ open, onClose, around, onAdd }: AddStopSheetProps) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string | null>(null);
-  const [results, setResults] = useState<(NearbyPlace & { metres: number })[] | null>(null);
+  const [results, setResults] = useState<Array<NearbyPlace & { metres: number }> | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {

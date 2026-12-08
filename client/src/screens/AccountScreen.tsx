@@ -11,7 +11,7 @@ import { ArrowLeftIcon, CarIcon, BikeIcon, TrashIcon, PlusIcon, SunIcon, MoonIco
 type Kind = 'twoWheelers' | 'fourWheelers';
 type Draft = Pick<UserProfile, 'name' | 'twoWheelers' | 'fourWheelers'>;
 
-const KINDS: { key: Kind; label: string; icon: typeof CarIcon }[] = [
+const KINDS: Array<{ key: Kind; label: string; icon: typeof CarIcon }> = [
   { key: 'fourWheelers', label: 'Cars', icon: CarIcon },
   { key: 'twoWheelers', label: 'Bikes and scooters', icon: BikeIcon },
 ];

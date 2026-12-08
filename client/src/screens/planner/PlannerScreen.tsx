@@ -74,7 +74,7 @@ function PlaceRow({
 
 /** Looks up places of one kind around a destination; ignores the result if the inputs changed meanwhile. */
 function useNearby(active: boolean, destination: string, keyword: string) {
-  const [places, setPlaces] = useState<NearbyPlace[]>([]);
+  const [places, setPlaces] = useState<Array<NearbyPlace>>([]);
   const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);

@@ -12,7 +12,6 @@ export default defineConfig({
     'quality/no-chained-type-assertions': 'off',
     'quality/no-unknown-returns': 'off',
     'quality/no-widen-then-assert': 'off',
-    'typescript/array-type': 'off',
     'typescript/consistent-type-imports': 'off',
     'typescript/no-empty-object-type': 'off',
     'typescript/no-explicit-any': 'off',

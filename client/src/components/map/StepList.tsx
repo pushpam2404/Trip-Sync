@@ -11,7 +11,7 @@ export const MANEUVER_ICON: Record<Maneuver, typeof StraightIcon> = {
 };
 
 /** Turn-by-turn directions as a list. Works with or without a map. */
-export function StepList({ steps, current }: { steps: RouteStep[]; current?: number }) {
+export function StepList({ steps, current }: { steps: Array<RouteStep>; current?: number }) {
   return (
     <ol className="rows">
       {steps.map((step, i) => {

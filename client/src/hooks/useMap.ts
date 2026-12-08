@@ -18,7 +18,7 @@ const dot = `data:image/svg+xml;utf8,${encodeURIComponent(
 interface UseMapOptions {
   containerId: string;
   route: RouteResult | null;
-  waypoints: WaypointStop[];
+  waypoints: Array<WaypointStop>;
   position: LatLng | null;
 }
 
@@ -31,7 +31,7 @@ export function useMap({ containerId, route, waypoints, position }: UseMapOption
   const mapEl = useRef<HTMLDivElement>(null);
   const map = useRef<MapplsMap | null>(null);
   const userMarker = useRef<MapplsMarker | null>(null);
-  const overlays = useRef<MapplsOverlay[]>([]);
+  const overlays = useRef<Array<MapplsOverlay>>([]);
   const positionRef = useRef(position);
   positionRef.current = position;
 
@@ -67,7 +67,7 @@ export function useMap({ containerId, route, waypoints, position }: UseMapOption
     const instance = map.current;
     if (!instance || !route || !window.mappls) { return; }
     overlays.current.forEach((o) => o.remove?.());
-    const next: MapplsOverlay[] = [];
+    const next: Array<MapplsOverlay> = [];
 
     next.push(
       new window.mappls.Polyline({

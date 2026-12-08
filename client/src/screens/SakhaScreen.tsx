@@ -32,7 +32,7 @@ const SUGGESTIONS = [
 ];
 
 // The conversation survives moving to another screen and back, but not closing the tab.
-const readSavedChat = (): ChatMessage[] => {
+const readSavedChat = (): Array<ChatMessage> => {
   const saved = readChatCache<ChatMessage>();
   return saved.length > 0 ? saved : [WELCOME];
 };
@@ -86,7 +86,7 @@ export default function SakhaScreen() {
 
 function Chat({ onDemo }: { onDemo: (demo: boolean) => void }) {
   const startTrip = useStartTrip();
-  const [messages, setMessages] = useState<ChatMessage[]>(readSavedChat);
+  const [messages, setMessages] = useState<Array<ChatMessage>>(readSavedChat);
   useEffect(() => {
     writeChatCache(messages);
   }, [messages]);

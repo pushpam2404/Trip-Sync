@@ -11,7 +11,7 @@ import { notFound, errorHandler } from './middleware/errorHandler';
 
 const DEFAULT_ORIGINS = ['http://localhost:5173', 'http://localhost:3000'];
 
-export const getAllowedOrigins = (): string[] =>
+export const getAllowedOrigins = (): Array<string> =>
     (process.env.ALLOWED_ORIGINS
         ? process.env.ALLOWED_ORIGINS.split(',')
         : DEFAULT_ORIGINS

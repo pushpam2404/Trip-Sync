@@ -24,7 +24,7 @@ export default function NavigationScreen() {
 
   const [route, setRoute] = useState<RouteResult | null>(null);
   const [routeError, setRouteError] = useState<string | null>(null);
-  const [waypoints, setWaypoints] = useState<WaypointStop[]>([]);
+  const [waypoints, setWaypoints] = useState<Array<WaypointStop>>([]);
   const [position, setPosition] = useState<LatLng | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);

@@ -86,7 +86,7 @@ const remember = (name: string, address: string, lat: number, lng: number): Plac
 };
 
 /** Photon: good at partial names, landmarks and areas, but the public server is sometimes slow. */
-const photonSuggestions = async (query: string): Promise<PlaceSuggestion[]> => {
+const photonSuggestions = async (query: string): Promise<Array<PlaceSuggestion>> => {
   const res = await axios.get(PHOTON, { params: { q: query, limit: 6, bbox: INDIA_BBOX.join(','), lang: 'en' }, timeout: 3500 });
   return (res.data?.features ?? []).map((f: any) => {
     const p = f.properties ?? {};
@@ -97,14 +97,14 @@ const photonSuggestions = async (query: string): Promise<PlaceSuggestion[]> => {
 };
 
 /** Open-Meteo geocoding: fast towns and cities by name prefix, ranked here by population. */
-const openMeteoSuggestions = async (query: string): Promise<PlaceSuggestion[]> => {
+const openMeteoSuggestions = async (query: string): Promise<Array<PlaceSuggestion>> => {
   const res = await axios.get(OPEN_METEO, { params: { name: query, count: 20, countryCode: 'IN', language: 'en' }, timeout: 4000 });
-  const rows: any[] = res.data?.results ?? [];
+  const rows: Array<any> = res.data?.results ?? [];
   rows.sort((x, y) => (y.population ?? 0) - (x.population ?? 0));
   return rows.map((r) => remember(plain(r.name), [r.admin2, r.admin1].filter(Boolean).map(plain).join(', '), r.latitude, r.longitude));
 };
 
-export const getAutocompletePredictions = async (query: string): Promise<PlaceSuggestion[]> => {
+export const getAutocompletePredictions = async (query: string): Promise<Array<PlaceSuggestion>> => {
   if (!query.trim()) { return []; }
   const [photon, meteo] = await Promise.allSettled([photonSuggestions(query), openMeteoSuggestions(query)]);
   const merged = [photon, meteo].flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
@@ -140,7 +140,7 @@ export const searchNearbyPlaces = async (
   radius = 5000,
   /** Place name to search near when there are no coordinates, such as the trip destination. */
   nearText = '',
-): Promise<NearbyPlace[]> => {
+): Promise<Array<NearbyPlace>> => {
   const { q, label } = NEARBY_QUERY[keyword.toLowerCase()] ?? { q: keyword, label: keyword };
   const toPlace = (r: any): NearbyPlace => {
     const lat = Number(r.lat);
@@ -154,12 +154,12 @@ export const searchNearbyPlaces = async (
   try {
     if (!location) {
       if (!nearText.trim()) { return []; }
-      const rows = await nominatim<any[]>('/search', { q: `${q} ${nearText}`, countrycodes: 'in', limit: 10 });
+      const rows = await nominatim<Array<any>>('/search', { q: `${q} ${nearText}`, countrycodes: 'in', limit: 10 });
       return rows.map(toPlace);
     }
     // Widen the box once if the first one is nearly empty, as small towns often are.
     for (const metres of [radius, radius * 4]) {
-      const rows = await nominatim<any[]>('/search', { q, viewbox: boxAround(location, metres), bounded: 1, limit: 12 });
+      const rows = await nominatim<Array<any>>('/search', { q, viewbox: boxAround(location, metres), bounded: 1, limit: 12 });
       if (rows.length >= 3 || metres > radius) { return rows.map(toPlace); }
     }
     return [];
@@ -188,7 +188,7 @@ const geocodeAddress = (address: string): Promise<LatLng | null> => {
   if (!key) { return Promise.resolve(null); }
   const cached = geocoded.get(key);
   if (cached) { return cached; }
-  const lookup = nominatim<any[]>('/search', { q: address, countrycodes: 'in', limit: 1 })
+  const lookup = nominatim<Array<any>>('/search', { q: address, countrycodes: 'in', limit: 1 })
     .then((rows) => (rows[0] ? { lat: Number(rows[0].lat), lng: Number(rows[0].lon) } : null))
     .catch((error) => {
       console.error('Geocoding failed:', error);
@@ -234,8 +234,8 @@ export interface RouteStep {
 export interface RouteResult {
   distance: number; // metres
   duration: number; // seconds
-  path: LatLng[];
-  steps: RouteStep[];
+  path: Array<LatLng>;
+  steps: Array<RouteStep>;
 }
 
 export const toManeuver = (type = '', modifier = ''): Maneuver => {
@@ -250,7 +250,7 @@ export const toManeuver = (type = '', modifier = ''): Maneuver => {
 const IN_INDIA = (p: LatLng) => p.lat > 5 && p.lat < 38 && p.lng > 66 && p.lng < 99;
 
 /** Route geometry can be an encoded polyline (precision 5 or 6) or GeoJSON. */
-export const decodeGeometry = (geometry: unknown): LatLng[] => {
+export const decodeGeometry = (geometry: unknown): Array<LatLng> => {
   if (typeof geometry === 'string') {
     for (const precision of [5, 6]) {
       try {
@@ -270,9 +270,9 @@ export const decodeGeometry = (geometry: unknown): LatLng[] => {
 export const parseRoute = (route: any, start: LatLng, end: LatLng): RouteResult | null => {
   if (!route) { return null; }
 
-  const legs: any[] = route.legs ?? [];
-  const rawSteps: any[] = legs.flatMap((leg) => leg.steps ?? []);
-  const steps: RouteStep[] = rawSteps.map((s) => {
+  const legs: Array<any> = route.legs ?? [];
+  const rawSteps: Array<any> = legs.flatMap((leg) => leg.steps ?? []);
+  const steps: Array<RouteStep> = rawSteps.map((s) => {
     const m = s.maneuver ?? {};
     const loc: [number, number] | undefined = m.location ?? s.location;
     const name = s.name ? ` onto ${s.name}` : '';
@@ -298,7 +298,7 @@ export const parseRoute = (route: any, start: LatLng, end: LatLng): RouteResult 
 export const getDirections = async (
   origin: string | LatLng,
   destination: string | LatLng,
-  waypoints: LatLng[] = [],
+  waypoints: Array<LatLng> = [],
 ): Promise<RouteResult | null> => {
   try {
     const start = typeof origin === 'string' ? await resolvePlace(origin) : origin;

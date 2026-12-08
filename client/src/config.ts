@@ -19,4 +19,4 @@ export const config = {
 };
 
 /** Names of required variables that are not set. */
-export const missingConfig: string[] = config.apiUrl ? [] : ['VITE_API_URL'];
+export const missingConfig: Array<string> = config.apiUrl ? [] : ['VITE_API_URL'];

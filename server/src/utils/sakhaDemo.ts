@@ -18,7 +18,7 @@ const titleCase = (value: string) =>
         .join(' ');
 
 // "from Pune to Goa", "take me from Pune to Goa", "Pune to Goa", "route Pune -> Goa"
-const ROUTE_PATTERNS: RegExp[] = [
+const ROUTE_PATTERNS: Array<RegExp> = [
     /\bfrom\s+(.+?)\s+(?:to|towards?|->)\s+(.+)$/i,
     /^(?:plan|navigate|drive|route|trip|go|take me)?\s*(?:a\s+)?(?:trip\s+|route\s+|drive\s+)?(.+?)\s+(?:to|->)\s+(.+)$/i,
 ];
@@ -40,7 +40,7 @@ export const extractRoute = (message: string): { origin: string; destination: st
     return null;
 };
 
-const TOPICS: { test: RegExp; text: string }[] = [
+const TOPICS: Array<{ test: RegExp; text: string }> = [
     {
         test: /\b(petrol|fuel|diesel|gas station|pump)s?\b/i,
         text: 'I cannot search live petrol pump listings in demo mode. Once you are navigating, tap Add stop, choose Petrol, and TripSync lists the nearest pumps with distances. On long highways, fill up when the tank is at half, not at the last quarter, because pumps thin out on ghat sections.',

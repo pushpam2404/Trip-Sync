@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { demoReply, extractRoute } from '../utils/sakhaDemo';
 
 test('extractRoute understands the common phrasings', () => {
-    const cases: [string, string, string][] = [
+    const cases: Array<[string, string, string]> = [
         ['take me from pune to mahabaleshwar', 'Pune', 'Mahabaleshwar'],
         ['Navigate from Mumbai to Lonavala please', 'Mumbai', 'Lonavala'],
         ['Delhi to Jaipur', 'Delhi', 'Jaipur'],
@@ -33,7 +33,7 @@ test('topic questions return advice and no card', () => {
         ['any atm nearby', /ATM/],
         ['EV charging stations near Pune', /charg/i],
         ['what is the weather like in Manali', /weather|forecast/i],
-    ] as [string, RegExp][]) {
+    ] as Array<[string, RegExp]>) {
         const reply = demoReply(question);
         assert.equal(reply.navigationIntent, null, question);
         assert.match(reply.text, word, question);

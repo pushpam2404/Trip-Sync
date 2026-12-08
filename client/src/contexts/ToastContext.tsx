@@ -13,7 +13,7 @@ const ToastContext = createContext<(text: string, tone?: Tone) => void>(() => {}
 
 /** Short messages for things that happen in the background, such as a save that was rolled back. */
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toasts, setToasts] = useState<Toast[]>([]);
+  const [toasts, setToasts] = useState<Array<Toast>>([]);
   const counter = useRef(0);
 
   const notify = useCallback((text: string, tone: Tone = 'info') => {

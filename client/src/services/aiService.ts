@@ -10,7 +10,7 @@ export interface SakhaReply {
 export type SakhaTurn = { role: 'user' | 'model'; text: string };
 
 /** Sends a chat turn to the TripSync API, which holds the Gemini key. */
-export async function sendMessageToSakha(message: string, history: SakhaTurn[]): Promise<SakhaReply> {
+export async function sendMessageToSakha(message: string, history: Array<SakhaTurn>): Promise<SakhaReply> {
   try {
     const { data } = await api.post<SakhaReply>('/sakha', { message, history });
     return data;

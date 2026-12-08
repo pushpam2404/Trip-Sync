@@ -8,8 +8,8 @@ export interface Vehicle {
 export interface UserProfile {
   name: string;
   phone: string;
-  twoWheelers: Vehicle[];
-  fourWheelers: Vehicle[];
+  twoWheelers: Array<Vehicle>;
+  fourWheelers: Array<Vehicle>;
   token?: string;
 }
 
@@ -20,8 +20,8 @@ export interface ProfileSetupData {
 }
 
 export interface VehicleRegistrationData {
-  twoWheelers: string[];
-  fourWheelers: string[];
+  twoWheelers: Array<string>;
+  fourWheelers: Array<string>;
 }
 
 export type TravelMode = '4W' | '2W' | 'train' | 'walking';

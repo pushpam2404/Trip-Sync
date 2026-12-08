@@ -46,8 +46,8 @@ interface ServerVehicleDto {
 interface AuthResponseDto {
   name: string;
   phone: string;
-  twoWheelers?: ServerVehicleDto[];
-  fourWheelers?: ServerVehicleDto[];
+  twoWheelers?: Array<ServerVehicleDto>;
+  fourWheelers?: Array<ServerVehicleDto>;
   token?: string;
 }
 

@@ -10,8 +10,8 @@ export interface IUser {
     name: string;
     phone: string;
     password: string;
-    twoWheelers: IVehicle[];
-    fourWheelers: IVehicle[];
+    twoWheelers: Array<IVehicle>;
+    fourWheelers: Array<IVehicle>;
 }
 
 export interface UserMethods {

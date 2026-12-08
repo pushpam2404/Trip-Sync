@@ -8,7 +8,7 @@ import { Plate } from '../ui/Plate';
 import { Notice } from '../ui/Notice';
 import { CarIcon, BikeIcon, TrainIcon, WalkIcon, EditIcon, CheckIcon, CloseIcon, ArrowLeftIcon } from '../ui/icons';
 
-const MODES: { mode: TravelMode; label: string; icon: typeof CarIcon }[] = [
+const MODES: Array<{ mode: TravelMode; label: string; icon: typeof CarIcon }> = [
   { mode: '4W', label: 'Car', icon: CarIcon },
   { mode: '2W', label: 'Bike', icon: BikeIcon },
   { mode: 'train', label: 'Train', icon: TrainIcon },
@@ -33,7 +33,7 @@ export function TripSetupSheets() {
   const [error, setError] = useState<string | null>(null);
 
   const listKey = mode === '2W' ? 'twoWheelers' : 'fourWheelers';
-  const vehicles: Vehicle[] = user?.[listKey] ?? [];
+  const vehicles: Array<Vehicle> = user?.[listKey] ?? [];
 
   const close = () => {
     setActiveModal(null);

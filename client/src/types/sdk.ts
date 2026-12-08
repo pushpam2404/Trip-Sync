@@ -27,7 +27,7 @@ export interface MapplsSDK {
   Marker: new (options: { map: MapplsMap; position: MapplsLatLng; icon_url: string }) => MapplsMarker;
   Polyline: new (options: {
     map: MapplsMap;
-    path: MapplsLatLng[];
+    path: Array<MapplsLatLng>;
     strokeColor: string;
     strokeWeight: number;
     strokeOpacity: number;

@@ -1,7 +1,7 @@
 import { Logo } from '../components/ui/Logo';
 
 /** Shown instead of the app when a required build variable is missing. */
-export default function ConfigErrorScreen({ missing }: { missing: string[] }) {
+export default function ConfigErrorScreen({ missing }: { missing: Array<string> }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col justify-center gap-6 px-6 py-10">
       <Logo />

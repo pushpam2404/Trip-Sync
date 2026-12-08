@@ -48,7 +48,7 @@ describe('toManeuver', () => {
 });
 
 describe('decodeGeometry', () => {
-  const points: [number, number][] = [
+  const points: Array<[number, number]> = [
     [18.5204, 73.8567],
     [18.2, 73.85],
     [17.9237, 73.6586],
