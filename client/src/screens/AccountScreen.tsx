@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useUI } from '../contexts/UIContext';
 import type { UserProfile, Vehicle } from '../types';
-import { Notice } from '../components/ui/Notice';
 import { FieldError } from '../components/ui/FieldError';
 import { Plate } from '../components/ui/Plate';
 import { ArrowLeftIcon, CarIcon, BikeIcon, TrashIcon, PlusIcon, SunIcon, MoonIcon, LogoutIcon } from '../components/ui/icons';

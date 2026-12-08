@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTrips } from '../../contexts/TripContext';
 import { getCurrentAddress, CURRENT_LOCATION } from '../../services/location';
@@ -9,7 +9,6 @@ import { RowSkeleton } from '../../components/ui/Skeleton';
 import { PlaceInput } from '../../components/ui/PlaceInput';
 import { PageHeader } from '../../components/ui/PageHeader';
 import { Notice } from '../../components/ui/Notice';
-import { Spinner } from '../../components/ui/Spinner';
 import { CheckIcon, PlusIcon, HotelIcon, PinIcon, StarIcon, LocateIcon } from '../../components/ui/icons';
 
 const STEPS = ['Destination', 'Stay', 'Places'];

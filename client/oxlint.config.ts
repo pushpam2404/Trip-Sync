@@ -9,7 +9,6 @@ export default defineConfig({
     // Temporary baseline disables; re-enable one rule per commit.
     'no-console': 'off',
     'no-promise-executor-return': 'off',
-    'no-unused-vars': 'off',
     'preserve-caught-error': 'off',
     'quality/no-array-filter-map': 'off',
     'quality/no-known-value-widening': 'off',
