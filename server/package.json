@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node dist/index.js",
     "build": "tsc",
+    "lint": "oxlint .",
     "dev": "nodemon --exec ts-node src/index.ts",
     "typecheck": "tsc --noEmit",
     "seed:demo": "tsc && node dist/scripts/seed-demo.js",
@@ -30,8 +31,11 @@
     "typescript": "^5.3.3"
   },
   "devDependencies": {
+    "@cloudflare/oxlint-config": "^0.2.0",
     "nodemon": "^3.0.3",
-    "ts-node": "^10.9.2"
+    "oxlint": "^1.97.0",
+    "ts-node": "^10.9.2",
+    "tsrs": "^7.1.0-rc.1"
   },
   "private": true,
   "license": "MIT"
