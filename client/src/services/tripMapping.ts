@@ -2,7 +2,7 @@ import type { SavedRoute, Trip, TripDetails, WaypointStop } from '../types';
 
 export type NewTrip = TripDetails & { duration?: string; stops: WaypointStop[] };
 
-export const formatDate = (value: string | Date): string =>
+const formatDate = (value: string | Date): string =>
   new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** API trip document to the shape the screens use. */

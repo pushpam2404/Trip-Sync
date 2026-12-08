@@ -14,7 +14,7 @@ import { TRAVEL_MODES } from '../models/Trip';
 
 const router = express.Router();
 
-export const tripValidation = [
+const tripValidation = [
     body('origin').isString().trim().notEmpty().withMessage('Origin is required'),
     body('destination').isString().trim().notEmpty().withMessage('Destination is required'),
     body('startDate').notEmpty().withMessage('Start date is required')

@@ -25,7 +25,7 @@ const phoneField = body('phone')
     .custom((value) => normalizePhone(value) !== null)
     .withMessage('Enter a valid 10-digit mobile number, optionally starting with +91');
 
-export const passwordRules = body('password')
+const passwordRules = body('password')
     .isString().withMessage('Password is required')
     .bail()
     .isLength({ min: 8, max: 72 }).withMessage('Password must be 8 to 72 characters long')
@@ -51,7 +51,7 @@ const vehicleFields = (list: 'twoWheelers' | 'fourWheelers') => [
     body(`${list}.*.id`).optional().isString().isLength({ max: 64 }),
 ];
 
-export const registerValidation = [
+const registerValidation = [
     nameField,
     phoneField,
     passwordRules,
@@ -60,7 +60,7 @@ export const registerValidation = [
     validateRequest,
 ];
 
-export const loginValidation = [
+const loginValidation = [
     body('phone').isString().withMessage('Phone number is required'),
     body('password').isString().notEmpty().withMessage('Password is required'),
     validateRequest,

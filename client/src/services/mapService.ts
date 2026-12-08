@@ -183,7 +183,7 @@ export const getPlaceDetails = async (
 /** Geocoded names, so a place asked for twice (a retry, a remount) costs one request. */
 const geocoded = new Map<string, Promise<LatLng | null>>();
 
-export const geocodeAddress = (address: string): Promise<LatLng | null> => {
+const geocodeAddress = (address: string): Promise<LatLng | null> => {
   const key = address.trim().toLowerCase();
   if (!key) {return Promise.resolve(null);}
   const cached = geocoded.get(key);

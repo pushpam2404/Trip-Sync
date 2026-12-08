@@ -19,7 +19,7 @@ const sakhaLimiter = rateLimit({
     message: { success: false, message: 'Slow down a little, Sakha needs a moment between messages.' },
 });
 
-export const sakhaValidation = [
+const sakhaValidation = [
     body('message').isString().trim().isLength({ min: 1, max: 2000 })
         .withMessage('Message must be 1 to 2000 characters'),
     body('history').optional().isArray({ max: 40 }).withMessage('History must be a list'),
