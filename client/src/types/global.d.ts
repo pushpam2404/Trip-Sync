@@ -1,7 +1,7 @@
 interface Window {
-  SpeechRecognition?: any;
-  webkitSpeechRecognition?: any;
-  mappls?: any;
+  SpeechRecognition?: import('./sdk').SpeechRecognitionConstructor;
+  webkitSpeechRecognition?: import('./sdk').SpeechRecognitionConstructor;
+  mappls?: import('./sdk').MapplsSDK;
 }
 
 declare module '@mapbox/polyline' {

@@ -1,10 +1,11 @@
 import { useState, useRef, useCallback } from 'react';
+import type { SpeechRecognitionInstance, SpeechRecognitionResultEvent } from '../types/sdk';
 
 /** Browser speech recognition for filling a text field by voice. */
 export function useSpeechToText(onResult: (text: string) => void) {
   const [isListening, setIsListening] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const recognitionRef = useRef<any>(null);
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
 
   const startListening = useCallback(async () => {
     if (recognitionRef.current) {
@@ -38,7 +39,7 @@ export function useSpeechToText(onResult: (text: string) => void) {
       recognitionRef.current = null;
     };
     recognition.onerror = () => setIsListening(false);
-    recognition.onresult = (event: any) => onResult(event.results[0][0].transcript);
+    recognition.onresult = (event: SpeechRecognitionResultEvent) => onResult(event.results[0][0].transcript);
     recognition.start();
   }, [onResult]);
 

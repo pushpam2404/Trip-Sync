@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useNavigation } from '../contexts/NavigationContext';
 import { useTrips } from '../contexts/TripContext';
-import { useMapplsLoader } from '../hooks/useMapplsLoader';
+import { useMap } from '../hooks/useMap';
 import { calculateDistance, formatDistance, formatDuration, getDirections, type RouteResult } from '../services/mapService';
 import type { LatLng, WaypointStop } from '../types';
 import { AddStopSheet } from '../components/map/AddStopSheet';
@@ -16,30 +16,11 @@ import { StraightIcon, PlusIcon, CloseIcon, LocateIcon, RouteIcon, CarIcon, Bike
 
 const MODE_LABEL = { '4W': ['Car', CarIcon], '2W': ['Bike', BikeIcon], train: ['Train', TrainIcon], walking: ['Walk', WalkIcon] } as const;
 
-const INDIA_CENTRE: LatLng = { lat: 22.9734, lng: 78.6569 };
-
-// Map pins as inline SVG, so they do not depend on any third-party image host.
-const pin = (fill: string) =>
-  `data:image/svg+xml;utf8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="40" viewBox="0 0 32 40"><path d="M16 1C8 1 2 7 2 15c0 10 14 24 14 24s14-14 14-24C30 7 24 1 16 1z" fill="${fill}" stroke="#14170f" stroke-width="2"/><circle cx="16" cy="15" r="5" fill="#fafaf7"/></svg>`,
-  )}`;
-const dot = `data:image/svg+xml;utf8,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 26 26"><circle cx="13" cy="13" r="11" fill="#1d5fd1" stroke="#fff" stroke-width="3"/></svg>',
-)}`;
-
 const MAP_CONTAINER_ID = 'tripsync-nav-map';
 
 export default function NavigationScreen() {
   const { origin, destination, mode, travelers, vehicleNumber, endNavigation } = useNavigation();
   const { addTrip } = useTrips();
-  const { isLoaded, loadError: sdkError } = useMapplsLoader();
-  const [mapError, setMapError] = useState<Error | null>(null);
-  const loadError = sdkError ?? mapError;
-
-  const mapEl = useRef<HTMLDivElement>(null);
-  const map = useRef<any>(null);
-  const userMarker = useRef<any>(null);
-  const overlays = useRef<any[]>([]);
 
   const [route, setRoute] = useState<RouteResult | null>(null);
   const [routeError, setRouteError] = useState<string | null>(null);
@@ -48,33 +29,15 @@ export default function NavigationScreen() {
   const [locationError, setLocationError] = useState<string | null>(null);
   const [retry, setRetry] = useState(0);
   const [stepIndex, setStepIndex] = useState(1);
-  const [followUser, setFollowUser] = useState(true);
   const [addingStop, setAddingStop] = useState(false);
   const [showSteps, setShowSteps] = useState(false);
 
-  // Map canvas
-  useEffect(() => {
-    if (!isLoaded || !mapEl.current || !window.mappls) return;
-    // The SDK looks the container up by id; a map failure must fall back to the
-    // directions list instead of taking the whole screen down.
-    let instance: any;
-    try {
-      instance = new window.mappls.Map(MAP_CONTAINER_ID, { center: INDIA_CENTRE, zoom: 5, zoomControl: false });
-      if (typeof instance?.addListener === 'function') instance.addListener('dragstart', () => setFollowUser(false));
-      else if (typeof instance?.on === 'function') instance.on('dragstart', () => setFollowUser(false));
-    } catch (err) {
-      console.error('Mappls map failed to start', err);
-      setMapError(new Error('The map could not start.'));
-      return;
-    }
-    map.current = instance;
-    return () => {
-      userMarker.current = null;
-      overlays.current = [];
-      instance.remove?.();
-      map.current = null;
-    };
-  }, [isLoaded]);
+  const { mapEl, mapReady, loadError, followUser, recenter } = useMap({
+    containerId: MAP_CONTAINER_ID,
+    route,
+    waypoints,
+    position,
+  });
 
   // Route
   useEffect(() => {
@@ -94,30 +57,6 @@ export default function NavigationScreen() {
     };
   }, [origin, destination, waypoints]);
 
-  // Draw the route and its markers
-  useEffect(() => {
-    const instance = map.current;
-    if (!instance || !route || !window.mappls) return;
-    overlays.current.forEach((o) => o.remove?.());
-    const next: any[] = [];
-
-    next.push(
-      new window.mappls.Polyline({ map: instance, path: route.path, strokeColor: '#1f7a4d', strokeWeight: 6, strokeOpacity: 0.95 }),
-    );
-    const first = route.path[0];
-    const last = route.path[route.path.length - 1];
-    next.push(new window.mappls.Marker({ map: instance, position: first, icon_url: pin('#fafaf7') }));
-    next.push(new window.mappls.Marker({ map: instance, position: last, icon_url: pin('#f4c20d') }));
-    waypoints.forEach((w) => next.push(new window.mappls.Marker({ map: instance, position: { lat: w.lat, lng: w.lng }, icon_url: pin('#8a9181') })));
-    overlays.current = next;
-
-    if (!position) {
-      instance.setCenter(first);
-      instance.setZoom(11);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [route, waypoints, isLoaded]);
-
   // Device position
   useEffect(() => {
     if (!navigator.geolocation) {
@@ -133,18 +72,6 @@ export default function NavigationScreen() {
     return () => navigator.geolocation.clearWatch(id);
   }, [retry]);
 
-  // Own-position marker and following
-  useEffect(() => {
-    const instance = map.current;
-    if (!instance || !position || !window.mappls) return;
-    if (userMarker.current) userMarker.current.setPosition(position);
-    else userMarker.current = new window.mappls.Marker({ map: instance, position, icon_url: dot });
-    if (followUser) {
-      instance.setCenter(position);
-      instance.setZoom(16);
-    }
-  }, [position, followUser, isLoaded]);
-
   // Advance to the next instruction once the current turn is reached
   useEffect(() => {
     if (!route || !position) return;
@@ -153,14 +80,6 @@ export default function NavigationScreen() {
       setStepIndex((i) => i + 1);
     }
   }, [position, route, stepIndex]);
-
-  const recenter = useCallback(() => {
-    if (map.current && position) {
-      map.current.setCenter(position);
-      map.current.setZoom(16);
-      setFollowUser(true);
-    }
-  }, [position]);
 
   const finish = () => {
     // If the route never loaded, still log the trip as planned rather than dropping it.
@@ -182,7 +101,6 @@ export default function NavigationScreen() {
 
   const step = route?.steps[stepIndex];
   const StepIcon = step ? MANEUVER_ICON[step.maneuver] : StraightIcon;
-  const mapReady = isLoaded && !loadError;
   const [modeLabel, ModeIcon] = MODE_LABEL[mode ?? '4W'];
   // Without a GPS fix, measure from where the route starts.
   const toNextTurn = step && route ? formatDistance(calculateDistance(position ?? route.path[0], step.location)) : '';
