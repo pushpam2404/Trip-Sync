@@ -57,8 +57,8 @@ export function readUser(): UserProfile | null {
 }
 
 export function writeUser(user: UserProfile | null): void {
-  if (user) {writeJson(KEYS.user, user);}
-  else {removeKey(KEYS.user);}
+  if (user) { writeJson(KEYS.user, user); }
+  else { removeKey(KEYS.user); }
 }
 
 export function readToken(): string | null {
@@ -67,7 +67,7 @@ export function readToken(): string | null {
 
 export function readTheme(): Theme {
   const stored = readRaw(KEYS.theme);
-  if (stored === 'light' || stored === 'dark') {return stored;}
+  if (stored === 'light' || stored === 'dark') { return stored; }
   try {
     return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
   } catch {

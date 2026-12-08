@@ -6,7 +6,7 @@ import { missingConfig } from './config';
 import './index.css';
 
 const rootElement = document.getElementById('root');
-if (!rootElement) {throw new Error('Could not find the #root element to mount to');}
+if (!rootElement) { throw new Error('Could not find the #root element to mount to'); }
 
 if (missingConfig.length > 0) {
   console.error(`TripSync cannot start: missing required environment variable(s) ${missingConfig.join(', ')}. See client/.env.example.`);

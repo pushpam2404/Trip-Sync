@@ -19,7 +19,7 @@ let lastNominatimCall = 0;
 const nominatim = <T>(path: string, params: Record<string, string | number>): Promise<T> => {
   const run = async () => {
     const wait = lastNominatimCall + 1100 - Date.now();
-    if (wait > 0) {await new Promise((r) => setTimeout(r, wait));}
+    if (wait > 0) { await new Promise((r) => setTimeout(r, wait)); }
     lastNominatimCall = Date.now();
     // The public server is sometimes slow for a few seconds; one retry covers it.
     for (let attempt = 0; ; attempt++) {
@@ -27,7 +27,7 @@ const nominatim = <T>(path: string, params: Record<string, string | number>): Pr
         const res = await axios.get(`${NOMINATIM}${path}`, { params: { format: 'jsonv2', ...params }, timeout: 15000 });
         return res.data as T;
       } catch (err) {
-        if (attempt >= 1) {throw err;}
+        if (attempt >= 1) { throw err; }
         await new Promise((r) => setTimeout(r, 1100));
         lastNominatimCall = Date.now();
       }
@@ -69,7 +69,7 @@ export const formatDistance = (metres: number): string =>
 
 export const formatDuration = (seconds: number): string => {
   const minutes = Math.max(1, Math.round(seconds / 60));
-  if (minutes < 60) {return `${minutes} min`;}
+  if (minutes < 60) { return `${minutes} min`; }
   const h = Math.floor(minutes / 60);
   const m = minutes % 60;
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
@@ -105,14 +105,14 @@ const openMeteoSuggestions = async (query: string): Promise<PlaceSuggestion[]> =
 };
 
 export const getAutocompletePredictions = async (query: string): Promise<PlaceSuggestion[]> => {
-  if (!query.trim()) {return [];}
+  if (!query.trim()) { return []; }
   const [photon, meteo] = await Promise.allSettled([photonSuggestions(query), openMeteoSuggestions(query)]);
   const merged = [photon, meteo].flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
   const seen = new Set<string>();
   return merged
     .filter((s) => {
       const key = s.label.toLowerCase();
-      if (seen.has(key)) {return false;}
+      if (seen.has(key)) { return false; }
       seen.add(key);
       return true;
     })
@@ -153,14 +153,14 @@ export const searchNearbyPlaces = async (
   };
   try {
     if (!location) {
-      if (!nearText.trim()) {return [];}
+      if (!nearText.trim()) { return []; }
       const rows = await nominatim<any[]>('/search', { q: `${q} ${nearText}`, countrycodes: 'in', limit: 10 });
       return rows.map(toPlace);
     }
     // Widen the box once if the first one is nearly empty, as small towns often are.
     for (const metres of [radius, radius * 4]) {
       const rows = await nominatim<any[]>('/search', { q, viewbox: boxAround(location, metres), bounded: 1, limit: 12 });
-      if (rows.length >= 3 || metres > radius) {return rows.map(toPlace);}
+      if (rows.length >= 3 || metres > radius) { return rows.map(toPlace); }
     }
     return [];
   } catch (err) {
@@ -173,9 +173,9 @@ export const getPlaceDetails = async (
   placeId: string,
 ): Promise<{ name: string; address: string; lat: number; lng: number } | null> => {
   const known = knownPlaces.get(placeId);
-  if (known) {return known;}
+  if (known) { return known; }
   const [lat, lng] = placeId.split(',').map(Number);
-  if (!Number.isFinite(lat) || !Number.isFinite(lng)) {return null;}
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) { return null; }
   const name = (await reverseGeocode(lat, lng)) ?? 'Dropped pin';
   return { name, address: '', lat, lng };
 };
@@ -185,9 +185,9 @@ const geocoded = new Map<string, Promise<LatLng | null>>();
 
 const geocodeAddress = (address: string): Promise<LatLng | null> => {
   const key = address.trim().toLowerCase();
-  if (!key) {return Promise.resolve(null);}
+  if (!key) { return Promise.resolve(null); }
   const cached = geocoded.get(key);
-  if (cached) {return cached;}
+  if (cached) { return cached; }
   const lookup = nominatim<any[]>('/search', { q: address, countrycodes: 'in', limit: 1 })
     .then((rows) => (rows[0] ? { lat: Number(rows[0].lat), lng: Number(rows[0].lon) } : null))
     .catch((err) => {
@@ -201,10 +201,10 @@ const geocodeAddress = (address: string): Promise<LatLng | null> => {
 
 /** Coordinates for a typed place name. */
 export const resolvePlace = async (text: string): Promise<LatLng | null> => {
-  if (!text) {return null;}
+  if (!text) { return null; }
   // Only a picked suggestion (its full label) is trusted; a bare name goes to Nominatim, which ranks the main place first.
   const known = [...knownPlaces.values()].find((p) => p.address && text === `${p.name}, ${p.address}`);
-  if (known) {return { lat: known.lat, lng: known.lng };}
+  if (known) { return { lat: known.lat, lng: known.lng }; }
   return geocodeAddress(text);
 };
 
@@ -240,10 +240,10 @@ export interface RouteResult {
 
 export const toManeuver = (type = '', modifier = ''): Maneuver => {
   const text = `${type} ${modifier}`.toLowerCase();
-  if (text.includes('uturn') || text.includes('u-turn')) {return 'uturn';}
-  if (text.includes('merge')) {return 'merge';}
-  if (text.includes('left')) {return 'left';}
-  if (text.includes('right')) {return 'right';}
+  if (text.includes('uturn') || text.includes('u-turn')) { return 'uturn'; }
+  if (text.includes('merge')) { return 'merge'; }
+  if (text.includes('left')) { return 'left'; }
+  if (text.includes('right')) { return 'right'; }
   return 'straight';
 };
 
@@ -255,7 +255,7 @@ export const decodeGeometry = (geometry: unknown): LatLng[] => {
     for (const precision of [5, 6]) {
       try {
         const points = polyline.decode(geometry, precision).map(([lat, lng]) => ({ lat, lng }));
-        if (points.length > 1 && points.every((p, i) => i % 20 !== 0 || IN_INDIA(p))) {return points;}
+        if (points.length > 1 && points.every((p, i) => i % 20 !== 0 || IN_INDIA(p))) { return points; }
       } catch {
         // try the next precision
       }
@@ -268,7 +268,7 @@ export const decodeGeometry = (geometry: unknown): LatLng[] => {
 
 /** Turns one OSRM route into a RouteResult. Pure, so it can be tested without the network. */
 export const parseRoute = (route: any, start: LatLng, end: LatLng): RouteResult | null => {
-  if (!route) {return null;}
+  if (!route) { return null; }
 
   const legs: any[] = route.legs ?? [];
   const rawSteps: any[] = legs.flatMap((leg) => leg.steps ?? []);
@@ -285,7 +285,7 @@ export const parseRoute = (route: any, start: LatLng, end: LatLng): RouteResult 
   });
 
   let path = decodeGeometry(route.geometry);
-  if (path.length < 2) {path = [start, ...steps.map((s) => s.location), end];}
+  if (path.length < 2) { path = [start, ...steps.map((s) => s.location), end]; }
 
   return {
     distance: route.distance ?? legs.reduce((sum, l) => sum + (l.distance ?? 0), 0),
@@ -303,7 +303,7 @@ export const getDirections = async (
   try {
     const start = typeof origin === 'string' ? await resolvePlace(origin) : origin;
     const end = typeof destination === 'string' ? await resolvePlace(destination) : destination;
-    if (!start || !end) {return null;}
+    if (!start || !end) { return null; }
 
     const chain = [start, ...waypoints, end].map((p) => `${p.lng},${p.lat}`).join(';');
     const res = await axios.get(`${OSRM}/${chain}`, {

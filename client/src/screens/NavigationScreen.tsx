@@ -44,7 +44,7 @@ export default function NavigationScreen() {
     let cancelled = false;
     setRouteError(null);
     getDirections(origin, destination, waypoints).then((result) => {
-      if (cancelled) {return;}
+      if (cancelled) { return; }
       if (result) {
         setRoute(result);
         setStepIndex(Math.min(1, Math.max(0, result.steps.length - 1)));
@@ -74,7 +74,7 @@ export default function NavigationScreen() {
 
   // Advance to the next instruction once the current turn is reached
   useEffect(() => {
-    if (!route || !position) {return;}
+    if (!route || !position) { return; }
     const step = route.steps[stepIndex];
     if (step && stepIndex < route.steps.length - 1 && calculateDistance(position, step.location) < 40) {
       setStepIndex((i) => i + 1);
@@ -97,7 +97,7 @@ export default function NavigationScreen() {
     endNavigation();
   };
 
-  if (!origin || !destination) {return <Navigate to="/" replace />;}
+  if (!origin || !destination) { return <Navigate to="/" replace />; }
 
   const step = route?.steps[stepIndex];
   const StepIcon = step ? MANEUVER_ICON[step.maneuver] : StraightIcon;

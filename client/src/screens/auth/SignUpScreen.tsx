@@ -26,7 +26,7 @@ export default function SignUpScreen() {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setAttempted(true);
-    if (canSubmit) {handleSignup(phone, password);}
+    if (canSubmit) { handleSignup(phone, password); }
   };
 
   return (

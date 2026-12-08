@@ -16,7 +16,7 @@ function PlateInputs({
   onChange: (next: string[]) => void;
   showErrors: boolean;
 }) {
-  if (values.length === 0) {return null;}
+  if (values.length === 0) { return null; }
   return (
     <fieldset className="space-y-3">
       <legend className="field-label">{title}</legend>
@@ -49,7 +49,7 @@ export default function ProfileSetup2Screen() {
   const [error, setError] = useState('');
   const [attempted, setAttempted] = useState(false);
 
-  if (!profileSetupData || !hasPendingSignup) {return <Navigate to="/signup" replace />;}
+  if (!profileSetupData || !hasPendingSignup) { return <Navigate to="/signup" replace />; }
 
   const hasVehicles = twoWheelers.length + fourWheelers.length > 0;
   const allFilled = [...twoWheelers, ...fourWheelers].every((reg) => reg.trim() !== '');
@@ -57,13 +57,13 @@ export default function ProfileSetup2Screen() {
   const finish = async (vehicles: { twoWheelers: string[]; fourWheelers: string[] }) => {
     setError('');
     const result = await completeProfileSetup(vehicles);
-    if (!result.success) {setError(result.message ?? 'Could not create your account.');}
+    if (!result.success) { setError(result.message ?? 'Could not create your account.'); }
   };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setAttempted(true);
-    if (allFilled && !isLoading) {finish({ twoWheelers, fourWheelers });}
+    if (allFilled && !isLoading) { finish({ twoWheelers, fourWheelers }); }
   };
 
   return (

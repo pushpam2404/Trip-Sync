@@ -100,7 +100,7 @@ function Chat({ onDemo }: { onDemo: (demo: boolean) => void }) {
 
   const send = async (text: string) => {
     const message = text.trim();
-    if (!message || sending) {return;}
+    if (!message || sending) { return; }
 
     // Replies that failed are display-only, so they never go back to the model as history.
     const history = messages.filter((msg) => msg.id !== 'welcome' && !msg.isError).map(({ role, text }) => ({ role, text }));
@@ -110,7 +110,7 @@ function Chat({ onDemo }: { onDemo: (demo: boolean) => void }) {
 
     try {
       const reply = await sendMessageToSakha(message, history);
-      if (reply.demo !== undefined) {onDemo(reply.demo);}
+      if (reply.demo !== undefined) { onDemo(reply.demo); }
       setMessages((prev) => [...prev, { id: nextId(), role: 'model', text: reply.text, navigationIntent: reply.navigationIntent }]);
     } catch (error) {
       setMessages((prev) => [...prev, { id: nextId(), role: 'model', text: (error as Error).message, isError: true }]);
@@ -240,8 +240,8 @@ function QuickRoute() {
     }
     setBusy(true);
     try {
-      if (from === CURRENT_LOCATION) {from = await getCurrentAddress();}
-      if (to === CURRENT_LOCATION) {to = await getCurrentAddress();}
+      if (from === CURRENT_LOCATION) { from = await getCurrentAddress(); }
+      if (to === CURRENT_LOCATION) { to = await getCurrentAddress(); }
       startTrip(from, to);
     } catch (e) {
       setError((e as Error).message);

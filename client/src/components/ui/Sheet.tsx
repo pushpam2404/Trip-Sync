@@ -33,7 +33,7 @@ export function Sheet({ open, onClose, title, children, focusKey }: SheetProps) 
   onCloseRef.current = onClose;
 
   useEffect(() => {
-    if (!open) {return;}
+    if (!open) { return; }
     const previous = document.activeElement as HTMLElement | null;
     const panel = panelRef.current;
     const first = panel?.querySelector<HTMLElement>(FOCUSABLE);
@@ -45,9 +45,9 @@ export function Sheet({ open, onClose, title, children, focusKey }: SheetProps) 
         onCloseRef.current();
         return;
       }
-      if (event.key !== 'Tab' || !panel) {return;}
+      if (event.key !== 'Tab' || !panel) { return; }
       const items = Array.from(panel.querySelectorAll<HTMLElement>(FOCUSABLE));
-      if (items.length === 0) {return;}
+      if (items.length === 0) { return; }
       const firstItem = items[0];
       const lastItem = items[items.length - 1];
       if (event.shiftKey && document.activeElement === firstItem) {
@@ -71,7 +71,7 @@ export function Sheet({ open, onClose, title, children, focusKey }: SheetProps) 
 
   // Moving between views inside one open sheet: put focus on the first control of the new view.
   useEffect(() => {
-    if (!open || focusKey === undefined) {return;}
+    if (!open || focusKey === undefined) { return; }
     const panel = panelRef.current;
     const first = panel?.querySelector<HTMLElement>(FOCUSABLE);
     // skip the close button, which comes first in the DOM
@@ -79,7 +79,7 @@ export function Sheet({ open, onClose, title, children, focusKey }: SheetProps) 
     target?.focus();
   }, [focusKey, open]);
 
-  if (!open && !mounted) {return null;}
+  if (!open && !mounted) { return null; }
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">

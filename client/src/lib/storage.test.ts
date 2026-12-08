@@ -49,8 +49,8 @@ describe('storage', () => {
   });
 
   afterEach(() => {
-    if (originalLocal) {Object.defineProperty(globalThis, 'localStorage', originalLocal);}
-    if (originalSession) {Object.defineProperty(globalThis, 'sessionStorage', originalSession);}
+    if (originalLocal) { Object.defineProperty(globalThis, 'localStorage', originalLocal); }
+    if (originalSession) { Object.defineProperty(globalThis, 'sessionStorage', originalSession); }
   });
 
   it('round-trips user and token and clears them cleanly', () => {

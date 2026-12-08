@@ -40,14 +40,14 @@ export function useMap({ containerId, route, waypoints, position }: UseMapOption
 
   // Map canvas
   useEffect(() => {
-    if (!isLoaded || !mapEl.current || !window.mappls) {return;}
+    if (!isLoaded || !mapEl.current || !window.mappls) { return; }
     // The SDK looks the container up by id; a map failure must fall back to the
     // directions list instead of taking the whole screen down.
     let instance: MapplsMap;
     try {
       instance = new window.mappls.Map(containerId, { center: INDIA_CENTRE, zoom: 5, zoomControl: false });
-      if (typeof instance.addListener === 'function') {instance.addListener('dragstart', () => setFollowUser(false));}
-      else if (typeof instance.on === 'function') {instance.on('dragstart', () => setFollowUser(false));}
+      if (typeof instance.addListener === 'function') { instance.addListener('dragstart', () => setFollowUser(false)); }
+      else if (typeof instance.on === 'function') { instance.on('dragstart', () => setFollowUser(false)); }
     } catch (err) {
       console.error('Mappls map failed to start', err);
       setMapError(new Error('The map could not start.'));
@@ -65,7 +65,7 @@ export function useMap({ containerId, route, waypoints, position }: UseMapOption
   // Draw the route and its markers
   useEffect(() => {
     const instance = map.current;
-    if (!instance || !route || !window.mappls) {return;}
+    if (!instance || !route || !window.mappls) { return; }
     overlays.current.forEach((o) => o.remove?.());
     const next: MapplsOverlay[] = [];
 
@@ -96,9 +96,9 @@ export function useMap({ containerId, route, waypoints, position }: UseMapOption
   // Own-position marker and following
   useEffect(() => {
     const instance = map.current;
-    if (!instance || !position || !window.mappls) {return;}
-    if (userMarker.current) {userMarker.current.setPosition(position);}
-    else {userMarker.current = new window.mappls.Marker({ map: instance, position, icon_url: dot });}
+    if (!instance || !position || !window.mappls) { return; }
+    if (userMarker.current) { userMarker.current.setPosition(position); }
+    else { userMarker.current = new window.mappls.Marker({ map: instance, position, icon_url: dot }); }
     if (followUser) {
       instance.setCenter(position);
       instance.setZoom(16);

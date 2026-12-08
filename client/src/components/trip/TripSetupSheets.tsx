@@ -58,7 +58,7 @@ export function TripSetupSheets() {
   };
 
   const confirm = () => {
-    if (!mode) {return;}
+    if (!mode) { return; }
     const chosen = vehicles.find((v) => v.id === selected);
     const vehicleNumber = chosen ? chosen.regNumber : otherReg.trim().toUpperCase() || undefined;
     startNavigation({ from: origin, to: destination, mode, travelers, vehicleNumber });
@@ -66,9 +66,9 @@ export function TripSetupSheets() {
   };
 
   const saveEdit = async () => {
-    if (!user || !editingId) {return;}
+    if (!user || !editingId) { return; }
     const reg = editDraft.trim().toUpperCase();
-    if (!reg) {return;}
+    if (!reg) { return; }
     const next: Pick<UserProfile, 'name' | 'twoWheelers' | 'fourWheelers'> = {
       name: user.name,
       twoWheelers: user.twoWheelers,

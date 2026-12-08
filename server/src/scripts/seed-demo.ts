@@ -91,7 +91,7 @@ const run = async () => {
 
     for (const demo of DEMO_USERS) {
         let user = await User.findOne({ phone: demo.phone });
-        if (!user) {user = new User({ phone: demo.phone, password: DEMO_PASSWORD });}
+        if (!user) { user = new User({ phone: demo.phone, password: DEMO_PASSWORD }); }
         user.name = demo.name;
         user.password = DEMO_PASSWORD; // hashed by the model on save
         user.twoWheelers = demo.twoWheelers;

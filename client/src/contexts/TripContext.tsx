@@ -69,8 +69,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
       setTrips(cachedTrips);
       setSavedRoutes(cachedRoutes);
       loaded.current = cachedTrips.length + cachedRoutes.length > 0;
-      if (!loaded.current) {setLoadError('Could not load your trips. Check your connection and try again.');}
-      else {notify('You are offline, showing the last saved copy.');}
+      if (!loaded.current) { setLoadError('Could not load your trips. Check your connection and try again.'); }
+      else { notify('You are offline, showing the last saved copy.'); }
     } finally {
       setIsLoading(false);
     }
@@ -84,10 +84,10 @@ export function TripProvider({ children }: { children: ReactNode }) {
 
   // Keep the offline copy in step with what is on screen.
   useEffect(() => {
-    if (loaded.current) {writeCachedTrips(trips);}
+    if (loaded.current) { writeCachedTrips(trips); }
   }, [trips]);
   useEffect(() => {
-    if (loaded.current) {writeCachedRoutes(savedRoutes);}
+    if (loaded.current) { writeCachedRoutes(savedRoutes); }
   }, [savedRoutes]);
 
   const addTrip = useCallback(
@@ -95,7 +95,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
       const optimistic = buildLocalTrip(details);
       const previous = tripsRef.current;
       setTrips([optimistic, ...previous]);
-      if (!isAuthenticated) {return;}
+      if (!isAuthenticated) { return; }
       try {
         const { data } = await api.post('/trips', toTripPayload(details));
         setTrips((current) => current.map((t) => (t.id === optimistic.id ? fromServerTrip(data) : t)));
@@ -112,7 +112,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
     async (id: string) => {
       const previous = tripsRef.current;
       setTrips(previous.filter((t) => t.id !== id));
-      if (!isAuthenticated) {return;}
+      if (!isAuthenticated) { return; }
       try {
         await api.delete(`/trips/${id}`);
       } catch (err) {
@@ -127,7 +127,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
   const clearTrips = useCallback(async () => {
     const previous = tripsRef.current;
     setTrips([]);
-    if (!isAuthenticated) {return;}
+    if (!isAuthenticated) { return; }
     try {
       await api.delete('/trips');
     } catch (err) {
@@ -142,7 +142,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
       const optimistic: SavedRoute = { id: `tmp-${Date.now()}`, origin, destination, stay };
       const previous = routesRef.current;
       setSavedRoutes([optimistic, ...previous]);
-      if (!isAuthenticated) {return;}
+      if (!isAuthenticated) { return; }
       try {
         const { data } = await api.post('/saved-routes', { origin, destination, stay });
         setSavedRoutes((current) => current.map((r) => (r.id === optimistic.id ? fromServerRoute(data) : r)));
@@ -159,7 +159,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
     async (id: string) => {
       const previous = routesRef.current;
       setSavedRoutes(previous.filter((r) => r.id !== id));
-      if (!isAuthenticated || id.startsWith('tmp-')) {return;}
+      if (!isAuthenticated || id.startsWith('tmp-')) { return; }
       try {
         await api.delete(`/saved-routes/${id}`);
       } catch (err) {
@@ -175,10 +175,10 @@ export function TripProvider({ children }: { children: ReactNode }) {
     async (id: string) => {
       const previous = routesRef.current;
       const route = previous.find((r) => r.id === id);
-      if (!route) {return;}
+      if (!route) { return; }
       const optimistic: SavedRoute = { ...route, id: `tmp-${Date.now()}`, origin: route.destination, destination: route.origin };
       setSavedRoutes([optimistic, ...previous.filter((r) => r.id !== id)]);
-      if (!isAuthenticated) {return;}
+      if (!isAuthenticated) { return; }
       try {
         // Create the reversed copy first, so a failure never loses the original.
         const { data } = await api.post('/saved-routes', { origin: optimistic.origin, destination: optimistic.destination, stay: optimistic.stay });
@@ -213,6 +213,6 @@ export function TripProvider({ children }: { children: ReactNode }) {
 
 export function useTrips() {
   const context = useContext(TripContext);
-  if (!context) {throw new Error('useTrips must be used within a TripProvider');}
+  if (!context) { throw new Error('useTrips must be used within a TripProvider'); }
   return context;
 }
