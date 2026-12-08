@@ -76,13 +76,13 @@ describe('decodeGeometry', () => {
   });
 });
 
-describe('parseRoute', () => {
-  const leg = (distance: number, duration: number) => ({
-    distance,
-    duration,
-    steps: [{ distance, maneuver: { type: 'turn', modifier: 'left', location: [73.85, 18.45], instruction: 'Turn left onto NH48' } }],
-  });
+const leg = (distance: number, duration: number) => ({
+  distance,
+  duration,
+  steps: [{ distance, maneuver: { type: 'turn', modifier: 'left', location: [73.85, 18.45], instruction: 'Turn left onto NH48' } }],
+});
 
+describe('parseRoute', () => {
   it('sums the legs when the route has waypoints and no totals', () => {
     const route = parseRoute({ legs: [leg(40_000, 3000), leg(60_000, 4000)] }, pune, mumbai);
     expect(route?.distance).toBe(100_000);
