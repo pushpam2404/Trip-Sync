@@ -1,7 +1,8 @@
 /**
  * UIContext: theme and the trip-setup sheets that any screen can open.
  */
-import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
+import type { ReactNode } from 'react';
 import type { Theme, ModalType } from '../types';
 import { readTheme, writeTheme } from '../lib/storage';
 

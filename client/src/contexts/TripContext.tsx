@@ -3,9 +3,11 @@
  * and keep a local copy for when the network drops. Changes show up immediately
  * and are rolled back with a message if the server refuses them.
  */
-import { createContext, useContext, useState, useEffect, useCallback, useRef, type ReactNode } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import type { ReactNode } from 'react';
 import type { Trip, SavedRoute } from '../types';
-import { fromServerTrip, fromServerRoute, buildLocalTrip, toTripPayload, type NewTrip } from '../services/tripMapping';
+import { fromServerTrip, fromServerRoute, buildLocalTrip, toTripPayload } from '../services/tripMapping';
+import type { NewTrip } from '../services/tripMapping';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 import api from '../services/api';

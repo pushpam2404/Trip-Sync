@@ -11,7 +11,6 @@ export default defineConfig({
     'no-promise-executor-return': 'off',
     'no-unused-vars': 'off',
     'preserve-caught-error': 'off',
-    'import/consistent-type-specifier-style': 'off',
     'quality/no-array-filter-map': 'off',
     'quality/no-known-value-widening': 'off',
     'react/purity': 'off',

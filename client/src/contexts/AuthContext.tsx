@@ -1,15 +1,8 @@
 /**
  * AuthContext: session, sign-up flow and the signed-in user's profile.
  */
-import {
-  createContext,
-  useContext,
-  useState,
-  useCallback,
-  useEffect,
-  useRef,
-  type ReactNode,
-} from 'react';
+import { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
+import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { UserProfile, ProfileSetupData, Vehicle, VehicleRegistrationData } from '../types';
 import { normalizePhone } from '../utils/phone';

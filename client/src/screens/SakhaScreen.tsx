@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useNavigation } from '../contexts/NavigationContext';
 import { useStartTrip } from '../hooks/useStartTrip';
-import { getSakhaStatus, sendMessageToSakha, type SakhaReply } from '../services/aiService';
+import { getSakhaStatus, sendMessageToSakha } from '../services/aiService';
+import type { SakhaReply } from '../services/aiService';
 import { CURRENT_LOCATION, getCurrentAddress } from '../services/location';
 import { readChatCache, writeChatCache } from '../lib/storage';
 import { m, AnimatePresence } from '../components/ui/motion';

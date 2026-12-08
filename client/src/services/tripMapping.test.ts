@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { buildLocalTrip, fromServerRoute, fromServerTrip, toTripPayload, type NewTrip } from './tripMapping';
+import { buildLocalTrip, fromServerRoute, fromServerTrip, toTripPayload } from './tripMapping';
+import type { NewTrip } from './tripMapping';
 
 const finished: NewTrip = {
   from: 'Pune',

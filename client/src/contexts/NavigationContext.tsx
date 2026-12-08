@@ -1,7 +1,8 @@
 /**
  * NavigationContext: the trip being set up or driven right now.
  */
-import { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
+import { createContext, useContext, useState, useCallback } from 'react';
+import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { TravelMode, TripDetails } from '../types';
 
