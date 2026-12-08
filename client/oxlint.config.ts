@@ -32,7 +32,6 @@ export default defineConfig({
     'typescript/use-unknown-in-catch-callback-variable': 'off',
     'unicorn/catch-error-name': 'off',
     'unicorn/consistent-function-scoping': 'off',
-    'unicorn/prefer-dom-node-append': 'off',
     'unicorn/prefer-single-call': 'off',
   },
   overrides: [

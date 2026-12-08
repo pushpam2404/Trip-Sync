@@ -28,7 +28,7 @@ export function useMapplsLoader() {
       script = document.createElement('script');
       script.src = `${SDK_URL}?v=3.0&access_token=${sdkKey}`;
       script.async = true;
-      document.head.appendChild(script);
+      document.head.append(script);
     }
     script.addEventListener('load', onLoad);
     script.addEventListener('error', onError);
