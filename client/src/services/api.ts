@@ -1,23 +1,14 @@
 import axios from 'axios';
 
 import { config } from '../config';
+import { readToken } from '../lib/storage';
 
-export const STORAGE_KEY = 'tripsync-user';
 export const UNAUTHORIZED_EVENT = 'tripsync:unauthorized';
 
 const api = axios.create({
   baseURL: config.apiUrl,
   headers: { 'Content-Type': 'application/json' },
 });
-
-const readToken = (): string | null => {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    return stored ? (JSON.parse(stored).token ?? null) : null;
-  } catch {
-    return null;
-  }
-};
 
 api.interceptors.request.use((config) => {
   const token = readToken();

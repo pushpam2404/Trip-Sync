@@ -13,7 +13,8 @@ import {
 import { useNavigate } from 'react-router-dom';
 import type { UserProfile, ProfileSetupData, VehicleRegistrationData } from '../types';
 import { normalizePhone } from '../utils/phone';
-import api, { STORAGE_KEY, UNAUTHORIZED_EVENT, errorMessage } from '../services/api';
+import api, { UNAUTHORIZED_EVENT, errorMessage } from '../services/api';
+import { clearSessionStorage, readUser, writeUser } from '../lib/storage';
 
 type Result = { success: boolean; message?: string };
 
@@ -36,9 +37,6 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-// Everything the app caches for a signed-in user. Cleared on logout.
-const CACHE_KEYS = [STORAGE_KEY, 'tripsync-savedRoutes', 'tripsync-trips'];
-
 const toVehicle = (v: any) => ({ id: String(v.id ?? v._id), regNumber: v.regNumber });
 
 const toProfile = (data: any): UserProfile => ({
@@ -52,14 +50,7 @@ const toProfile = (data: any): UserProfile => ({
 export function AuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
 
-  const [user, setUser] = useState<UserProfile | null>(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? JSON.parse(stored) : null;
-    } catch {
-      return null;
-    }
-  });
+  const [user, setUser] = useState<UserProfile | null>(readUser);
   const [isLoading, setIsLoading] = useState(false);
   const [profileSetupData, setProfileSetupData] = useState<ProfileSetupData | null>(null);
 
@@ -68,27 +59,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [hasPendingSignup, setHasPendingSignup] = useState(false);
 
   useEffect(() => {
-    try {
-      if (user) localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
-      else localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // storage unavailable (private mode); the session just won't survive a reload
-    }
+    writeUser(user);
   }, [user]);
 
   const clearSession = useCallback(() => {
-    CACHE_KEYS.forEach((key) => {
-      try {
-        localStorage.removeItem(key);
-      } catch {
-        // ignore
-      }
-    });
-    try {
-      sessionStorage.removeItem('tripsync-chat');
-    } catch {
-      // ignore
-    }
+    clearSessionStorage();
     pendingCredentials.current = null;
     setHasPendingSignup(false);
     setProfileSetupData(null);

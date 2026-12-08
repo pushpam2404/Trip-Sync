@@ -9,6 +9,7 @@ import { fromServerTrip, fromServerRoute, buildLocalTrip, toTripPayload, type Ne
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 import api from '../services/api';
+import { readCachedRoutes, readCachedTrips, writeCachedRoutes, writeCachedTrips } from '../lib/storage';
 
 export type { NewTrip };
 
@@ -30,26 +31,6 @@ interface TripContextValue {
 
 const TripContext = createContext<TripContextValue | undefined>(undefined);
 
-const TRIPS_KEY = 'tripsync-trips';
-const ROUTES_KEY = 'tripsync-savedRoutes';
-
-const readCache = <T,>(key: string): T[] => {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-};
-
-const writeCache = (key: string, value: unknown) => {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // storage unavailable; the in-memory state still works
-  }
-};
-
 export function TripProvider({ children }: { children: ReactNode }) {
   const { isAuthenticated } = useAuth();
   const notify = useToast();
@@ -69,8 +50,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
   const reload = useCallback(async () => {
     if (!isAuthenticated) {
       loaded.current = false;
-      setTrips(readCache(TRIPS_KEY));
-      setSavedRoutes(readCache(ROUTES_KEY));
+      setTrips(readCachedTrips());
+      setSavedRoutes(readCachedRoutes());
       setIsLoading(false);
       return;
     }
@@ -83,8 +64,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
       loaded.current = true;
     } catch (err) {
       console.error('Could not sync with the API:', err);
-      const cachedTrips = readCache<Trip>(TRIPS_KEY);
-      const cachedRoutes = readCache<SavedRoute>(ROUTES_KEY);
+      const cachedTrips = readCachedTrips();
+      const cachedRoutes = readCachedRoutes();
       setTrips(cachedTrips);
       setSavedRoutes(cachedRoutes);
       loaded.current = cachedTrips.length + cachedRoutes.length > 0;
@@ -103,10 +84,10 @@ export function TripProvider({ children }: { children: ReactNode }) {
 
   // Keep the offline copy in step with what is on screen.
   useEffect(() => {
-    if (loaded.current) writeCache(TRIPS_KEY, trips);
+    if (loaded.current) writeCachedTrips(trips);
   }, [trips]);
   useEffect(() => {
-    if (loaded.current) writeCache(ROUTES_KEY, savedRoutes);
+    if (loaded.current) writeCachedRoutes(savedRoutes);
   }, [savedRoutes]);
 
   const addTrip = useCallback(

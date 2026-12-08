@@ -4,6 +4,7 @@ import { useNavigation } from '../contexts/NavigationContext';
 import { useStartTrip } from '../hooks/useStartTrip';
 import { getSakhaStatus, sendMessageToSakha, type SakhaReply } from '../services/aiService';
 import { CURRENT_LOCATION, getCurrentAddress } from '../services/location';
+import { readChatCache, writeChatCache } from '../lib/storage';
 import { m, AnimatePresence } from '../components/ui/motion';
 import { PlaceInput } from '../components/ui/PlaceInput';
 import { RouteLine } from '../components/ui/RouteLine';
@@ -31,15 +32,9 @@ const SUGGESTIONS = [
 ];
 
 // The conversation survives moving to another screen and back, but not closing the tab.
-const CHAT_KEY = 'tripsync-chat';
 const readSavedChat = (): ChatMessage[] => {
-  try {
-    const saved = JSON.parse(sessionStorage.getItem(CHAT_KEY) || 'null');
-    if (Array.isArray(saved) && saved.length > 0) return saved;
-  } catch {
-    // ignore and start fresh
-  }
-  return [WELCOME];
+  const saved = readChatCache<ChatMessage>();
+  return saved.length > 0 ? saved : [WELCOME];
 };
 
 let messageCounter = 0;
@@ -93,11 +88,7 @@ function Chat({ onDemo }: { onDemo: (demo: boolean) => void }) {
   const startTrip = useStartTrip();
   const [messages, setMessages] = useState<ChatMessage[]>(readSavedChat);
   useEffect(() => {
-    try {
-      sessionStorage.setItem(CHAT_KEY, JSON.stringify(messages));
-    } catch {
-      // storage unavailable; the chat just won't survive leaving the page
-    }
+    writeChatCache(messages);
   }, [messages]);
   const [input, setInput] = useState('');
   const [sending, setSending] = useState(false);

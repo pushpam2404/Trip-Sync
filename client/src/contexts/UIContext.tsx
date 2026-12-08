@@ -3,6 +3,7 @@
  */
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import type { Theme, ModalType } from '../types';
+import { readTheme, writeTheme } from '../lib/storage';
 
 interface UIContextValue {
   theme: Theme;
@@ -13,16 +14,6 @@ interface UIContextValue {
 
 const UIContext = createContext<UIContextValue | undefined>(undefined);
 
-const readTheme = (): Theme => {
-  try {
-    const stored = localStorage.getItem('tripsync-theme');
-    if (stored === 'light' || stored === 'dark') return stored;
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  } catch {
-    return 'dark';
-  }
-};
-
 export function UIProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(readTheme);
   const [activeModal, setActiveModal] = useState<ModalType>(null);
@@ -31,11 +22,7 @@ export function UIProvider({ children }: { children: ReactNode }) {
     const root = document.documentElement;
     root.classList.remove('light', 'dark');
     root.classList.add(theme);
-    try {
-      localStorage.setItem('tripsync-theme', theme);
-    } catch {
-      // ignore
-    }
+    writeTheme(theme);
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#101312' : '#f1f2ec');
   }, [theme]);
 
