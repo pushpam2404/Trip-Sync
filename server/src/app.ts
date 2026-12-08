@@ -33,7 +33,7 @@ export const createApp = () => {
         cors({
             origin: (origin, callback) => {
                 // No Origin header: curl, health checks, server to server calls.
-                if (!origin) return callback(null, true);
+                if (!origin) {return callback(null, true);}
                 callback(null, allowedOrigins.includes(origin.replace(/\/$/, '')));
             },
             methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],

@@ -80,7 +80,7 @@ function useNearby(active: boolean, destination: string, keyword: string) {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!active || !destination) return;
+    if (!active || !destination) {return;}
     let cancelled = false;
     setLoading(true);
     setFailed(false);
@@ -88,7 +88,7 @@ function useNearby(active: boolean, destination: string, keyword: string) {
     (async () => {
       const coords = await resolvePlace(destination);
       const results = await searchNearbyPlaces(keyword, coords ?? undefined, 5000, destination);
-      if (cancelled) return;
+      if (cancelled) {return;}
       setPlaces(results.slice(0, 15));
       setFailed(results.length === 0);
       setLoading(false);
@@ -128,7 +128,7 @@ export default function PlannerScreen() {
   const nextFromDestination = async () => {
     setError(null);
     let place = destination.trim();
-    if (!place) return;
+    if (!place) {return;}
     if (place === CURRENT_LOCATION) {
       setLocating(true);
       try {
@@ -146,15 +146,15 @@ export default function PlannerScreen() {
 
   const toggleSaved = (name: string) => {
     const existing = savedRoutes.find((r) => r.origin === stayName && r.destination === name);
-    if (existing) removeRoute(existing.id);
-    else saveRoute(stayName, name, stayName);
+    if (existing) {removeRoute(existing.id);}
+    else {saveRoute(stayName, name, stayName);}
   };
 
   const addCustomPlace = (event: React.FormEvent) => {
     event.preventDefault();
     const name = customPlace.trim();
-    if (!name) return;
-    if (!savedRoutes.some((r) => r.origin === stayName && r.destination === name)) saveRoute(stayName, name, stayName);
+    if (!name) {return;}
+    if (!savedRoutes.some((r) => r.origin === stayName && r.destination === name)) {saveRoute(stayName, name, stayName);}
     setCustomPlace('');
   };
 

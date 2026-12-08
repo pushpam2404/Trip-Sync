@@ -25,7 +25,7 @@ export default function LoginScreen() {
     const tryDemo = async (demoPhone: string) => {
     setError('');
     const result = await handleLogin(demoPhone, DEMO_PASSWORD);
-    if (!result.success) setError(result.message ?? 'The demo account could not sign in. Please try again.');
+    if (!result.success) {setError(result.message ?? 'The demo account could not sign in. Please try again.');}
   };
 
   const canSubmit = phone.length === 10 && password.length > 0 && !isLoading;
@@ -34,10 +34,10 @@ export default function LoginScreen() {
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setAttempted(true);
-    if (!canSubmit) return;
+    if (!canSubmit) {return;}
     setError('');
     const result = await handleLogin(phone, password);
-    if (!result.success) setError(result.message ?? 'Login failed. Please try again.');
+    if (!result.success) {setError(result.message ?? 'Login failed. Please try again.');}
   };
 
   return (

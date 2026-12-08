@@ -43,7 +43,7 @@ export default function ProfileSetup1Screen() {
   const [touched, setTouched] = useState(false);
 
   // Reloading in the middle of sign-up clears the password from memory, so start over.
-  if (!hasPendingSignup) return <Navigate to="/signup" replace />;
+  if (!hasPendingSignup) {return <Navigate to="/signup" replace />;}
 
   const trimmed = name.trim();
   const canContinue = trimmed.length >= 2;
@@ -51,7 +51,7 @@ export default function ProfileSetup1Screen() {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setTouched(true);
-    if (canContinue) startProfileSetup({ name: trimmed, numTwoWheelers: twoWheelers, numFourWheelers: fourWheelers });
+    if (canContinue) {startProfileSetup({ name: trimmed, numTwoWheelers: twoWheelers, numFourWheelers: fourWheelers });}
   };
 
   return (

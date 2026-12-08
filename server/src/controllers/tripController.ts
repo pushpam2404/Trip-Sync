@@ -27,14 +27,14 @@ export const updateTrip = async (req: AuthRequest, res: Response) => {
         pickTripFields(req.body),
         { new: true, runValidators: true },
     );
-    if (!trip) throw new HttpError(404, 'Trip not found');
+    if (!trip) {throw new HttpError(404, 'Trip not found');}
     res.json(trip);
 };
 
 // DELETE /api/trips/:id
 export const deleteTrip = async (req: AuthRequest, res: Response) => {
     const trip = await Trip.findOneAndDelete({ _id: req.params.id, userId: req.user!._id });
-    if (!trip) throw new HttpError(404, 'Trip not found');
+    if (!trip) {throw new HttpError(404, 'Trip not found');}
     res.json({ message: 'Trip removed' });
 };
 

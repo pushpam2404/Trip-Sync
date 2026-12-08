@@ -21,6 +21,6 @@ export async function getCurrentAddress(): Promise<string> {
   }
 
   const address = await reverseGeocode(position.coords.latitude, position.coords.longitude);
-  if (!address) throw new Error('Could not turn your location into an address. Type the place instead.');
+  if (!address) {throw new Error('Could not turn your location into an address. Type the place instead.');}
   return address;
 }

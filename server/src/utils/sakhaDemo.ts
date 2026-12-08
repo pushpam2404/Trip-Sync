@@ -29,10 +29,10 @@ const TRAILING_NOISE = /\s+(?:this|next|on|by|for|with|please|tomorrow|today|ton
 export const extractRoute = (message: string): { origin: string; destination: string } | null => {
     for (const pattern of ROUTE_PATTERNS) {
         const match = message.trim().match(pattern);
-        if (!match) continue;
+        if (!match) {continue;}
         const origin = titleCase(match[1].replace(/^(?:me|a|the)\s+/i, ''));
         const destination = titleCase(match[2].replace(TRAILING_NOISE, ''));
-        if (VERBS.test(origin)) continue;
+        if (VERBS.test(origin)) {continue;}
         if (origin && destination && origin.length <= 60 && destination.length <= 60) {
             return { origin, destination };
         }
@@ -85,7 +85,7 @@ export const demoReply = (rawMessage: string): SakhaReply => {
     }
 
     const topic = TOPICS.find((t) => t.test.test(message));
-    if (topic) return { text: topic.text, navigationIntent: null };
+    if (topic) {return { text: topic.text, navigationIntent: null };}
 
     if (/\b(take me|navigate|directions?|route)\b/i.test(message)) {
         return {

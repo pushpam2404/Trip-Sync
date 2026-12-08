@@ -19,6 +19,6 @@ export const getSavedRoutes = async (req: AuthRequest, res: Response) => {
 // DELETE /api/saved-routes/:id
 export const deleteSavedRoute = async (req: AuthRequest, res: Response) => {
     const route = await SavedRoute.findOneAndDelete({ _id: req.params.id, userId: req.user!._id });
-    if (!route) throw new HttpError(404, 'Route not found');
+    if (!route) {throw new HttpError(404, 'Route not found');}
     res.json({ message: 'Route removed' });
 };

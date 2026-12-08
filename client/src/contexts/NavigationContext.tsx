@@ -66,6 +66,6 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
 
 export function useNavigation() {
   const context = useContext(NavigationContext);
-  if (!context) throw new Error('useNavigation must be used within a NavigationProvider');
+  if (!context) {throw new Error('useNavigation must be used within a NavigationProvider');}
   return context;
 }

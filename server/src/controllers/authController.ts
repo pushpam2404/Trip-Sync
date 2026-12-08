@@ -50,9 +50,9 @@ export const updateProfile = async (req: AuthRequest, res: Response) => {
     const user = req.user!;
     const { name, twoWheelers, fourWheelers } = req.body;
 
-    if (name !== undefined) user.name = name;
-    if (twoWheelers !== undefined) user.twoWheelers = twoWheelers;
-    if (fourWheelers !== undefined) user.fourWheelers = fourWheelers;
+    if (name !== undefined) {user.name = name;}
+    if (twoWheelers !== undefined) {user.twoWheelers = twoWheelers;}
+    if (fourWheelers !== undefined) {user.fourWheelers = fourWheelers;}
     await user.save();
 
     res.json(publicUser(user));

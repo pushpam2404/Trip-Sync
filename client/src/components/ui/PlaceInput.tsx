@@ -55,7 +55,7 @@ export function PlaceInput({
   );
 
   const onKeyDown = (event: React.KeyboardEvent) => {
-    if (!open) return;
+    if (!open) {return;}
     if (event.key === 'ArrowDown') {
       event.preventDefault();
       setActive((i) => (i + 1) % suggestions.length);

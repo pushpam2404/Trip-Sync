@@ -9,7 +9,7 @@ const app = createApp();
 let connecting: Promise<unknown> | null = null;
 
 const connect = (): Promise<unknown> => {
-    if (mongoose.connection.readyState === 1) return Promise.resolve();
+    if (mongoose.connection.readyState === 1) {return Promise.resolve();}
     if (!connecting) {
         connecting = mongoose
             .connect(process.env.MONGO_URI as string, {

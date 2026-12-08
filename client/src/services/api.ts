@@ -12,7 +12,7 @@ const api = axios.create({
 
 api.interceptors.request.use((config) => {
   const token = readToken();
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (token) {config.headers.Authorization = `Bearer ${token}`;}
   return config;
 });
 
@@ -31,8 +31,8 @@ api.interceptors.response.use(
 /** Pulls the server's message out of an axios error, with a fallback. */
 export const errorMessage = (error: unknown, fallback: string): string => {
   if (axios.isAxiosError(error)) {
-    if (error.response?.data?.message) return error.response.data.message;
-    if (!error.response) return 'Cannot reach the server. Check your connection and try again.';
+    if (error.response?.data?.message) {return error.response.data.message;}
+    if (!error.response) {return 'Cannot reach the server. Check your connection and try again.';}
   }
   return fallback;
 };

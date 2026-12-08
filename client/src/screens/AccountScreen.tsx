@@ -31,7 +31,7 @@ export default function AccountScreen() {
   const [attempted, setAttempted] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
 
-  if (!user) return null;
+  if (!user) {return null;}
 
   const dirty = JSON.stringify(draft) !== JSON.stringify({ name: user.name, twoWheelers: user.twoWheelers, fourWheelers: user.fourWheelers });
 
@@ -43,7 +43,7 @@ export default function AccountScreen() {
   const addVehicle = (event: FormEvent) => {
     event.preventDefault();
     const regNumber = newReg.trim().toUpperCase();
-    if (!regNumber) return;
+    if (!regNumber) {return;}
     const vehicle: Vehicle = { id: `${newKind === 'twoWheelers' ? 'tw' : 'fw'}-${Date.now()}`, regNumber };
     edit({ [newKind]: [...draft[newKind], vehicle] });
     setNewReg('');
