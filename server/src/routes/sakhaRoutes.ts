@@ -5,7 +5,7 @@ import { chatWithSakha, sakhaStatus } from '../controllers/sakhaController';
 import { protect } from '../middleware/authMiddleware';
 import { validateRequest } from '../middleware/validationMiddleware';
 import { asyncHandler } from '../middleware/errorHandler';
-import { AuthRequest } from '../types';
+import type { AuthRequest } from '../types';
 
 const router = express.Router();
 

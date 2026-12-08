@@ -1,6 +1,6 @@
-import { Request, Response } from 'express';
+import type { Request, Response } from 'express';
 import User from '../models/User';
-import { AuthRequest, AuthUser } from '../types';
+import type { AuthRequest, AuthUser } from '../types';
 import { HttpError } from '../middleware/errorHandler';
 import { signToken } from '../utils/token';
 import { normalizePhone } from '../utils/phone';

@@ -1,6 +1,6 @@
-import { Response, NextFunction } from 'express';
+import type { Response, NextFunction } from 'express';
 import User from '../models/User';
-import { AuthRequest } from '../types';
+import type { AuthRequest } from '../types';
 import { verifyToken } from '../utils/token';
 
 /** Requires `Authorization: Bearer <jwt>` and attaches the matching user to the request. */

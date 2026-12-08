@@ -1,6 +1,6 @@
-import { Response } from 'express';
+import type { Response } from 'express';
 import { GoogleGenAI } from '@google/genai';
-import { AuthRequest } from '../types';
+import type { AuthRequest } from '../types';
 import { HttpError } from '../middleware/errorHandler';
 import { demoReply } from '../utils/sakhaDemo';
 

@@ -1,6 +1,6 @@
-import { Response } from 'express';
+import type { Response } from 'express';
 import Trip from '../models/Trip';
-import { AuthRequest } from '../types';
+import type { AuthRequest } from '../types';
 import { HttpError } from '../middleware/errorHandler';
 
 const pickTripFields = (body: any) => {

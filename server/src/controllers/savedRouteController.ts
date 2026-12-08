@@ -1,6 +1,6 @@
-import { Response } from 'express';
+import type { Response } from 'express';
 import SavedRoute from '../models/SavedRoute';
-import { AuthRequest } from '../types';
+import type { AuthRequest } from '../types';
 import { HttpError } from '../middleware/errorHandler';
 
 // POST /api/saved-routes

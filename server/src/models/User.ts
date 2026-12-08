@@ -1,4 +1,5 @@
-import mongoose, { Model } from 'mongoose';
+import type { Model } from 'mongoose';
+import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
 export interface IVehicle {

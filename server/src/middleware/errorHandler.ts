@@ -1,4 +1,4 @@
-import { Request, Response, NextFunction, RequestHandler } from 'express';
+import type { Request, Response, NextFunction, RequestHandler } from 'express';
 
 /** Lets async handlers throw; Express 4 does not catch rejected promises on its own. */
 export const asyncHandler =
