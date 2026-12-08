@@ -7,7 +7,6 @@ export default defineConfig({
   ignorePatterns: [...(cloudflare.ignorePatterns ?? []), 'dist/**'],
   rules: {
     // Temporary baseline disables; re-enable one rule per commit.
-    'no-console': 'off',
     'quality/no-chained-type-assertions': 'off',
     'quality/no-unknown-returns': 'off',
     'quality/no-widen-then-assert': 'off',
@@ -32,6 +31,20 @@ export default defineConfig({
       files: ['**/*.{ts,tsx,mts,cts}'],
       rules: {
         'typescript/no-floating-promises': 'off',
+      },
+    },
+    {
+      // Startup, CLI seeding, and server error logging rely on console output.
+      files: [
+        'api/index.ts',
+        'src/index.ts',
+        'src/config/db.ts',
+        'src/scripts/seed-demo.ts',
+        'src/controllers/sakhaController.ts',
+        'src/middleware/errorHandler.ts',
+      ],
+      rules: {
+        'no-console': 'off',
       },
     },
   ],

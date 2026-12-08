@@ -7,7 +7,6 @@ export default defineConfig({
   ignorePatterns: [...(cloudflare.ignorePatterns ?? []), 'dist/**'],
   rules: {
     // Temporary baseline disables; re-enable one rule per commit.
-    'no-console': 'off',
     'quality/no-array-filter-map': 'off',
     'quality/no-known-value-widening': 'off',
     'react/purity': 'off',
@@ -30,6 +29,18 @@ export default defineConfig({
       files: ['**/*.{ts,tsx,mts,cts}'],
       rules: {
         'typescript/no-floating-promises': 'off',
+      },
+    },
+    {
+      // Startup diagnostics and caught API/SDK failures log via console.error/warn.
+      files: [
+        'src/main.tsx',
+        'src/contexts/TripContext.tsx',
+        'src/hooks/useMap.ts',
+        'src/services/mapService.ts',
+      ],
+      rules: {
+        'no-console': 'off',
       },
     },
   ],
