@@ -15,7 +15,7 @@ export async function sendMessageToSakha(message: string, history: Array<SakhaTu
     const { data } = await api.post<SakhaReply>('/sakha', { message, history });
     return data;
   } catch (error) {
-    throw new Error(errorMessage(error, 'Sakha could not answer right now.'));
+    throw new Error(errorMessage(error, 'Sakha could not answer right now.'), { cause: error });
   }
 }
 

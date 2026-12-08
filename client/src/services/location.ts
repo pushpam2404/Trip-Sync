@@ -15,9 +15,9 @@ export async function getCurrentAddress(): Promise<string> {
     );
   } catch (error) {
     if ((error as GeolocationPositionError)?.code === 1) {
-      throw new Error('Location access is blocked. Allow it in your browser site settings, or type the place instead.');
+      throw new Error('Location access is blocked. Allow it in your browser site settings, or type the place instead.', { cause: error });
     }
-    throw new Error('Could not get your location. Check that location is on for your device, or type the place instead.');
+    throw new Error('Could not get your location. Check that location is on for your device, or type the place instead.', { cause: error });
   }
 
   const address = await reverseGeocode(position.coords.latitude, position.coords.longitude);
