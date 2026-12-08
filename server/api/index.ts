@@ -1,7 +1,7 @@
 // Vercel entry point. The same Express app that `npm start` runs, wrapped in a
 // function handler. The MongoDB connection is opened once per warm instance and
 // reused, because a serverless function can be invoked many times per process.
-import type { IncomingMessage, ServerResponse } from 'http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import mongoose from 'mongoose';
 import { createApp } from '../src/app';
 

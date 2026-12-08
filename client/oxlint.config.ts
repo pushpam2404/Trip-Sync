@@ -35,7 +35,6 @@ export default defineConfig({
     'unicorn/numeric-separators-style': 'off',
     'unicorn/prefer-at': 'off',
     'unicorn/prefer-dom-node-append': 'off',
-    'unicorn/prefer-node-protocol': 'off',
     'unicorn/prefer-single-call': 'off',
     'unicorn/prefer-string-replace-all': 'off',
   },

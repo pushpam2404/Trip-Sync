@@ -27,7 +27,6 @@ export default defineConfig({
     'typescript/no-unsafe-type-assertion': 'off',
     'typescript/use-unknown-in-catch-callback-variable': 'off',
     'unicorn/numeric-separators-style': 'off',
-    'unicorn/prefer-node-protocol': 'off',
     'unicorn/prefer-string-replace-all': 'off',
     'unicorn/prefer-top-level-await': 'off',
   },
