@@ -19,7 +19,7 @@ let lastNominatimCall = 0;
 const nominatim = <T>(path: string, params: Record<string, string | number>): Promise<T> => {
   const run = async () => {
     const wait = lastNominatimCall + 1100 - Date.now();
-    if (wait > 0) { await new Promise((r) => setTimeout(r, wait)); }
+    if (wait > 0) { await new Promise((r) => { setTimeout(r, wait); }); }
     lastNominatimCall = Date.now();
     // The public server is sometimes slow for a few seconds; one retry covers it.
     for (let attempt = 0; ; attempt++) {
@@ -28,7 +28,7 @@ const nominatim = <T>(path: string, params: Record<string, string | number>): Pr
         return res.data as T;
       } catch (error) {
         if (attempt >= 1) { throw error; }
-        await new Promise((r) => setTimeout(r, 1100));
+        await new Promise((r) => { setTimeout(r, 1100); });
         lastNominatimCall = Date.now();
       }
     }

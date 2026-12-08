@@ -10,9 +10,9 @@ export async function getCurrentAddress(): Promise<string> {
 
   let position: GeolocationPosition;
   try {
-    position = await new Promise<GeolocationPosition>((resolve, reject) =>
-      navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10_000 }),
-    );
+    position = await new Promise<GeolocationPosition>((resolve, reject) => {
+      navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10_000 });
+    });
   } catch (error) {
     if ((error as GeolocationPositionError)?.code === 1) {
       throw new Error('Location access is blocked. Allow it in your browser site settings, or type the place instead.', { cause: error });

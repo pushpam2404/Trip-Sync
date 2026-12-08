@@ -8,7 +8,6 @@ export default defineConfig({
   rules: {
     // Temporary baseline disables; re-enable one rule per commit.
     'no-console': 'off',
-    'no-promise-executor-return': 'off',
     'quality/no-chained-type-assertions': 'off',
     'quality/no-unknown-returns': 'off',
     'quality/no-widen-then-assert': 'off',

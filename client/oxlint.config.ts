@@ -8,7 +8,6 @@ export default defineConfig({
   rules: {
     // Temporary baseline disables; re-enable one rule per commit.
     'no-console': 'off',
-    'no-promise-executor-return': 'off',
     'quality/no-array-filter-map': 'off',
     'quality/no-known-value-widening': 'off',
     'react/purity': 'off',
