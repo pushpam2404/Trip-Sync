@@ -62,8 +62,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
       setTrips(tripsRes.data.map(fromServerTrip));
       setSavedRoutes(routesRes.data.map(fromServerRoute));
       loaded.current = true;
-    } catch (err) {
-      console.error('Could not sync with the API:', err);
+    } catch (error) {
+      console.error('Could not sync with the API:', error);
       const cachedTrips = readCachedTrips();
       const cachedRoutes = readCachedRoutes();
       setTrips(cachedTrips);
@@ -99,8 +99,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
       try {
         const { data } = await api.post('/trips', toTripPayload(details));
         setTrips((current) => current.map((t) => (t.id === optimistic.id ? fromServerTrip(data) : t)));
-      } catch (err) {
-        console.error('Could not save the trip:', err);
+      } catch (error) {
+        console.error('Could not save the trip:', error);
         setTrips((current) => current.filter((t) => t.id !== optimistic.id));
         notify('The trip could not be saved to your account, so it is not in your history.', 'error');
       }
@@ -115,8 +115,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
       if (!isAuthenticated) { return; }
       try {
         await api.delete(`/trips/${id}`);
-      } catch (err) {
-        console.error('Could not delete the trip:', err);
+      } catch (error) {
+        console.error('Could not delete the trip:', error);
         setTrips(previous);
         notify('Could not delete the trip. It has been put back.', 'error');
       }
@@ -130,8 +130,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
     if (!isAuthenticated) { return; }
     try {
       await api.delete('/trips');
-    } catch (err) {
-      console.error('Could not clear trips:', err);
+    } catch (error) {
+      console.error('Could not clear trips:', error);
       setTrips(previous);
       notify('Could not clear your history. Your trips are back.', 'error');
     }
@@ -146,8 +146,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
       try {
         const { data } = await api.post('/saved-routes', { origin, destination, stay });
         setSavedRoutes((current) => current.map((r) => (r.id === optimistic.id ? fromServerRoute(data) : r)));
-      } catch (err) {
-        console.error('Could not save the route:', err);
+      } catch (error) {
+        console.error('Could not save the route:', error);
         setSavedRoutes((current) => current.filter((r) => r.id !== optimistic.id));
         notify(`Could not save the route to ${destination}.`, 'error');
       }
@@ -162,8 +162,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
       if (!isAuthenticated || id.startsWith('tmp-')) { return; }
       try {
         await api.delete(`/saved-routes/${id}`);
-      } catch (err) {
-        console.error('Could not delete the route:', err);
+      } catch (error) {
+        console.error('Could not delete the route:', error);
         setSavedRoutes(previous);
         notify('Could not delete the route. It has been put back.', 'error');
       }
@@ -184,8 +184,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
         const { data } = await api.post('/saved-routes', { origin: optimistic.origin, destination: optimistic.destination, stay: optimistic.stay });
         await api.delete(`/saved-routes/${id}`);
         setSavedRoutes((current) => current.map((r) => (r.id === optimistic.id ? fromServerRoute(data) : r)));
-      } catch (err) {
-        console.error('Could not reverse the route:', err);
+      } catch (error) {
+        console.error('Could not reverse the route:', error);
         setSavedRoutes(previous);
         notify('Could not reverse the route. It is unchanged.', 'error');
         reload();

@@ -48,8 +48,8 @@ export function useMap({ containerId, route, waypoints, position }: UseMapOption
       instance = new window.mappls.Map(containerId, { center: INDIA_CENTRE, zoom: 5, zoomControl: false });
       if (typeof instance.addListener === 'function') { instance.addListener('dragstart', () => setFollowUser(false)); }
       else if (typeof instance.on === 'function') { instance.on('dragstart', () => setFollowUser(false)); }
-    } catch (err) {
-      console.error('Mappls map failed to start', err);
+    } catch (error) {
+      console.error('Mappls map failed to start', error);
       setMapError(new Error('The map could not start.'));
       return;
     }

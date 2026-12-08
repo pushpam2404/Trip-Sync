@@ -26,8 +26,8 @@ const nominatim = <T>(path: string, params: Record<string, string | number>): Pr
       try {
         const res = await axios.get(`${NOMINATIM}${path}`, { params: { format: 'jsonv2', ...params }, timeout: 15_000 });
         return res.data as T;
-      } catch (err) {
-        if (attempt >= 1) { throw err; }
+      } catch (error) {
+        if (attempt >= 1) { throw error; }
         await new Promise((r) => setTimeout(r, 1100));
         lastNominatimCall = Date.now();
       }
@@ -163,8 +163,8 @@ export const searchNearbyPlaces = async (
       if (rows.length >= 3 || metres > radius) { return rows.map(toPlace); }
     }
     return [];
-  } catch (err) {
-    console.error('Nearby search failed:', err);
+  } catch (error) {
+    console.error('Nearby search failed:', error);
     return [];
   }
 };
@@ -190,8 +190,8 @@ const geocodeAddress = (address: string): Promise<LatLng | null> => {
   if (cached) { return cached; }
   const lookup = nominatim<any[]>('/search', { q: address, countrycodes: 'in', limit: 1 })
     .then((rows) => (rows[0] ? { lat: Number(rows[0].lat), lng: Number(rows[0].lon) } : null))
-    .catch((err) => {
-      console.error('Geocoding failed:', err);
+    .catch((error) => {
+      console.error('Geocoding failed:', error);
       geocoded.delete(key);
       return null;
     });
@@ -212,8 +212,8 @@ export const reverseGeocode = async (lat: number, lng: number): Promise<string |
   try {
     const r = await nominatim<any>('/reverse', { lat, lon: lng, zoom: 16 });
     return r?.display_name ? shortAddress(r.display_name) : null;
-  } catch (err) {
-    console.error('Reverse geocoding failed:', err);
+  } catch (error) {
+    console.error('Reverse geocoding failed:', error);
     return null;
   }
 };
@@ -312,8 +312,8 @@ export const getDirections = async (
     });
 
     return parseRoute(res.data?.routes?.[0], start, end);
-  } catch (err) {
-    console.error('Directions failed:', err);
+  } catch (error) {
+    console.error('Directions failed:', error);
     return null;
   }
 };

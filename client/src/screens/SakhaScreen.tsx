@@ -243,8 +243,8 @@ function QuickRoute() {
       if (from === CURRENT_LOCATION) { from = await getCurrentAddress(); }
       if (to === CURRENT_LOCATION) { to = await getCurrentAddress(); }
       startTrip(from, to);
-    } catch (e) {
-      setError((e as Error).message);
+    } catch (error_) {
+      setError((error_ as Error).message);
     } finally {
       setBusy(false);
     }
