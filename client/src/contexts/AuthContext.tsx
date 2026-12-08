@@ -11,7 +11,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { UserProfile, ProfileSetupData, VehicleRegistrationData } from '../types';
+import type { UserProfile, ProfileSetupData, Vehicle, VehicleRegistrationData } from '../types';
 import { normalizePhone } from '../utils/phone';
 import api, { UNAUTHORIZED_EVENT, errorMessage } from '../services/api';
 import { clearSessionStorage, readUser, writeUser } from '../lib/storage';
@@ -37,13 +37,27 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-const toVehicle = (v: any) => ({ id: String(v.id ?? v._id), regNumber: v.regNumber });
+interface ServerVehicleDto {
+  id?: string;
+  _id?: string;
+  regNumber: string;
+}
 
-const toProfile = (data: any): UserProfile => ({
+interface AuthResponseDto {
+  name: string;
+  phone: string;
+  twoWheelers?: ServerVehicleDto[];
+  fourWheelers?: ServerVehicleDto[];
+  token?: string;
+}
+
+const toVehicle = (v: ServerVehicleDto): Vehicle => ({ id: String(v.id ?? v._id), regNumber: v.regNumber });
+
+const toProfile = (data: AuthResponseDto): UserProfile => ({
   name: data.name,
   phone: data.phone,
-  twoWheelers: (data.twoWheelers || []).map(toVehicle),
-  fourWheelers: (data.fourWheelers || []).map(toVehicle),
+  twoWheelers: (data.twoWheelers ?? []).map(toVehicle),
+  fourWheelers: (data.fourWheelers ?? []).map(toVehicle),
   token: data.token,
 });
 
@@ -89,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (phone: string, password: string): Promise<Result> => {
       setIsLoading(true);
       try {
-        const { data } = await api.post('/auth/login', { phone: normalizePhone(phone), password });
+        const { data } = await api.post<AuthResponseDto>('/auth/login', { phone: normalizePhone(phone), password });
         setUser(toProfile(data));
         navigate('/');
         return { success: true };
@@ -134,7 +148,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       setIsLoading(true);
       try {
-        const { data } = await api.post('/auth/signup', {
+        const { data } = await api.post<AuthResponseDto>('/auth/signup', {
           name: profileSetupData.name.trim(),
           phone: normalizePhone(credentials.phone),
           password: credentials.password,
@@ -165,7 +179,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Show the change straight away; put the old profile back if the server says no.
       setUser((prev) => (prev ? { ...prev, ...draft, name: draft.name.trim() } : prev));
       try {
-        const { data } = await api.patch('/auth/profile', {
+        const { data } = await api.patch<AuthResponseDto>('/auth/profile', {
           name: draft.name.trim(),
           twoWheelers: draft.twoWheelers.map(({ id, regNumber }) => ({ id, regNumber: regNumber.trim() })),
           fourWheelers: draft.fourWheelers.map(({ id, regNumber }) => ({ id, regNumber: regNumber.trim() })),

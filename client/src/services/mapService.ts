@@ -1,20 +1,6 @@
 /**
- * Place search, geocoding and driving directions from free OpenStreetMap
- * services, called straight from the browser (all three send CORS headers):
- *
- * - Nominatim (nominatim.openstreetmap.org): geocoding, reverse geocoding and
- *   nearby search. Its usage policy allows at most one request a second and no
- *   type-ahead, so calls go through a one-a-second queue and are only made when
- *   the user picks a category or starts a trip.
- * - Photon (photon.komoot.io) and Open-Meteo geocoding: type-ahead suggestions,
- *   asked together with short timeouts and merged. Photon knows landmarks and
- *   areas but is sometimes slow; Open-Meteo is fast for towns and cities. A
- *   typed name that neither suggests still resolves through Nominatim.
- * - OSRM demo server (router.project-osrm.org): driving routes with steps.
- *
- * The Mappls key only draws the map tiles now. Every function returns an empty
- * result instead of throwing, so screens can show "nothing found" without a
- * try/catch each. Data © OpenStreetMap contributors.
+ * Place search, geocoding and driving directions via OpenStreetMap services (Nominatim, Photon, Open-Meteo, OSRM).
+ * Every function returns an empty result instead of throwing. Data © OpenStreetMap contributors.
  */
 import axios from 'axios';
 import polyline from '@mapbox/polyline';
