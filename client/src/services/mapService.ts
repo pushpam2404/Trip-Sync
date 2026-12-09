@@ -13,6 +13,67 @@ const OSRM = 'https://router.project-osrm.org/route/v1/driving';
 /** West, south, east, north: India, used to keep results in the country. */
 const INDIA_BBOX = [68, 6, 98, 37] as const;
 
+interface PhotonFeature {
+  properties?: { name?: string; city?: string; state?: string };
+  geometry?: { coordinates?: [number, number] };
+}
+
+interface PhotonResponse {
+  features?: Array<PhotonFeature>;
+}
+
+interface OpenMeteoRow {
+  name: string;
+  admin1?: string;
+  admin2?: string;
+  latitude: number;
+  longitude: number;
+  population?: number;
+}
+
+interface OpenMeteoResponse {
+  results?: Array<OpenMeteoRow>;
+}
+
+interface NominatimPlace {
+  lat: string;
+  lon: string;
+  name?: string;
+  display_name?: string;
+}
+
+interface OsrmManeuver {
+  type?: string;
+  modifier?: string;
+  location?: Array<number>;
+  instruction?: string;
+}
+
+interface OsrmStep {
+  name?: string;
+  distance?: number;
+  instruction?: string;
+  location?: Array<number>;
+  maneuver?: OsrmManeuver;
+}
+
+interface OsrmLeg {
+  distance?: number;
+  duration?: number;
+  steps?: Array<OsrmStep>;
+}
+
+export interface OsrmRoute {
+  distance?: number;
+  duration?: number;
+  geometry?: unknown;
+  legs?: Array<OsrmLeg>;
+}
+
+interface OsrmResponse {
+  routes?: Array<OsrmRoute>;
+}
+
 // Nominatim allows one request a second: queue calls and space them out.
 let nominatimQueue: Promise<unknown> = Promise.resolve();
 let lastNominatimCall = 0;
@@ -87,8 +148,8 @@ const remember = (name: string, address: string, lat: number, lng: number): Plac
 
 /** Photon: good at partial names, landmarks and areas, but the public server is sometimes slow. */
 const photonSuggestions = async (query: string): Promise<Array<PlaceSuggestion>> => {
-  const res = await axios.get(PHOTON, { params: { q: query, limit: 6, bbox: INDIA_BBOX.join(','), lang: 'en' }, timeout: 3500 });
-  return (res.data?.features ?? []).map((f: any) => {
+  const res = await axios.get<PhotonResponse>(PHOTON, { params: { q: query, limit: 6, bbox: INDIA_BBOX.join(','), lang: 'en' }, timeout: 3500 });
+  return (res.data?.features ?? []).map((f) => {
     const p = f.properties ?? {};
     const [lng, lat] = f.geometry?.coordinates ?? [0, 0];
     const name = p.name ?? p.city ?? query;
@@ -98,8 +159,8 @@ const photonSuggestions = async (query: string): Promise<Array<PlaceSuggestion>>
 
 /** Open-Meteo geocoding: fast towns and cities by name prefix, ranked here by population. */
 const openMeteoSuggestions = async (query: string): Promise<Array<PlaceSuggestion>> => {
-  const res = await axios.get(OPEN_METEO, { params: { name: query, count: 20, countryCode: 'IN', language: 'en' }, timeout: 4000 });
-  const rows: Array<any> = res.data?.results ?? [];
+  const res = await axios.get<OpenMeteoResponse>(OPEN_METEO, { params: { name: query, count: 20, countryCode: 'IN', language: 'en' }, timeout: 4000 });
+  const rows = res.data?.results ?? [];
   rows.sort((x, y) => (y.population ?? 0) - (x.population ?? 0));
   return rows.map((r) => remember(plain(r.name), [r.admin2, r.admin1].flatMap((part) => (part ? [plain(part)] : [])).join(', '), r.latitude, r.longitude));
 };
@@ -142,7 +203,7 @@ export const searchNearbyPlaces = async (
   nearText = '',
 ): Promise<Array<NearbyPlace>> => {
   const { q, label } = NEARBY_QUERY.get(keyword.toLowerCase()) ?? { q: keyword, label: keyword };
-  const toPlace = (r: any): NearbyPlace => {
+  const toPlace = (r: NominatimPlace): NearbyPlace => {
     const lat = Number(r.lat);
     const lng = Number(r.lon);
     const name = r.name || label;
@@ -154,12 +215,12 @@ export const searchNearbyPlaces = async (
   try {
     if (!location) {
       if (!nearText.trim()) { return []; }
-      const rows = await nominatim<Array<any>>('/search', { q: `${q} ${nearText}`, countrycodes: 'in', limit: 10 });
+      const rows = await nominatim<Array<NominatimPlace>>('/search', { q: `${q} ${nearText}`, countrycodes: 'in', limit: 10 });
       return rows.map(toPlace);
     }
     // Widen the box once if the first one is nearly empty, as small towns often are.
     for (const metres of [radius, radius * 4]) {
-      const rows = await nominatim<Array<any>>('/search', { q, viewbox: boxAround(location, metres), bounded: 1, limit: 12 });
+      const rows = await nominatim<Array<NominatimPlace>>('/search', { q, viewbox: boxAround(location, metres), bounded: 1, limit: 12 });
       if (rows.length >= 3 || metres > radius) { return rows.map(toPlace); }
     }
     return [];
@@ -188,7 +249,7 @@ const geocodeAddress = (address: string): Promise<LatLng | null> => {
   if (!key) { return Promise.resolve(null); }
   const cached = geocoded.get(key);
   if (cached) { return cached; }
-  const lookup = nominatim<Array<any>>('/search', { q: address, countrycodes: 'in', limit: 1 })
+  const lookup = nominatim<Array<NominatimPlace>>('/search', { q: address, countrycodes: 'in', limit: 1 })
     .then((rows) => (rows[0] ? { lat: Number(rows[0].lat), lng: Number(rows[0].lon) } : null))
     .catch((error: unknown) => {
       console.error('Geocoding failed:', error);
@@ -210,7 +271,7 @@ export const resolvePlace = async (text: string): Promise<LatLng | null> => {
 
 export const reverseGeocode = async (lat: number, lng: number): Promise<string | null> => {
   try {
-    const r = await nominatim<any>('/reverse', { lat, lon: lng, zoom: 16 });
+    const r = await nominatim<NominatimPlace>('/reverse', { lat, lon: lng, zoom: 16 });
     return r?.display_name ? shortAddress(r.display_name) : null;
   } catch (error) {
     console.error('Reverse geocoding failed:', error);
@@ -260,21 +321,25 @@ export const decodeGeometry = (geometry: unknown): Array<LatLng> => {
         // try the next precision
       }
     }
-  } else if (geometry && typeof geometry === 'object' && Array.isArray((geometry as any).coordinates)) {
-    return (geometry as any).coordinates.map(([lng, lat]: [number, number]) => ({ lat, lng }));
+  } else if (geometry && typeof geometry === 'object' && 'coordinates' in geometry && Array.isArray(geometry.coordinates)) {
+    return geometry.coordinates.flatMap((pair) =>
+      Array.isArray(pair) && typeof pair[0] === 'number' && typeof pair[1] === 'number'
+        ? [{ lat: pair[1], lng: pair[0] }]
+        : [],
+    );
   }
   return [];
 };
 
 /** Turns one OSRM route into a RouteResult. Pure, so it can be tested without the network. */
-export const parseRoute = (route: any, start: LatLng, end: LatLng): RouteResult | null => {
+export const parseRoute = (route: OsrmRoute | undefined, start: LatLng, end: LatLng): RouteResult | null => {
   if (!route) { return null; }
 
-  const legs: Array<any> = route.legs ?? [];
-  const rawSteps: Array<any> = legs.flatMap((leg) => leg.steps ?? []);
+  const legs = route.legs ?? [];
+  const rawSteps = legs.flatMap((leg) => leg.steps ?? []);
   const steps: Array<RouteStep> = rawSteps.map((s) => {
     const m = s.maneuver ?? {};
-    const loc: [number, number] | undefined = m.location ?? s.location;
+    const loc = m.location ?? s.location;
     const name = s.name ? ` onto ${s.name}` : '';
     return {
       instruction: m.instruction ?? s.instruction ?? `${m.modifier ? `Turn ${m.modifier}` : 'Continue'}${name}`,
@@ -306,7 +371,7 @@ export const getDirections = async (
     if (!start || !end) { return null; }
 
     const chain = [start, ...waypoints, end].map((p) => `${p.lng},${p.lat}`).join(';');
-    const res = await axios.get(`${OSRM}/${chain}`, {
+    const res = await axios.get<OsrmResponse>(`${OSRM}/${chain}`, {
       params: { overview: 'full', steps: 'true', geometries: 'polyline' },
       timeout: 15_000,
     });

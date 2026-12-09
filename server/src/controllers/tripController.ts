@@ -1,10 +1,29 @@
 import type { Response } from 'express';
 import Trip from '../models/Trip';
+import type { TRAVEL_MODES } from '../models/Trip';
 import type { AuthRequest } from '../types';
 import { HttpError } from '../middleware/errorHandler';
 import { requireUser } from '../middleware/authMiddleware';
 
-const pickTripFields = (body: any) => {
+interface TripStopBody {
+    location?: { lat?: number; lng?: number };
+    name?: string;
+    stopover?: boolean;
+}
+
+interface TripBody {
+    origin: string;
+    destination: string;
+    startDate: string | Date;
+    startTime: string;
+    vehicle?: string;
+    stops?: Array<TripStopBody>;
+    travelers?: number;
+    duration?: string;
+    mode?: (typeof TRAVEL_MODES)[number];
+}
+
+const pickTripFields = (body: TripBody) => {
     const { origin, destination, startDate, startTime, vehicle, stops, travelers, duration, mode } = body;
     return { origin, destination, startDate, startTime, vehicle, stops, travelers, duration, mode };
 };

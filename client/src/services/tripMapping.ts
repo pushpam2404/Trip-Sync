@@ -1,12 +1,31 @@
-import type { SavedRoute, Trip, TripDetails, WaypointStop } from '../types';
+import type { SavedRoute, TravelMode, Trip, TripDetails, WaypointStop } from '../types';
 
 export type NewTrip = TripDetails & { duration?: string; stops: Array<WaypointStop> };
+
+export interface ServerTripDto {
+  _id: string;
+  origin: string;
+  destination: string;
+  startDate: string | Date;
+  duration?: string;
+  vehicle?: string;
+  travelers?: number;
+  stops?: Array<unknown>;
+  mode?: TravelMode;
+}
+
+export interface ServerRouteDto {
+  _id: string;
+  origin: string;
+  destination: string;
+  stay?: string;
+}
 
 const formatDate = (value: string | Date): string =>
   new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** API trip document to the shape the screens use. */
-export const fromServerTrip = (t: any): Trip => ({
+export const fromServerTrip = (t: ServerTripDto): Trip => ({
   id: t._id,
   from: t.origin,
   to: t.destination,
@@ -18,7 +37,7 @@ export const fromServerTrip = (t: any): Trip => ({
   mode: t.mode || '4W',
 });
 
-export const fromServerRoute = (r: any): SavedRoute => ({
+export const fromServerRoute = (r: ServerRouteDto): SavedRoute => ({
   id: r._id,
   origin: r.origin,
   destination: r.destination,

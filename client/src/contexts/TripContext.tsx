@@ -7,7 +7,7 @@ import { createContext, useContext, useState, useEffect, useCallback, useRef } f
 import type { ReactNode } from 'react';
 import type { Trip, SavedRoute } from '../types';
 import { fromServerTrip, fromServerRoute, buildLocalTrip, toTripPayload } from '../services/tripMapping';
-import type { NewTrip } from '../services/tripMapping';
+import type { NewTrip, ServerRouteDto, ServerTripDto } from '../services/tripMapping';
 import { useAuth } from './AuthContext';
 import { useToast } from './ToastContext';
 import api from '../services/api';
@@ -64,7 +64,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
     setIsLoading(true);
     setLoadError(null);
     try {
-      const [tripsRes, routesRes] = await Promise.all([api.get('/trips'), api.get('/saved-routes')]);
+      const [tripsRes, routesRes] = await Promise.all([api.get<Array<ServerTripDto>>('/trips'), api.get<Array<ServerRouteDto>>('/saved-routes')]);
       setTrips(tripsRes.data.map(fromServerTrip));
       setSavedRoutes(routesRes.data.map(fromServerRoute));
       loaded.current = true;
@@ -103,7 +103,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
       setTrips([optimistic, ...previous]);
       if (!isAuthenticated) { return; }
       try {
-        const { data } = await api.post('/trips', toTripPayload(details));
+        const { data } = await api.post<ServerTripDto>('/trips', toTripPayload(details));
         setTrips((current) => current.map((t) => (t.id === optimistic.id ? fromServerTrip(data) : t)));
       } catch (error) {
         console.error('Could not save the trip:', error);
@@ -150,7 +150,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
       setSavedRoutes([optimistic, ...previous]);
       if (!isAuthenticated) { return; }
       try {
-        const { data } = await api.post('/saved-routes', { origin, destination, stay });
+        const { data } = await api.post<ServerRouteDto>('/saved-routes', { origin, destination, stay });
         setSavedRoutes((current) => current.map((r) => (r.id === optimistic.id ? fromServerRoute(data) : r)));
       } catch (error) {
         console.error('Could not save the route:', error);
@@ -187,7 +187,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
       if (!isAuthenticated) { return; }
       try {
         // Create the reversed copy first, so a failure never loses the original.
-        const { data } = await api.post('/saved-routes', { origin: optimistic.origin, destination: optimistic.destination, stay: optimistic.stay });
+        const { data } = await api.post<ServerRouteDto>('/saved-routes', { origin: optimistic.origin, destination: optimistic.destination, stay: optimistic.stay });
         await api.delete(`/saved-routes/${id}`);
         setSavedRoutes((current) => current.map((r) => (r.id === optimistic.id ? fromServerRoute(data) : r)));
       } catch (error) {
