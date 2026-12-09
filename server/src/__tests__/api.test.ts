@@ -34,18 +34,24 @@ void test('health check responds', async () => {
     assert.equal((await res.json()).status, 'healthy');
 });
 
+interface ValidationBody {
+    success?: boolean;
+    errors?: Array<{ field?: string }>;
+}
+
 void test('signup rejects a weak password before touching the database', async () => {
     const res = await post('/api/auth/signup', { name: 'Asha Rao', phone: '9876543210', password: 'short' });
     assert.equal(res.status, 400);
-    const body = await res.json();
+    const body: ValidationBody = await res.json();
     assert.equal(body.success, false);
-    assert.ok(body.errors.some((e: any) => e.field === 'password'));
+    assert.ok(body.errors?.some((e) => e.field === 'password'));
 });
 
 void test('signup rejects a phone number that is not an Indian mobile', async () => {
     const res = await post('/api/auth/signup', { name: 'Asha Rao', phone: '12345', password: 'Str0ng!pass' });
     assert.equal(res.status, 400);
-    assert.ok((await res.json()).errors.some((e: any) => e.field === 'phone'));
+    const body: ValidationBody = await res.json();
+    assert.ok(body.errors?.some((e) => e.field === 'phone'));
 });
 
 void test('login rejects operator objects instead of passing them to Mongo', async () => {
