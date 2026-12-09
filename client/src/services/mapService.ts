@@ -120,13 +120,13 @@ export const getAutocompletePredictions = async (query: string): Promise<Array<P
 };
 
 /** What to ask Nominatim for each category the screens use. */
-const NEARBY_QUERY: Record<string, { q: string; label: string }> = {
-  'hotels and resorts': { q: 'hotel', label: 'Hotel' },
-  'petrol pumps': { q: 'fuel', label: 'Petrol pump' },
-  restaurants: { q: 'restaurant', label: 'Restaurant' },
-  atms: { q: 'atm', label: 'ATM' },
-  'ev charging': { q: 'charging station', label: 'EV charging' },
-};
+const NEARBY_QUERY = new Map<string, { q: string; label: string }>([
+  ['hotels and resorts', { q: 'hotel', label: 'Hotel' }],
+  ['petrol pumps', { q: 'fuel', label: 'Petrol pump' }],
+  ['restaurants', { q: 'restaurant', label: 'Restaurant' }],
+  ['atms', { q: 'atm', label: 'ATM' }],
+  ['ev charging', { q: 'charging station', label: 'EV charging' }],
+]);
 
 const boxAround = (c: LatLng, metres: number) => {
   const dLat = metres / 111_320;
@@ -141,7 +141,7 @@ export const searchNearbyPlaces = async (
   /** Place name to search near when there are no coordinates, such as the trip destination. */
   nearText = '',
 ): Promise<Array<NearbyPlace>> => {
-  const { q, label } = NEARBY_QUERY[keyword.toLowerCase()] ?? { q: keyword, label: keyword };
+  const { q, label } = NEARBY_QUERY.get(keyword.toLowerCase()) ?? { q: keyword, label: keyword };
   const toPlace = (r: any): NearbyPlace => {
     const lat = Number(r.lat);
     const lng = Number(r.lon);

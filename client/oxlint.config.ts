@@ -7,7 +7,6 @@ export default defineConfig({
   ignorePatterns: [...(cloudflare.ignorePatterns ?? []), 'dist/**'],
   rules: {
     // Temporary baseline disables; re-enable one rule per commit.
-    'quality/no-known-value-widening': 'off',
     'react/purity': 'off',
     'react/refs': 'off',
     'react/set-state-in-effect': 'off',
