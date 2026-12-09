@@ -50,5 +50,5 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
         }
     }
 
-    return (app as unknown as (req: IncomingMessage, res: ServerResponse) => void)(req, res);
+    app(req, res);
 }
