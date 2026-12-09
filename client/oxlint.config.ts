@@ -7,7 +7,6 @@ export default defineConfig({
   ignorePatterns: [...(cloudflare.ignorePatterns ?? []), 'dist/**'],
   rules: {
     // Temporary baseline disables; re-enable one rule per commit.
-    'react/set-state-in-effect': 'off',
     'typescript/no-explicit-any': 'off',
     'typescript/no-floating-promises': 'off',
     'typescript/no-misused-promises': 'off',
@@ -44,6 +43,22 @@ export default defineConfig({
       files: ['src/screens/NavigationScreen.tsx'],
       rules: {
         'react/purity': 'off',
+      },
+    },
+    {
+      // Existing effects sync async/SDK loading state and reset UI state on prop changes.
+      files: [
+        'src/components/map/AddStopSheet.tsx',
+        'src/components/ui/Sheet.tsx',
+        'src/contexts/TripContext.tsx',
+        'src/hooks/useMap.ts',
+        'src/hooks/useMapplsLoader.ts',
+        'src/hooks/usePlaceSuggestions.ts',
+        'src/screens/NavigationScreen.tsx',
+        'src/screens/planner/PlannerScreen.tsx',
+      ],
+      rules: {
+        'react/set-state-in-effect': 'off',
       },
     },
   ],
