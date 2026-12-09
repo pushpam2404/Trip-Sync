@@ -101,7 +101,7 @@ const openMeteoSuggestions = async (query: string): Promise<Array<PlaceSuggestio
   const res = await axios.get(OPEN_METEO, { params: { name: query, count: 20, countryCode: 'IN', language: 'en' }, timeout: 4000 });
   const rows: Array<any> = res.data?.results ?? [];
   rows.sort((x, y) => (y.population ?? 0) - (x.population ?? 0));
-  return rows.map((r) => remember(plain(r.name), [r.admin2, r.admin1].filter(Boolean).map(plain).join(', '), r.latitude, r.longitude));
+  return rows.map((r) => remember(plain(r.name), [r.admin2, r.admin1].flatMap((part) => (part ? [plain(part)] : [])).join(', '), r.latitude, r.longitude));
 };
 
 export const getAutocompletePredictions = async (query: string): Promise<Array<PlaceSuggestion>> => {
