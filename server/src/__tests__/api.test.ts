@@ -1,7 +1,6 @@
 import test, { before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
 
 process.env.JWT_SECRET = 'test-secret-for-unit-tests';
 process.env.ALLOWED_ORIGINS = 'http://localhost:5173';
@@ -14,7 +13,9 @@ let base: string;
 before(async () => {
     server = createApp().listen(0);
     await new Promise((resolve) => { server.once('listening', resolve); });
-    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const addr = server.address();
+    if (!addr || typeof addr === 'string') { throw new Error('Server address unavailable'); }
+    base = `http://127.0.0.1:${addr.port}`;
 });
 
 after(() => {

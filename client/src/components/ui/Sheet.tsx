@@ -4,6 +4,9 @@ import { CloseIcon } from './icons';
 
 const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])';
 
+const hasFocus = (el: Element | null): el is HTMLElement =>
+  el !== null && 'focus' in el && typeof el.focus === 'function';
+
 interface SheetProps {
   open: boolean;
   onClose: () => void;
@@ -37,7 +40,7 @@ export function Sheet({ open, onClose, title, children, focusKey }: SheetProps) 
 
   useEffect(() => {
     if (!open) { return; }
-    const previous = document.activeElement as HTMLElement | null;
+    const previous = hasFocus(document.activeElement) ? document.activeElement : null;
     const panel = panelRef.current;
     const first = panel?.querySelector<HTMLElement>(FOCUSABLE);
     (first ?? panel)?.focus();

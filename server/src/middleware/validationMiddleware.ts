@@ -7,7 +7,7 @@ export const validateRequest = (req: Request, res: Response, next: NextFunction)
     if (!errors.isEmpty()) {
         const list = errors.array().map((err) => ({
             field: err.type === 'field' ? err.path : err.type,
-            message: err.msg as string,
+            message: String(err.msg),
         }));
         return res.status(400).json({
             success: false,

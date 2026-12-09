@@ -86,5 +86,13 @@ export interface NearbyPlace {
   rating?: number;
 }
 
+export interface ChatMessage {
+  id: string;
+  role: 'user' | 'model';
+  text: string;
+  isError?: boolean;
+  navigationIntent?: { origin: string; destination: string } | null;
+}
+
 export type ModalType = 'travelMode' | 'vehicleSelection' | null;
 export type Theme = 'light' | 'dark';

@@ -5,6 +5,7 @@ process.env.JWT_SECRET = 'test-secret-for-unit-tests';
 
 import User from '../models/User';
 import { protect } from '../middleware/authMiddleware';
+import type { ProtectRequest } from '../middleware/authMiddleware';
 import { signToken, verifyToken } from '../utils/token';
 import jwt from 'jsonwebtoken';
 
@@ -22,8 +23,8 @@ const fakeRes = () => {
 const run = async (authorization?: string) => {
     const res = fakeRes();
     let nextCalled = false;
-    const req: any = { headers: authorization ? { authorization } : {} };
-    await protect(req, res as any, () => { nextCalled = true; });
+    const req: ProtectRequest = { headers: authorization ? { authorization } : {} };
+    await protect(req, res, () => { nextCalled = true; });
     return { req, res, nextCalled };
 };
 
@@ -46,26 +47,26 @@ void test('protect answers 401 exactly once when there is no usable token', asyn
 
 void test('protect rejects a valid token whose user was deleted', async () => {
     const original = User.findById;
-    (User as any).findById = () => ({ select: async () => null });
+    Reflect.set(User, 'findById', () => ({ select: async () => null }));
     try {
         const { res, nextCalled } = await run(`Bearer ${signToken('64b7f0f2a1b2c3d4e5f60718')}`);
         assert.equal(res.statusCode, 401);
         assert.equal(nextCalled, false);
     } finally {
-        (User as any).findById = original;
+        Reflect.set(User, 'findById', original);
     }
 });
 
 void test('protect attaches the user and calls next for a valid token', async () => {
     const original = User.findById;
     const user = { _id: 'u1', name: 'Test' };
-    (User as any).findById = () => ({ select: async () => user });
+    Reflect.set(User, 'findById', () => ({ select: async () => user }));
     try {
         const { req, res, nextCalled } = await run(`Bearer ${signToken('64b7f0f2a1b2c3d4e5f60718')}`);
         assert.equal(nextCalled, true);
         assert.equal(req.user, user);
         assert.equal(res.sent, 0);
     } finally {
-        (User as any).findById = original;
+        Reflect.set(User, 'findById', original);
     }
 });

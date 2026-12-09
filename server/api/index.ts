@@ -11,8 +11,10 @@ let connecting: Promise<void> | null = null;
 const connect = (): Promise<void> => {
     if (mongoose.connection.readyState === 1) { return Promise.resolve(); }
     if (!connecting) {
+        const uri = process.env.MONGO_URI;
+        if (!uri) { return Promise.reject(new Error('MONGO_URI is not set')); }
         connecting = mongoose
-            .connect(process.env.MONGO_URI as string, {
+            .connect(uri, {
                 serverSelectionTimeoutMS: 8000,
                 maxPoolSize: 5,
             })

@@ -85,8 +85,8 @@ const nominatim = <T>(path: string, params: Record<string, string | number>): Pr
     // The public server is sometimes slow for a few seconds; one retry covers it.
     for (let attempt = 0; ; attempt++) {
       try {
-        const res = await axios.get(`${NOMINATIM}${path}`, { params: { format: 'jsonv2', ...params }, timeout: 15_000 });
-        return res.data as T;
+        const res = await axios.get<T>(`${NOMINATIM}${path}`, { params: { format: 'jsonv2', ...params }, timeout: 15_000 });
+        return res.data;
       } catch (error) {
         if (attempt >= 1) { throw error; }
         await new Promise((r) => { setTimeout(r, 1100); });

@@ -1,4 +1,4 @@
-import type { SavedRoute, Theme, Trip, UserProfile } from '../types';
+import type { ChatMessage, SavedRoute, Theme, Trip, UserProfile, Vehicle } from '../types';
 
 const KEYS = {
   user: 'tripsync-user',
@@ -9,6 +9,65 @@ const KEYS = {
 } as const;
 
 const SESSION_CLEAR_KEYS = [KEYS.user, KEYS.savedRoutes, KEYS.trips] as const;
+
+const isRecord = (v: unknown): v is object => typeof v === 'object' && v !== null;
+
+const isVehicle = (v: unknown): v is Vehicle =>
+  isRecord(v) && 'id' in v && typeof v.id === 'string' && 'regNumber' in v && typeof v.regNumber === 'string';
+
+const isUserProfile = (v: unknown): v is UserProfile =>
+  isRecord(v) &&
+  'name' in v &&
+  typeof v.name === 'string' &&
+  'phone' in v &&
+  typeof v.phone === 'string' &&
+  'twoWheelers' in v &&
+  Array.isArray(v.twoWheelers) &&
+  v.twoWheelers.every(isVehicle) &&
+  'fourWheelers' in v &&
+  Array.isArray(v.fourWheelers) &&
+  v.fourWheelers.every(isVehicle) &&
+  (!('token' in v) || v.token === undefined || typeof v.token === 'string');
+
+const isTrip = (v: unknown): v is Trip =>
+  isRecord(v) &&
+  'id' in v &&
+  typeof v.id === 'string' &&
+  'from' in v &&
+  typeof v.from === 'string' &&
+  'to' in v &&
+  typeof v.to === 'string' &&
+  'date' in v &&
+  typeof v.date === 'string' &&
+  'travelers' in v &&
+  typeof v.travelers === 'number' &&
+  'stops' in v &&
+  typeof v.stops === 'number' &&
+  'mode' in v &&
+  (v.mode === '4W' || v.mode === '2W' || v.mode === 'train' || v.mode === 'walking');
+
+const isSavedRoute = (v: unknown): v is SavedRoute =>
+  isRecord(v) &&
+  'id' in v &&
+  typeof v.id === 'string' &&
+  'origin' in v &&
+  typeof v.origin === 'string' &&
+  'destination' in v &&
+  typeof v.destination === 'string';
+
+const isNavIntent = (v: unknown): v is { origin: string; destination: string } =>
+  isRecord(v) && 'origin' in v && typeof v.origin === 'string' && 'destination' in v && typeof v.destination === 'string';
+
+const isChatMessage = (v: unknown): v is ChatMessage =>
+  isRecord(v) &&
+  'id' in v &&
+  typeof v.id === 'string' &&
+  'role' in v &&
+  (v.role === 'user' || v.role === 'model') &&
+  'text' in v &&
+  typeof v.text === 'string' &&
+  (!('isError' in v) || v.isError === undefined || typeof v.isError === 'boolean') &&
+  (!('navigationIntent' in v) || v.navigationIntent === undefined || v.navigationIntent === null || isNavIntent(v.navigationIntent));
 
 function readRaw(key: string, getArea: () => Storage = () => localStorage): string | null {
   try {
@@ -34,18 +93,20 @@ function removeKey(key: string, getArea: () => Storage = () => localStorage): vo
   }
 }
 
-function readJson<T>(key: string, fallback: T, getArea: () => Storage = () => localStorage): T {
+function readJson<T>(key: string, fallback: T, guard: (value: unknown) => value is T, getArea: () => Storage = () => localStorage): T {
   try {
     const raw = getArea().getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
+    if (!raw) { return fallback; }
+    const parsed: unknown = JSON.parse(raw);
+    return guard(parsed) ? parsed : fallback;
   } catch {
     return fallback;
   }
 }
 
-function readJsonArray<T>(key: string, getArea: () => Storage = () => localStorage): Array<T> {
-  const parsed = readJson<unknown>(key, [], getArea);
-  return Array.isArray(parsed) ? (parsed as Array<T>) : [];
+function readJsonArray<T>(key: string, guard: (item: unknown) => item is T, getArea: () => Storage = () => localStorage): Array<T> {
+  const parsed = readJson(key, [], (v): v is Array<unknown> => Array.isArray(v), getArea);
+  return parsed.filter(guard);
 }
 
 function writeJson(key: string, value: unknown, getArea: () => Storage = () => localStorage): void {
@@ -53,7 +114,7 @@ function writeJson(key: string, value: unknown, getArea: () => Storage = () => l
 }
 
 export function readUser(): UserProfile | null {
-  return readJson<UserProfile | null>(KEYS.user, null);
+  return readJson<UserProfile | null>(KEYS.user, null, isUserProfile);
 }
 
 export function writeUser(user: UserProfile | null): void {
@@ -80,7 +141,7 @@ export function writeTheme(theme: Theme): void {
 }
 
 export function readCachedTrips(): Array<Trip> {
-  return readJsonArray<Trip>(KEYS.trips);
+  return readJsonArray(KEYS.trips, isTrip);
 }
 
 export function writeCachedTrips(trips: Array<Trip>): void {
@@ -88,15 +149,15 @@ export function writeCachedTrips(trips: Array<Trip>): void {
 }
 
 export function readCachedRoutes(): Array<SavedRoute> {
-  return readJsonArray<SavedRoute>(KEYS.savedRoutes);
+  return readJsonArray(KEYS.savedRoutes, isSavedRoute);
 }
 
 export function writeCachedRoutes(routes: Array<SavedRoute>): void {
   writeJson(KEYS.savedRoutes, routes);
 }
 
-export function readChatCache<T>(): Array<T> {
-  return readJsonArray<T>(KEYS.chat, () => sessionStorage);
+export function readChatCache(): Array<ChatMessage> {
+  return readJsonArray(KEYS.chat, isChatMessage, () => sessionStorage);
 }
 
 export function writeChatCache(messages: unknown): void {

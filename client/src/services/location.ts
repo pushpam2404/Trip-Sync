@@ -14,7 +14,7 @@ export async function getCurrentAddress(): Promise<string> {
       navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 10_000 });
     });
   } catch (error) {
-    if ((error as GeolocationPositionError)?.code === 1) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 1) {
       throw new Error('Location access is blocked. Allow it in your browser site settings, or type the place instead.', { cause: error });
     }
     throw new Error('Could not get your location. Check that location is on for your device, or type the place instead.', { cause: error });

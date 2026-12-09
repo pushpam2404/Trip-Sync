@@ -1,8 +1,17 @@
-import type { Response, NextFunction } from 'express';
+import type { NextFunction } from 'express';
 import User from '../models/User';
 import type { AuthRequest, AuthUser } from '../types';
 import { HttpError } from './errorHandler';
 import { verifyToken } from '../utils/token';
+
+export interface ProtectRequest {
+    headers: { authorization?: string };
+    user?: AuthUser;
+}
+
+interface ProtectResponse {
+    status(code: number): { json(body: unknown): void };
+}
 
 /** Returns the authenticated user attached by `protect`, or throws 401. */
 export const requireUser = (req: AuthRequest): AuthUser => {
@@ -11,27 +20,30 @@ export const requireUser = (req: AuthRequest): AuthUser => {
 };
 
 /** Requires `Authorization: Bearer <jwt>` and attaches the matching user to the request. */
-export const protect = async (req: AuthRequest, res: Response, next: NextFunction) => {
+export const protect = async (req: ProtectRequest, res: ProtectResponse, next: NextFunction): Promise<void> => {
     const header = req.headers.authorization;
     const [scheme, token] = header ? header.split(' ') : [];
 
     if (scheme !== 'Bearer' || !token) {
-        return res.status(401).json({ success: false, message: 'Not authorized, no token' });
+        res.status(401).json({ success: false, message: 'Not authorized, no token' });
+        return;
     }
 
     const userId = verifyToken(token);
     if (!userId) {
-        return res.status(401).json({ success: false, message: 'Not authorized, token failed' });
+        res.status(401).json({ success: false, message: 'Not authorized, token failed' });
+        return;
     }
 
     try {
         const user = await User.findById(userId).select('-password');
         if (!user) {
-            return res.status(401).json({ success: false, message: 'Not authorized, user no longer exists' });
+            res.status(401).json({ success: false, message: 'Not authorized, user no longer exists' });
+            return;
         }
         req.user = user;
-        return next();
+        next();
     } catch (error) {
-        return next(error);
+        next(error);
     }
 };

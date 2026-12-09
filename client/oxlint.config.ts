@@ -5,10 +5,6 @@ export default defineConfig({
   extends: [cloudflare],
   env: cloudflare.env,
   ignorePatterns: [...(cloudflare.ignorePatterns ?? []), 'dist/**'],
-  rules: {
-    // Temporary baseline disables; re-enable one rule per commit.
-    'typescript/no-unsafe-type-assertion': 'off',
-  },
   overrides: [
     {
       // Startup diagnostics and caught API/SDK failures log via console.error/warn.

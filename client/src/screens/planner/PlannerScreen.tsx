@@ -134,7 +134,7 @@ export default function PlannerScreen() {
         place = await getCurrentAddress();
         setDestination(place);
       } catch (error_) {
-        setError((error_ as Error).message);
+        setError(error_ instanceof Error ? error_.message : String(error_));
         setLocating(false);
         return;
       }

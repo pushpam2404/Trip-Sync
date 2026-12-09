@@ -4,7 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useNavigation } from '../contexts/NavigationContext';
 import { useStartTrip } from '../hooks/useStartTrip';
 import { getSakhaStatus, sendMessageToSakha } from '../services/aiService';
-import type { SakhaReply } from '../services/aiService';
+import type { ChatMessage } from '../types';
 import { CURRENT_LOCATION, getCurrentAddress } from '../services/location';
 import { readChatCache, writeChatCache } from '../lib/storage';
 import { m, AnimatePresence } from '../components/ui/motion';
@@ -12,14 +12,6 @@ import { PlaceInput } from '../components/ui/PlaceInput';
 import { RouteLine } from '../components/ui/RouteLine';
 import { Notice } from '../components/ui/Notice';
 import { SendIcon, SwapIcon, LocateIcon, ArrowRightIcon } from '../components/ui/icons';
-
-interface ChatMessage {
-  id: string;
-  role: 'user' | 'model';
-  text: string;
-  isError?: boolean;
-  navigationIntent?: SakhaReply['navigationIntent'];
-}
 
 const WELCOME: ChatMessage = {
   id: 'welcome',
@@ -35,7 +27,7 @@ const SUGGESTIONS = [
 
 // The conversation survives moving to another screen and back, but not closing the tab.
 const readSavedChat = (): Array<ChatMessage> => {
-  const saved = readChatCache<ChatMessage>();
+  const saved = readChatCache();
   return saved.length > 0 ? saved : [WELCOME];
 };
 
@@ -115,7 +107,7 @@ function Chat({ onDemo }: { onDemo: (demo: boolean) => void }) {
       if (reply.demo !== undefined) { onDemo(reply.demo); }
       setMessages((prev) => [...prev, { id: nextId(), role: 'model', text: reply.text, navigationIntent: reply.navigationIntent }]);
     } catch (error) {
-      setMessages((prev) => [...prev, { id: nextId(), role: 'model', text: (error as Error).message, isError: true }]);
+      setMessages((prev) => [...prev, { id: nextId(), role: 'model', text: error instanceof Error ? error.message : String(error), isError: true }]);
     } finally {
       setSending(false);
     }
@@ -249,7 +241,7 @@ function QuickRoute() {
       if (to === CURRENT_LOCATION) { to = await getCurrentAddress(); }
       startTrip(from, to);
     } catch (error_) {
-      setError((error_ as Error).message);
+      setError(error_ instanceof Error ? error_.message : String(error_));
     } finally {
       setBusy(false);
     }
