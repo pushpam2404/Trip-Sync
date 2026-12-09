@@ -2,6 +2,7 @@ import type { Response } from 'express';
 import Trip from '../models/Trip';
 import type { AuthRequest } from '../types';
 import { HttpError } from '../middleware/errorHandler';
+import { requireUser } from '../middleware/authMiddleware';
 
 const pickTripFields = (body: any) => {
     const { origin, destination, startDate, startTime, vehicle, stops, travelers, duration, mode } = body;
@@ -10,20 +11,20 @@ const pickTripFields = (body: any) => {
 
 // POST /api/trips
 export const createTrip = async (req: AuthRequest, res: Response) => {
-    const trip = await Trip.create({ ...pickTripFields(req.body), userId: req.user!._id });
+    const trip = await Trip.create({ ...pickTripFields(req.body), userId: requireUser(req)._id });
     res.status(201).json(trip);
 };
 
 // GET /api/trips
 export const getTrips = async (req: AuthRequest, res: Response) => {
-    const trips = await Trip.find({ userId: req.user!._id }).sort({ createdAt: -1 });
+    const trips = await Trip.find({ userId: requireUser(req)._id }).sort({ createdAt: -1 });
     res.json(trips);
 };
 
 // PUT /api/trips/:id
 export const updateTrip = async (req: AuthRequest, res: Response) => {
     const trip = await Trip.findOneAndUpdate(
-        { _id: req.params.id, userId: req.user!._id },
+        { _id: req.params.id, userId: requireUser(req)._id },
         pickTripFields(req.body),
         { new: true, runValidators: true },
     );
@@ -33,13 +34,13 @@ export const updateTrip = async (req: AuthRequest, res: Response) => {
 
 // DELETE /api/trips/:id
 export const deleteTrip = async (req: AuthRequest, res: Response) => {
-    const trip = await Trip.findOneAndDelete({ _id: req.params.id, userId: req.user!._id });
+    const trip = await Trip.findOneAndDelete({ _id: req.params.id, userId: requireUser(req)._id });
     if (!trip) { throw new HttpError(404, 'Trip not found'); }
     res.json({ message: 'Trip removed' });
 };
 
 // DELETE /api/trips
 export const clearTrips = async (req: AuthRequest, res: Response) => {
-    const result = await Trip.deleteMany({ userId: req.user!._id });
+    const result = await Trip.deleteMany({ userId: requireUser(req)._id });
     res.json({ message: 'Trips removed', deleted: result.deletedCount });
 };

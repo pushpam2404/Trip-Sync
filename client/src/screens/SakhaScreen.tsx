@@ -131,7 +131,9 @@ function Chat({ onDemo }: { onDemo: (demo: boolean) => void }) {
       <div className="min-h-0 flex-1 overflow-y-auto pb-4 pr-1" role="log" aria-live="polite" aria-label="Conversation with Sakha">
         <ul className="space-y-5">
           <AnimatePresence initial={false}>
-            {messages.map((msg) => (
+            {messages.map((msg) => {
+              const intent = msg.navigationIntent;
+              return (
               <m.li
                 key={msg.id}
                 initial={{ opacity: 0, y: 8 }}
@@ -151,13 +153,13 @@ function Chat({ onDemo }: { onDemo: (demo: boolean) => void }) {
                         <p key={i} className="whitespace-pre-wrap">{para}</p>
                       ))}
                     </div>
-                    {msg.navigationIntent && (
+                    {intent && (
                       <div className="mt-4 rounded-[var(--radius-control)] border border-line-strong bg-surface p-4">
-                        <RouteLine from={msg.navigationIntent.origin} to={msg.navigationIntent.destination} />
+                        <RouteLine from={intent.origin} to={intent.destination} />
                         <button
                           type="button"
                           className="btn btn-outline btn-sm mt-4"
-                          onClick={() => startTrip(msg.navigationIntent!.origin, msg.navigationIntent!.destination)}
+                          onClick={() => startTrip(intent.origin, intent.destination)}
                         >
                           Start navigation
                           <ArrowRightIcon className="size-4" aria-hidden="true" />
@@ -167,7 +169,8 @@ function Chat({ onDemo }: { onDemo: (demo: boolean) => void }) {
                   </div>
                 )}
               </m.li>
-            ))}
+              );
+            })}
           </AnimatePresence>
           {sending && (
             <li className="flex items-center gap-2 border-l-4 border-accent pl-4 text-ink-muted" aria-label="Sakha is typing">

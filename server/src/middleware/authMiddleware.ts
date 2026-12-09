@@ -1,7 +1,14 @@
 import type { Response, NextFunction } from 'express';
 import User from '../models/User';
-import type { AuthRequest } from '../types';
+import type { AuthRequest, AuthUser } from '../types';
+import { HttpError } from './errorHandler';
 import { verifyToken } from '../utils/token';
+
+/** Returns the authenticated user attached by `protect`, or throws 401. */
+export const requireUser = (req: AuthRequest): AuthUser => {
+    if (!req.user) { throw new HttpError(401, 'Not authorized'); }
+    return req.user;
+};
 
 /** Requires `Authorization: Bearer <jwt>` and attaches the matching user to the request. */
 export const protect = async (req: AuthRequest, res: Response, next: NextFunction) => {
