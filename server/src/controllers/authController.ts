@@ -1,5 +1,6 @@
-import type { Request, Response } from 'express';
+import type { Response } from 'express';
 import User from '../models/User';
+import type { IVehicle } from '../models/User';
 import type { AuthRequest, AuthUser } from '../types';
 import { HttpError } from '../middleware/errorHandler';
 import { requireUser } from '../middleware/authMiddleware';
@@ -14,8 +15,22 @@ const publicUser = (user: AuthUser) => ({
     fourWheelers: user.fourWheelers,
 });
 
+interface RegisterBody {
+    name: string;
+    phone?: unknown;
+    password: string;
+    twoWheelers?: Array<IVehicle>;
+    fourWheelers?: Array<IVehicle>;
+}
+
+interface ProfileBody {
+    name?: string;
+    twoWheelers?: Array<IVehicle>;
+    fourWheelers?: Array<IVehicle>;
+}
+
 // POST /api/auth/signup
-export const registerUser = async (req: Request, res: Response) => {
+export const registerUser = async (req: AuthRequest<RegisterBody>, res: Response) => {
     const { name, password, twoWheelers, fourWheelers } = req.body;
     const phone = normalizePhone(req.body.phone);
     if (!phone) { throw new HttpError(400, 'Please enter a valid 10-digit Indian mobile number'); }
@@ -36,11 +51,12 @@ export const registerUser = async (req: Request, res: Response) => {
 };
 
 // POST /api/auth/login
-export const loginUser = async (req: Request, res: Response) => {
+export const loginUser = async (req: AuthRequest<{ phone?: unknown; password?: unknown }>, res: Response) => {
     const phone = normalizePhone(req.body.phone);
     const user = phone ? await User.findOne({ phone }) : null;
+    const password = typeof req.body.password === 'string' ? req.body.password : '';
 
-    if (!user || !(await user.matchPassword(req.body.password))) {
+    if (!user || !password || !(await user.matchPassword(password))) {
         throw new HttpError(401, 'Invalid phone or password');
     }
 
@@ -48,7 +64,7 @@ export const loginUser = async (req: Request, res: Response) => {
 };
 
 // PATCH /api/auth/profile (protected)
-export const updateProfile = async (req: AuthRequest, res: Response) => {
+export const updateProfile = async (req: AuthRequest<ProfileBody>, res: Response) => {
     const user = requireUser(req);
     const { name, twoWheelers, fourWheelers } = req.body;
 

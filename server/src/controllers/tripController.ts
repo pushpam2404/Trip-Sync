@@ -29,7 +29,7 @@ const pickTripFields = (body: TripBody) => {
 };
 
 // POST /api/trips
-export const createTrip = async (req: AuthRequest, res: Response) => {
+export const createTrip = async (req: AuthRequest<TripBody>, res: Response) => {
     const trip = await Trip.create({ ...pickTripFields(req.body), userId: requireUser(req)._id });
     res.status(201).json(trip);
 };
@@ -41,7 +41,7 @@ export const getTrips = async (req: AuthRequest, res: Response) => {
 };
 
 // PUT /api/trips/:id
-export const updateTrip = async (req: AuthRequest, res: Response) => {
+export const updateTrip = async (req: AuthRequest<TripBody>, res: Response) => {
     const trip = await Trip.findOneAndUpdate(
         { _id: req.params.id, userId: requireUser(req)._id },
         pickTripFields(req.body),

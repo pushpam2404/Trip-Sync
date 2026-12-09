@@ -4,8 +4,14 @@ import type { AuthRequest } from '../types';
 import { HttpError } from '../middleware/errorHandler';
 import { requireUser } from '../middleware/authMiddleware';
 
+interface SavedRouteBody {
+    origin: string;
+    destination: string;
+    stay?: string;
+}
+
 // POST /api/saved-routes
-export const saveRoute = async (req: AuthRequest, res: Response) => {
+export const saveRoute = async (req: AuthRequest<SavedRouteBody>, res: Response) => {
     const { origin, destination, stay } = req.body;
     const route = await SavedRoute.create({ userId: requireUser(req)._id, origin, destination, stay });
     res.status(201).json(route);

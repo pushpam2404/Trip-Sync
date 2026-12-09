@@ -27,12 +27,14 @@ export const sakhaStatus = async (_req: AuthRequest, res: Response) => {
     res.json({ demo: isDemo() });
 };
 
+interface SakhaBody {
+    message: string;
+    history?: Array<{ role: 'user' | 'model'; text: string }>;
+}
+
 // POST /api/sakha
-export const chatWithSakha = async (req: AuthRequest, res: Response) => {
-    const { message, history = [] } = req.body as {
-        message: string;
-        history?: Array<{ role: 'user' | 'model'; text: string }>;
-    };
+export const chatWithSakha = async (req: AuthRequest<SakhaBody>, res: Response) => {
+    const { message, history = [] } = req.body;
 
     const contents = [
         ...history.slice(-20).map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
