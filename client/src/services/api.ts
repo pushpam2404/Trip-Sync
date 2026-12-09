@@ -20,8 +20,8 @@ api.interceptors.request.use((config) => {
 // A wrong password on /auth/login is also a 401, but that request had no token.
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
-    if (error.response?.status === 401 && error.config?.headers?.Authorization) {
+  (error: unknown) => {
+    if (axios.isAxiosError(error) && error.response?.status === 401 && error.config?.headers?.Authorization) {
       window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
     }
     return Promise.reject(error);
@@ -30,8 +30,9 @@ api.interceptors.response.use(
 
 /** Pulls the server's message out of an axios error, with a fallback. */
 export const errorMessage = (error: unknown, fallback: string): string => {
-  if (axios.isAxiosError(error)) {
-    if (error.response?.data?.message) { return error.response.data.message; }
+  if (axios.isAxiosError<{ message?: unknown }>(error)) {
+    const serverMessage = error.response?.data?.message;
+    if (typeof serverMessage === 'string' && serverMessage) { return serverMessage; }
     if (!error.response) { return 'Cannot reach the server. Check your connection and try again.'; }
   }
   return fallback;
