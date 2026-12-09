@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import type { Response } from 'express';
 
 process.env.JWT_SECRET = 'test-secret-for-unit-tests';
 
@@ -10,17 +9,21 @@ import { signToken, verifyToken } from '../utils/token';
 import jwt from 'jsonwebtoken';
 
 const fakeRes = () => {
-    const res = { statusCode: 200, body: undefined as any, sent: 0 } as any;
-    res.status = (code: number) => { res.statusCode = code; return res; };
-    res.json = (body: unknown) => { res.body = body; res.sent += 1; return res; };
-    return res as Response & { statusCode: number; body: any; sent: number };
+    const res = {
+        statusCode: 200,
+        body: undefined as unknown,
+        sent: 0,
+        status: (code: number) => { res.statusCode = code; return res; },
+        json: (body: unknown) => { res.body = body; res.sent += 1; return res; },
+    };
+    return res;
 };
 
 const run = async (authorization?: string) => {
     const res = fakeRes();
     let nextCalled = false;
     const req: any = { headers: authorization ? { authorization } : {} };
-    await protect(req, res, () => { nextCalled = true; });
+    await protect(req, res as any, () => { nextCalled = true; });
     return { req, res, nextCalled };
 };
 
