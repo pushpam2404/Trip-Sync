@@ -190,7 +190,7 @@ const geocodeAddress = (address: string): Promise<LatLng | null> => {
   if (cached) { return cached; }
   const lookup = nominatim<Array<any>>('/search', { q: address, countrycodes: 'in', limit: 1 })
     .then((rows) => (rows[0] ? { lat: Number(rows[0].lat), lng: Number(rows[0].lon) } : null))
-    .catch((error) => {
+    .catch((error: unknown) => {
       console.error('Geocoding failed:', error);
       geocoded.delete(key);
       return null;

@@ -22,6 +22,6 @@ if (missingConfig.length > 0) {
 // Offline shell: only in production builds, so it never gets in the way of the dev server.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((error) => console.warn('Service worker not registered:', error));
+    navigator.serviceWorker.register('/sw.js').catch((error: unknown) => console.warn('Service worker not registered:', error));
   });
 }

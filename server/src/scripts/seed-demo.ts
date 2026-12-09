@@ -121,7 +121,7 @@ const run = async () => {
     await mongoose.disconnect();
 };
 
-run().catch((error) => {
+run().catch((error: unknown) => {
     console.error('Seeding failed:', error instanceof Error ? error.message : error);
     process.exit(1);
 });

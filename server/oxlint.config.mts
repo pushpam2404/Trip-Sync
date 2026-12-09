@@ -17,7 +17,6 @@ export default defineConfig({
     'typescript/no-unsafe-member-access': 'off',
     'typescript/no-unsafe-return': 'off',
     'typescript/no-unsafe-type-assertion': 'off',
-    'typescript/use-unknown-in-catch-callback-variable': 'off',
     // server/tsconfig.json targets es2016, which lacks String#replaceAll in TS lib.
     'unicorn/prefer-string-replace-all': 'off',
     // server compiles to CommonJS ("module": "commonjs"), which forbids top-level await.

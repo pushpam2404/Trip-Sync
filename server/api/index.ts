@@ -17,7 +17,7 @@ const connect = (): Promise<void> => {
                 maxPoolSize: 5,
             })
             .then(() => undefined)
-            .catch((error) => {
+            .catch((error: unknown) => {
                 connecting = null;
                 throw error;
             });
