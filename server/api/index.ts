@@ -6,9 +6,9 @@ import mongoose from 'mongoose';
 import { createApp } from '../src/app';
 
 const app = createApp();
-let connecting: Promise<unknown> | null = null;
+let connecting: Promise<void> | null = null;
 
-const connect = (): Promise<unknown> => {
+const connect = (): Promise<void> => {
     if (mongoose.connection.readyState === 1) { return Promise.resolve(); }
     if (!connecting) {
         connecting = mongoose
@@ -16,6 +16,7 @@ const connect = (): Promise<unknown> => {
                 serverSelectionTimeoutMS: 8000,
                 maxPoolSize: 5,
             })
+            .then(() => undefined)
             .catch((error) => {
                 connecting = null;
                 throw error;

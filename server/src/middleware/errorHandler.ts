@@ -2,7 +2,7 @@ import type { Request, Response, NextFunction, RequestHandler } from 'express';
 
 /** Lets async handlers throw; Express 4 does not catch rejected promises on its own. */
 export const asyncHandler =
-    (fn: (req: any, res: Response, next: NextFunction) => Promise<unknown>): RequestHandler =>
+    (fn: (req: any, res: Response, next: NextFunction) => Promise<Response | void>): RequestHandler =>
     (req, res, next) => {
         fn(req, res, next).catch(next);
     };
