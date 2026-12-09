@@ -45,8 +45,8 @@ function PlateInputs({
 
 export default function ProfileSetup2Screen() {
   const { profileSetupData, hasPendingSignup, completeProfileSetup, isLoading } = useAuth();
-  const [twoWheelers, setTwoWheelers] = useState<Array<string>>(() => Array(profileSetupData?.numTwoWheelers ?? 0).fill(''));
-  const [fourWheelers, setFourWheelers] = useState<Array<string>>(() => Array(profileSetupData?.numFourWheelers ?? 0).fill(''));
+  const [twoWheelers, setTwoWheelers] = useState<Array<string>>(() => Array.from({ length: profileSetupData?.numTwoWheelers ?? 0 }, () => ''));
+  const [fourWheelers, setFourWheelers] = useState<Array<string>>(() => Array.from({ length: profileSetupData?.numFourWheelers ?? 0 }, () => ''));
   const [error, setError] = useState('');
   const [attempted, setAttempted] = useState(false);
 
