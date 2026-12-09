@@ -84,7 +84,7 @@ function useNearby(active: boolean, destination: string, keyword: string) {
     setLoading(true);
     setFailed(false);
     setPlaces([]);
-    (async () => {
+    void (async () => {
       const coords = await resolvePlace(destination);
       const results = await searchNearbyPlaces(keyword, coords ?? undefined, 5000, destination);
       if (cancelled) { return; }
@@ -145,15 +145,15 @@ export default function PlannerScreen() {
 
   const toggleSaved = (name: string) => {
     const existing = savedRoutes.find((r) => r.origin === stayName && r.destination === name);
-    if (existing) { removeRoute(existing.id); }
-    else { saveRoute(stayName, name, stayName); }
+    if (existing) { void removeRoute(existing.id); }
+    else { void saveRoute(stayName, name, stayName); }
   };
 
   const addCustomPlace = (event: React.FormEvent) => {
     event.preventDefault();
     const name = customPlace.trim();
     if (!name) { return; }
-    if (!savedRoutes.some((r) => r.origin === stayName && r.destination === name)) { saveRoute(stayName, name, stayName); }
+    if (!savedRoutes.some((r) => r.origin === stayName && r.destination === name)) { void saveRoute(stayName, name, stayName); }
     setCustomPlace('');
   };
 
@@ -162,7 +162,7 @@ export default function PlannerScreen() {
     setHasBookedStay(false);
     setBookedStay('');
     setSelectedStay(null);
-    navigate('/');
+    void navigate('/');
   };
 
   const savedHere = savedRoutes.filter((r) => r.origin === stayName);
@@ -177,7 +177,7 @@ export default function PlannerScreen() {
           className="space-y-4"
           onSubmit={(e) => {
             e.preventDefault();
-            nextFromDestination();
+            void nextFromDestination();
           }}
         >
           {error && <Notice>{error}</Notice>}

@@ -17,7 +17,7 @@ if (!process.env.GEMINI_API_KEY) {
 
 const port = Number(process.env.PORT) || 3001;
 
-connectDB().then(() => {
+void connectDB().then(() => {
     createApp().listen(port, () => {
         console.log(`TripSync API listening on port ${port} (${process.env.NODE_ENV || 'development'})`);
         console.log(`Allowed CORS origins: ${getAllowedOrigins().join(', ')}`);

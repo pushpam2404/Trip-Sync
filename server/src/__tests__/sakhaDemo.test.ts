@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { demoReply, extractRoute } from '../utils/sakhaDemo';
 
-test('extractRoute understands the common phrasings', () => {
+void test('extractRoute understands the common phrasings', () => {
     const cases: Array<[string, string, string]> = [
         ['take me from pune to mahabaleshwar', 'Pune', 'Mahabaleshwar'],
         ['Navigate from Mumbai to Lonavala please', 'Mumbai', 'Lonavala'],
@@ -15,18 +15,18 @@ test('extractRoute understands the common phrasings', () => {
     }
 });
 
-test('extractRoute ignores messages without two places', () => {
+void test('extractRoute ignores messages without two places', () => {
     assert.equal(extractRoute('where can I get petrol'), null);
     assert.equal(extractRoute('hello'), null);
 });
 
-test('a route request returns a navigation card', () => {
+void test('a route request returns a navigation card', () => {
     const reply = demoReply('take me from Pune to Goa');
     assert.deepEqual(reply.navigationIntent, { origin: 'Pune', destination: 'Goa' });
     assert.match(reply.text, /demo mode/i);
 });
 
-test('topic questions return advice and no card', () => {
+void test('topic questions return advice and no card', () => {
     for (const [question, word] of [
         ['petrol pumps near Wai', /petrol/i],
         ['good dhaba for chai on the way?', /food|dhabas/i],
@@ -40,17 +40,17 @@ test('topic questions return advice and no card', () => {
     }
 });
 
-test('a destination without an origin asks for the starting point', () => {
+void test('a destination without an origin asks for the starting point', () => {
     const reply = demoReply('take me to Goa');
     assert.equal(reply.navigationIntent, null);
     assert.match(reply.text, /starting from/i);
 });
 
-test('greetings and unknown input explain what demo mode understands', () => {
+void test('greetings and unknown input explain what demo mode understands', () => {
     assert.match(demoReply('Namaste').text, /demo/i);
     assert.match(demoReply('asdf qwer').text, /demo mode/i);
 });
 
-test('replies are deterministic', () => {
+void test('replies are deterministic', () => {
     assert.deepEqual(demoReply('Delhi to Agra'), demoReply('Delhi to Agra'));
 });

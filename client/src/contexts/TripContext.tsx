@@ -85,7 +85,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
   }, [isAuthenticated]);
 
   useEffect(() => {
-    reload();
+    void reload();
   }, [reload]);
 
   // Keep the offline copy in step with what is on screen.
@@ -194,7 +194,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
         console.error('Could not reverse the route:', error);
         setSavedRoutes(previous);
         notify('Could not reverse the route. It is unchanged.', 'error');
-        reload();
+        void reload();
       }
     },
     [isAuthenticated, notify, reload],

@@ -50,7 +50,7 @@ export default function SakhaScreen() {
   const [demo, setDemo] = useState(false);
 
   useEffect(() => {
-    getSakhaStatus().then((status) => setDemo(!!status?.demo));
+    void getSakhaStatus().then((status) => setDemo(!!status?.demo));
   }, []);
 
   return (
@@ -123,7 +123,7 @@ function Chat({ onDemo }: { onDemo: (demo: boolean) => void }) {
 
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
-    send(input);
+    void send(input);
   };
 
   return (

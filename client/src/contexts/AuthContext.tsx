@@ -79,14 +79,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const handleLogout = useCallback(() => {
     clearSession();
-    navigate('/login');
+    void navigate('/login');
   }, [clearSession, navigate]);
 
   // The API client fires this when the server rejects our token.
   useEffect(() => {
     const onUnauthorized = () => {
       clearSession();
-      navigate('/login', { replace: true });
+      void navigate('/login', { replace: true });
     };
     window.addEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
     return () => window.removeEventListener(UNAUTHORIZED_EVENT, onUnauthorized);
@@ -98,7 +98,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const { data } = await api.post<AuthResponseDto>('/auth/login', { phone: normalizePhone(phone), password });
         setUser(toProfile(data));
-        navigate('/');
+        void navigate('/');
         return { success: true };
       } catch (error) {
         return { success: false, message: errorMessage(error, 'Login failed. Please try again.') };
@@ -113,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     (phone: string, password: string): Result => {
       pendingCredentials.current = { phone, password };
       setHasPendingSignup(true);
-      navigate('/profile/setup-1');
+      void navigate('/profile/setup-1');
       return { success: true };
     },
     [navigate],
@@ -122,7 +122,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const startProfileSetup = useCallback(
     (data: ProfileSetupData) => {
       setProfileSetupData(data);
-      navigate('/profile/setup-2');
+      void navigate('/profile/setup-2');
     },
     [navigate],
   );
@@ -131,7 +131,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (vehicles: VehicleRegistrationData): Promise<Result> => {
       const credentials = pendingCredentials.current;
       if (!credentials || !profileSetupData) {
-        navigate('/signup', { replace: true });
+        void navigate('/signup', { replace: true });
         return { success: false, message: 'Your sign-up session expired. Start again from the beginning.' };
       }
 
@@ -152,7 +152,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setHasPendingSignup(false);
         setProfileSetupData(null);
         setUser(toProfile(data));
-        navigate('/');
+        void navigate('/');
         return { success: true };
       } catch (error) {
         return { success: false, message: errorMessage(error, 'Could not create your account. Please try again.') };

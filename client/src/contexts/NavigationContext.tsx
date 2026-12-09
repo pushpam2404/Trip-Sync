@@ -36,7 +36,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
       setMode(details.mode);
       setVehicleNumber(details.vehicleNumber || null);
       setTravelers(details.travelers);
-      navigate('/navigation');
+      void navigate('/navigation');
     },
     [navigate],
   );
@@ -47,7 +47,7 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     setMode(null);
     setVehicleNumber(null);
     setTravelers(1);
-    navigate('/');
+    void navigate('/');
   }, [navigate]);
 
   const value: NavigationContextValue = {

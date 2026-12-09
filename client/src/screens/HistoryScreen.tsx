@@ -103,7 +103,7 @@ export default function HistoryScreen() {
             type="button"
             className="btn btn-danger flex-1"
             onClick={() => {
-              clearTrips();
+              void clearTrips();
               setConfirmOpen(false);
             }}
           >

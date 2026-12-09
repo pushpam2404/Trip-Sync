@@ -64,7 +64,7 @@ export default function ProfileSetup2Screen() {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     setAttempted(true);
-    if (allFilled && !isLoading) { finish({ twoWheelers, fourWheelers }); }
+    if (allFilled && !isLoading) { void finish({ twoWheelers, fourWheelers }); }
   };
 
   return (

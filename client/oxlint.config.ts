@@ -8,7 +8,6 @@ export default defineConfig({
   rules: {
     // Temporary baseline disables; re-enable one rule per commit.
     'typescript/no-explicit-any': 'off',
-    'typescript/no-floating-promises': 'off',
     'typescript/no-misused-promises': 'off',
     'typescript/no-unsafe-argument': 'off',
     'typescript/no-unsafe-assignment': 'off',
@@ -18,12 +17,6 @@ export default defineConfig({
     'typescript/no-unsafe-type-assertion': 'off',
   },
   overrides: [
-    {
-      files: ['**/*.{ts,tsx,mts,cts}'],
-      rules: {
-        'typescript/no-floating-promises': 'off',
-      },
-    },
     {
       // Startup diagnostics and caught API/SDK failures log via console.error/warn.
       files: [

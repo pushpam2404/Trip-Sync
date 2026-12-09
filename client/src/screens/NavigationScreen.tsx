@@ -44,7 +44,7 @@ export default function NavigationScreen() {
   useEffect(() => {
     let cancelled = false;
     setRouteError(null);
-    getDirections(origin, destination, waypoints).then((result) => {
+    void getDirections(origin, destination, waypoints).then((result) => {
       if (cancelled) { return; }
       if (result) {
         setRoute(result);
@@ -85,7 +85,7 @@ export default function NavigationScreen() {
   const finish = () => {
     // If the route never loaded, still log the trip as planned rather than dropping it.
     if (route || routeError) {
-      addTrip({
+      void addTrip({
         from: origin,
         to: destination,
         mode: mode ?? '4W',

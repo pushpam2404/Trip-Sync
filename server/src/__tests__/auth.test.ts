@@ -27,7 +27,7 @@ const run = async (authorization?: string) => {
     return { req, res, nextCalled };
 };
 
-test('tokens round trip and reject tampering', () => {
+void test('tokens round trip and reject tampering', () => {
     const token = signToken('abc123');
     assert.equal(verifyToken(token), 'abc123');
     assert.equal(verifyToken(token + 'x'), null);
@@ -35,7 +35,7 @@ test('tokens round trip and reject tampering', () => {
     assert.equal(verifyToken(jwt.sign({ id: 'abc123' }, process.env.JWT_SECRET!, { expiresIn: -10 })), null);
 });
 
-test('protect answers 401 exactly once when there is no usable token', async () => {
+void test('protect answers 401 exactly once when there is no usable token', async () => {
     for (const header of [undefined, 'Bearer', 'Bearer ', 'Basic abc', 'Bearer not.a.jwt']) {
         const { res, nextCalled } = await run(header);
         assert.equal(res.statusCode, 401, `header: ${header}`);
@@ -44,7 +44,7 @@ test('protect answers 401 exactly once when there is no usable token', async () 
     }
 });
 
-test('protect rejects a valid token whose user was deleted', async () => {
+void test('protect rejects a valid token whose user was deleted', async () => {
     const original = User.findById;
     (User as any).findById = () => ({ select: async () => null });
     try {
@@ -56,7 +56,7 @@ test('protect rejects a valid token whose user was deleted', async () => {
     }
 });
 
-test('protect attaches the user and calls next for a valid token', async () => {
+void test('protect attaches the user and calls next for a valid token', async () => {
     const original = User.findById;
     const user = { _id: 'u1', name: 'Test' };
     (User as any).findById = () => ({ select: async () => user });
