@@ -7,7 +7,6 @@ export default defineConfig({
   ignorePatterns: [...(cloudflare.ignorePatterns ?? []), 'dist/**'],
   rules: {
     // Temporary baseline disables; re-enable one rule per commit.
-    'react/purity': 'off',
     'react/refs': 'off',
     'react/set-state-in-effect': 'off',
     'typescript/no-explicit-any': 'off',
@@ -39,6 +38,13 @@ export default defineConfig({
       ],
       rules: {
         'no-console': 'off',
+      },
+    },
+    {
+      // Live arrival-time readout computes Date.now() + duration on render.
+      files: ['src/screens/NavigationScreen.tsx'],
+      rules: {
+        'react/purity': 'off',
       },
     },
   ],
