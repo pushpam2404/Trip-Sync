@@ -93,7 +93,7 @@ export default function ProfileSetup2Screen() {
               type="button"
               className="btn btn-quiet btn-block"
               disabled={isLoading}
-              onClick={() => finish({ twoWheelers: [], fourWheelers: [] })}
+              onClick={() => { void finish({ twoWheelers: [], fourWheelers: [] }); }}
             >
               Skip for now
             </button>

@@ -128,7 +128,7 @@ export function TripSetupSheets() {
                         aria-label="Registration number"
                         autoFocus
                       />
-                      <button type="button" className="icon-btn" onClick={saveEdit} aria-label="Save registration number">
+                      <button type="button" className="icon-btn" onClick={() => { void saveEdit(); }} aria-label="Save registration number">
                         <CheckIcon className="size-5" />
                       </button>
                       <button type="button" className="icon-btn" onClick={() => setEditingId(null)} aria-label="Cancel editing">

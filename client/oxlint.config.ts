@@ -8,7 +8,6 @@ export default defineConfig({
   rules: {
     // Temporary baseline disables; re-enable one rule per commit.
     'typescript/no-explicit-any': 'off',
-    'typescript/no-misused-promises': 'off',
     'typescript/no-unsafe-argument': 'off',
     'typescript/no-unsafe-assignment': 'off',
     'typescript/no-unsafe-call': 'off',

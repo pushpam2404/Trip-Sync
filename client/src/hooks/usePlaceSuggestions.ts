@@ -16,9 +16,10 @@ export function usePlaceSuggestions(query: string, enabled: boolean, minLength =
       return;
     }
     let cancelled = false;
-    const timer = setTimeout(async () => {
-      const results = await getAutocompletePredictions(text);
-      if (!cancelled) { setSuggestions(results); }
+    const timer = setTimeout(() => {
+      void getAutocompletePredictions(text).then((results) => {
+        if (!cancelled) { setSuggestions(results); }
+      });
     }, 300);
     return () => {
       cancelled = true;

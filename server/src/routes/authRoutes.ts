@@ -75,6 +75,6 @@ const profileValidation = [
 
 router.post('/signup', credentialsLimiter, registerValidation, asyncHandler(registerUser));
 router.post('/login', credentialsLimiter, loginValidation, asyncHandler(loginUser));
-router.patch('/profile', protect, profileValidation, asyncHandler(updateProfile));
+router.patch('/profile', asyncHandler(protect), profileValidation, asyncHandler(updateProfile));
 
 export default router;

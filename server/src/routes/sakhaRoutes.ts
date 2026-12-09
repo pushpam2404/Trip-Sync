@@ -28,7 +28,7 @@ const sakhaValidation = [
     validateRequest,
 ];
 
-router.get('/', protect, asyncHandler(sakhaStatus));
-router.post('/', protect, sakhaLimiter, sakhaValidation, asyncHandler(chatWithSakha));
+router.get('/', asyncHandler(protect), asyncHandler(sakhaStatus));
+router.post('/', asyncHandler(protect), sakhaLimiter, sakhaValidation, asyncHandler(chatWithSakha));
 
 export default router;

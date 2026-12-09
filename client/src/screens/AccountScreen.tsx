@@ -193,7 +193,7 @@ export default function AccountScreen() {
           <p className={`min-w-0 flex-1 text-sm ${status && !status.ok ? 'text-danger' : 'text-ink-muted'}`} role="status">
             {status ? status.text : dirty ? 'You have unsaved changes.' : ''}
           </p>
-          <button type="button" className="btn btn-primary" onClick={save} disabled={!dirty || saving}>
+          <button type="button" className="btn btn-primary" onClick={() => { void save(); }} disabled={!dirty || saving}>
             {saving && <span className="spinner" aria-hidden="true" />}
             Save changes
           </button>

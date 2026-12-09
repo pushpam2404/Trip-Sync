@@ -195,7 +195,7 @@ function Chat({ onDemo }: { onDemo: (demo: boolean) => void }) {
             <ul className="flex flex-wrap gap-2">
               {SUGGESTIONS.map((s) => (
                 <li key={s}>
-                  <button type="button" className="btn btn-outline btn-sm text-left whitespace-normal" onClick={() => send(s)}>
+                  <button type="button" className="btn btn-outline btn-sm text-left whitespace-normal" onClick={() => { void send(s); }}>
                     {s}
                   </button>
                 </li>
@@ -257,7 +257,7 @@ function QuickRoute() {
 
   return (
     <section id="panel-route" role="tabpanel" aria-labelledby="tab-route" className="min-h-0 flex-1 overflow-y-auto pb-6">
-      <form onSubmit={go} className="space-y-4" noValidate>
+      <form onSubmit={(event) => { void go(event); }} className="space-y-4" noValidate>
         {error && <Notice>{error}</Notice>}
         <div>
           <PlaceInput

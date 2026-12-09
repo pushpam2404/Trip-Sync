@@ -68,7 +68,7 @@ export function AddStopSheet({ open, onClose, around, onAdd }: AddStopSheetProps
       {category === null ? (
         <div className="space-y-5 pb-1">
           {error && <Notice>{error}</Notice>}
-          <PlaceInput label="Search for a place" value={query} onChange={setQuery} onSelect={(s) => addFromSuggestion(s.placeId)} placeholder="Name of a town, hotel, dhaba" />
+          <PlaceInput label="Search for a place" value={query} onChange={setQuery} onSelect={(s) => { void addFromSuggestion(s.placeId); }} placeholder="Name of a town, hotel, dhaba" />
           <div>
             <p className="field-label">Or look nearby</p>
             <div className="grid grid-cols-2 gap-3">
@@ -77,7 +77,7 @@ export function AddStopSheet({ open, onClose, around, onAdd }: AddStopSheetProps
                   key={label}
                   type="button"
                   className="flex min-h-14 items-center gap-3 rounded-[var(--radius-control)] border-[1.5px] border-line-strong px-4 text-left font-semibold transition-colors hover:bg-raised"
-                  onClick={() => search(label, keyword)}
+                  onClick={() => { void search(label, keyword); }}
                 >
                   <Icon className="size-5 shrink-0" aria-hidden="true" />
                   {label}

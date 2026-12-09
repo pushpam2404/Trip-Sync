@@ -34,12 +34,12 @@ const tripValidation = [
 const idParam = [param('id').isMongoId().withMessage('Invalid id'), validateRequest];
 
 router.route('/')
-    .post(protect, tripValidation, asyncHandler(createTrip))
-    .get(protect, asyncHandler(getTrips))
-    .delete(protect, asyncHandler(clearTrips));
+    .post(asyncHandler(protect), tripValidation, asyncHandler(createTrip))
+    .get(asyncHandler(protect), asyncHandler(getTrips))
+    .delete(asyncHandler(protect), asyncHandler(clearTrips));
 
 router.route('/:id')
-    .put(protect, idParam, tripValidation, asyncHandler(updateTrip))
-    .delete(protect, idParam, asyncHandler(deleteTrip));
+    .put(asyncHandler(protect), idParam, tripValidation, asyncHandler(updateTrip))
+    .delete(asyncHandler(protect), idParam, asyncHandler(deleteTrip));
 
 export default router;

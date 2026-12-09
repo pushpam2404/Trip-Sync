@@ -15,12 +15,12 @@ const savedRouteValidation = [
 ];
 
 router.route('/')
-    .post(protect, savedRouteValidation, asyncHandler(saveRoute))
-    .get(protect, asyncHandler(getSavedRoutes));
+    .post(asyncHandler(protect), savedRouteValidation, asyncHandler(saveRoute))
+    .get(asyncHandler(protect), asyncHandler(getSavedRoutes));
 
 router.delete(
     '/:id',
-    protect,
+    asyncHandler(protect),
     [param('id').isMongoId().withMessage('Invalid id'), validateRequest],
     asyncHandler(deleteSavedRoute),
 );

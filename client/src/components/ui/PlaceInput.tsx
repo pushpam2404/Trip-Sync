@@ -103,7 +103,7 @@ export function PlaceInput({
         <button
           type="button"
           className={`icon-btn rounded-l-none ${speech.isListening ? 'text-danger' : ''}`}
-          onClick={speech.startListening}
+          onClick={() => { void speech.startListening(); }}
           aria-label={speech.isListening ? `Stop voice input for ${label}` : `Speak ${label}`}
           aria-pressed={speech.isListening}
         >

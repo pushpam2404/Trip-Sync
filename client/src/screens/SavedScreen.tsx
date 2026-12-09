@@ -20,7 +20,7 @@ export default function SavedScreen() {
       {isLoading && savedRoutes.length === 0 ? (
         <ListSkeleton rows={2} label="Loading saved routes" />
       ) : loadError ? (
-        <Notice action={<button type="button" className="btn btn-outline btn-sm" onClick={reload}>Try again</button>}>{loadError}</Notice>
+        <Notice action={<button type="button" className="btn btn-outline btn-sm" onClick={() => { void reload(); }}>Try again</button>}>{loadError}</Notice>
       ) : savedRoutes.length === 0 ? (
         <EmptyState
           icon={SavedIcon}
@@ -51,14 +51,14 @@ export default function SavedScreen() {
                   <NavigateIcon className="size-4" aria-hidden="true" />
                   Navigate
                 </button>
-                <button type="button" className="btn btn-outline btn-sm" onClick={() => reverseRoute(route.id)}>
+                <button type="button" className="btn btn-outline btn-sm" onClick={() => { void reverseRoute(route.id); }}>
                   <SwapIcon className="size-4" aria-hidden="true" />
                   Reverse
                 </button>
                 <button
                   type="button"
                   className="icon-btn icon-btn-danger ml-auto"
-                  onClick={() => removeRoute(route.id)}
+                  onClick={() => { void removeRoute(route.id); }}
                   aria-label={`Delete route from ${route.origin} to ${route.destination}`}
                 >
                   <TrashIcon className="size-5" />

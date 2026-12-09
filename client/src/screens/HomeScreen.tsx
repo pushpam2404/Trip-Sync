@@ -34,7 +34,7 @@ export default function HomeScreen() {
 
       <button
         type="button"
-        onClick={() => navigate('/sakha?tab=route')}
+        onClick={() => { void navigate('/sakha?tab=route'); }}
         className="mt-8 flex min-h-16 w-full items-center justify-between gap-4 rounded-[var(--radius-control)] bg-accent px-5 text-left text-on-accent transition-[filter] hover:brightness-95"
       >
         <span>

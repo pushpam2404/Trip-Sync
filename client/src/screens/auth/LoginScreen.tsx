@@ -62,7 +62,7 @@ export default function LoginScreen() {
             <li key={a.phone}>
               <button
                 type="button"
-                onClick={() => tryDemo(a.phone)}
+                onClick={() => { void tryDemo(a.phone); }}
                 disabled={isLoading}
                 className="flex min-h-14 w-full items-center gap-3 rounded-[var(--radius-control)] border border-line bg-surface px-4 text-left transition-colors hover:border-ink-soft disabled:opacity-60"
               >
@@ -78,7 +78,7 @@ export default function LoginScreen() {
           ))}
         </ul>
       </section>
-      <form onSubmit={submit} className="space-y-5" noValidate>
+      <form onSubmit={(event) => { void submit(event); }} className="space-y-5" noValidate>
         {error && <Notice>{error}</Notice>}
         <PhoneField value={phone} onChange={setPhone} showError={attempted} />
         <PasswordField label="Password" value={password} onChange={setPassword} autoComplete="current-password" error={passwordError} />

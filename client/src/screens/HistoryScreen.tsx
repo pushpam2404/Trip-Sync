@@ -76,7 +76,7 @@ export default function HistoryScreen() {
       {isLoading && trips.length === 0 ? (
         <ListSkeleton rows={3} label="Loading trip history" />
       ) : loadError ? (
-        <Notice action={<button type="button" className="btn btn-outline btn-sm" onClick={reload}>Try again</button>}>{loadError}</Notice>
+        <Notice action={<button type="button" className="btn btn-outline btn-sm" onClick={() => { void reload(); }}>Try again</button>}>{loadError}</Notice>
       ) : trips.length === 0 ? (
         <EmptyState
           icon={HistoryIcon}
@@ -89,7 +89,7 @@ export default function HistoryScreen() {
         <ul className="rows">
           <AnimatePresence initial={false}>
             {trips.map((trip) => (
-              <TripItem key={trip.id} trip={trip} onRepeat={() => startTrip(trip.from, trip.to)} onRemove={() => removeTrip(trip.id)} />
+              <TripItem key={trip.id} trip={trip} onRepeat={() => startTrip(trip.from, trip.to)} onRemove={() => { void removeTrip(trip.id); }} />
             ))}
           </AnimatePresence>
         </ul>
