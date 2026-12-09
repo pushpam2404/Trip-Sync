@@ -164,7 +164,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const userRef = useRef(user);
-  userRef.current = user;
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
   const saveProfile = useCallback(
     async (draft: Pick<UserProfile, 'name' | 'twoWheelers' | 'fourWheelers'>): Promise<Result> => {

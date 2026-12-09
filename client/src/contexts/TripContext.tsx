@@ -45,8 +45,12 @@ export function TripProvider({ children }: { children: ReactNode }) {
   // Latest values for rollbacks, without making every callback depend on the lists.
   const tripsRef = useRef(trips);
   const routesRef = useRef(savedRoutes);
-  tripsRef.current = trips;
-  routesRef.current = savedRoutes;
+  useEffect(() => {
+    tripsRef.current = trips;
+  }, [trips]);
+  useEffect(() => {
+    routesRef.current = savedRoutes;
+  }, [savedRoutes]);
   const loaded = useRef(false);
 
   const reload = useCallback(async () => {

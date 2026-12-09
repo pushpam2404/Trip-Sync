@@ -33,7 +33,9 @@ export function useMap({ containerId, route, waypoints, position }: UseMapOption
   const userMarker = useRef<MapplsMarker | null>(null);
   const overlays = useRef<Array<MapplsOverlay>>([]);
   const positionRef = useRef(position);
-  positionRef.current = position;
+  useEffect(() => {
+    positionRef.current = position;
+  }, [position]);
 
   const loadError = sdkError ?? mapError;
   const mapReady = isLoaded && !loadError;
