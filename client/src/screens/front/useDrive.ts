@@ -16,6 +16,8 @@ export interface Trip {
   bends: Array<Bend>;
   pieces: Array<Piece>;
   stones: Array<{ km: number; x: number; y: number }>;
+  /** Stretches with a centre line. It stops wherever words cross it. */
+  dashed: Array<{ top: number; bottom: number }>;
   fields: Array<{ name: string; y: number }>;
   trees: Array<Planted>;
   width: number;
@@ -35,6 +37,7 @@ export interface Reading {
 /** Where the car sits in the window while you scroll. */
 const carLine = () => window.innerHeight * (window.innerWidth >= 1024 ? 0.66 : 0.73);
 const LANE = 0.24;
+const PICTURED = '.field, .seam, .sea-wall, .planted, .rail, .ridge';
 
 const numbers = (value: string | undefined) => (value ?? '').split(',').map(Number);
 
@@ -81,14 +84,20 @@ function survey(page: HTMLElement): Trip {
     return free === undefined || Math.abs(headingAt(anchors, y).x) > 0.8 ? [] : [{ km, x: free, y: y - stone.h }];
   });
 
-  const fields = [...page.querySelectorAll<HTMLElement>('[data-field]')].map((el) => ({ name: el.dataset.field ?? '', y: box(el).top }));
+  const land = [...page.querySelectorAll<HTMLElement>('[data-field]')].map((el) => ({ name: el.dataset.field ?? '', y: box(el).top }));
+  // The sea ends where the road starts to leave the front.
+  const fields = land.map((field, i) => (i === 1 ? { ...field, y: Math.min(field.y, anchors[0].bottom) } : field));
   const keepClear = [...solids, ...stones.map(({ x, y }) => ({ left: x, right: x + stone.w, top: y, bottom: y + stone.h }))];
+
+  const words = [...page.querySelectorAll(wide ? '.start-title, .town-paint, .arrival-name' : '.start-title, .start-more, .town-paint, .arrival-name')].map(box);
+  const dashed = [...words, { top: height }].map(({ top }, i) => ({ top: words[i - 1]?.bottom ?? 0, bottom: top }));
 
   return {
     anchors,
     posts,
     bends,
     stones,
+    dashed,
     fields,
     trees: plant({ anchors, fields, keepClear, width, height, spare: window.innerHeight * 0.14 }),
     pieces: roadPieces(anchors, 0, height),
@@ -116,6 +125,25 @@ export function useDrive() {
     return () => observer.disconnect();
   }, []);
 
+  // Pictures download as you come near them: only the first screen at first, then well ahead once you scroll.
+  useEffect(() => {
+    const el = page.current;
+    if (!el || !trip) { return; }
+    const watch = (margin: string) => {
+      const near = new IntersectionObserver((entries) => {
+        for (const { target, isIntersecting } of entries) {
+          if (isIntersecting) { target.toggleAttribute('data-near', true); near.unobserve(target); }
+        }
+      }, { rootMargin: margin });
+      for (const pictured of el.querySelectorAll(PICTURED)) { near.observe(pictured); }
+      return near;
+    };
+    let near = watch('0px');
+    const lookAhead = () => { near.disconnect(); near = watch('100% 0px'); };
+    window.addEventListener('scroll', lookAhead, { once: true, passive: true });
+    return () => { near.disconnect(); window.removeEventListener('scroll', lookAhead); };
+  }, [trip]);
+
   useEffect(() => {
     const el = page.current;
     const vehicle = car.current;
@@ -140,6 +168,7 @@ export function useDrive() {
       const x = road.x + heading.y * lane;
       const screenY = y + top - heading.x * lane;
       const turn = (Math.atan2(heading.x, -heading.y) * 180) / Math.PI;
+      vehicle.style.setProperty('--bend', `${(((turn + 360) % 360) - 180).toFixed(1)}deg`);
       vehicle.style.transform = `translate3d(${x.toFixed(1)}px, ${screenY.toFixed(1)}px, 0) rotate(${turn.toFixed(2)}deg) scale(${(size / 100).toFixed(3)})`;
 
       for (const town of trip.towns) { town.el.toggleAttribute('data-lit', reached > town.y - 220); }

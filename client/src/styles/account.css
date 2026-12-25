@@ -14,13 +14,13 @@
     display: grid;
     grid-template-columns: var(--auth-road) minmax(0, 1fr);
     min-height: 100dvh;
-    background: var(--bg);
+    background: var(--turf) 0 0 / 640px var(--bg);
     color: var(--ink);
   }
 
   .auth-road-col {
     position: relative;
-    background: var(--asphalt);
+    background: var(--tar);
     color: var(--paint);
   }
   /* White edge lines along both sides of the asphalt. */
@@ -99,7 +99,7 @@
     width: 100%;
     min-height: 3.75rem;
     padding: 0.625rem 1rem 0.625rem 1.25rem;
-    background: var(--asphalt);
+    background: var(--tar);
     color: var(--paint);
     text-align: left;
     box-shadow: -0.375rem 0 0 var(--asphalt);
@@ -327,7 +327,7 @@
     }
 
     .account-grid { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(20rem, 1fr); gap: 3rem clamp(2rem, 4vw, 5rem); align-items: start; }
-    .bays { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0; padding: 0 0.5rem 0.5rem; background: var(--asphalt); color: var(--paint); border-top: 0.75rem solid #87938d; }
+    .bays { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0; padding: 0 0.5rem 0.5rem; background: var(--tar); color: var(--paint); border-top: 0.75rem solid #87938d; }
     .bay { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1.25rem; min-height: 19rem; padding: 1.5rem 1rem 1rem; border-inline: 3px solid var(--paint); }
     .garage { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
     .garage > * { margin: 0; }
@@ -400,7 +400,7 @@
       font-weight: 800;
       font-size: min(11vw, 22vh);
       line-height: 0.9;
-      background: var(--asphalt);
+      background: var(--tar);
       color: var(--paint);
       white-space: nowrap;
       pointer-events: none;

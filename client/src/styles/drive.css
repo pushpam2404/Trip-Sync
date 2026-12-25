@@ -4,7 +4,7 @@
     display: grid;
     height: 100dvh;
     overflow: hidden;
-    background: var(--bg);
+    background: var(--turf) 0 0 / 640px var(--bg);
     grid-template: "sign sign" auto "road map" minmax(0, 1fr) "land land" auto / 6.5rem minmax(0, 1fr);
   }
   /* No map on a phone: the road takes the width, and never shrinks below the next turn. */
@@ -19,7 +19,7 @@
     isolation: isolate;
     padding-top: env(safe-area-inset-top);
     padding-bottom: 0.875rem;
-    background: var(--asphalt);
+    background: var(--tar);
   }
   .drive-sign .gantry { position: relative; padding-top: 1.125rem; }
   .drive-sign .gantry-board {
@@ -132,7 +132,7 @@
   @media (max-width: 1023px) and (orientation: portrait) {
     /* Room for the longest sign, so the map under it keeps its size from turn to turn. */
     .drive[data-map="on"] .gantry-board { min-height: 12.375rem; align-content: center; }
-    .drive[data-map="off"] .drive-actions { position: sticky; bottom: 0; margin: -0.5rem -1rem -0.875rem; padding: 0.5rem 1rem calc(0.875rem + env(safe-area-inset-bottom)); background: var(--bg); }
+    .drive[data-map="off"] .drive-actions { position: sticky; bottom: 0; margin: -0.5rem -1rem -0.875rem; padding: 0.5rem 1rem calc(0.875rem + env(safe-area-inset-bottom)); background: var(--turf) 0 0 / 640px var(--bg); }
   }
 
   /* A phone on its side in a dashboard holder. */
@@ -149,7 +149,7 @@
     .drive { grid-template: ". sign ." auto ". road ." minmax(0, 1fr) ". road land" auto / 2.75rem clamp(26rem, 32vw, 42rem) minmax(0, 1fr); }
     .drive[data-map="on"] .drive-map { position: absolute; inset: 0; }
     .drive[data-map="on"] > .drive-road { z-index: 1; box-shadow: 1.25rem 0 0 rgb(0 0 0 / 0.22); }
-    .drive[data-map="on"] > .drive-land { position: relative; z-index: 1; margin: 1.5rem 1.5rem 1.5rem 3.5rem; border-radius: var(--radius-control); background: var(--bg); box-shadow: 0 0.625rem 0 rgb(0 0 0 / 0.22); }
+    .drive[data-map="on"] > .drive-land { position: relative; z-index: 1; margin: 1.5rem 1.5rem 1.5rem 3.5rem; border-radius: var(--radius-control); background: var(--turf) 0 0 / 640px var(--bg); box-shadow: 0 0.625rem 0 rgb(0 0 0 / 0.22); }
     .drive[data-map="on"] .drive-notices { left: calc(2.75rem + clamp(26rem, 32vw, 42rem) + 3.5rem); right: 1.5rem; }
     .drive[data-map="on"] .drive-end > span { display: none; }
     .drive[data-map="on"] .drive-recentre { bottom: 9.5rem; }
@@ -170,7 +170,7 @@
     .drive-land { flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1.25rem 2rem; }
     .drive-facts { justify-content: flex-start; gap: 2rem; }
     .drive-actions .btn { padding-inline: 1.25rem; }
-    .drive[data-map="off"] .drive-land { background: var(--bg); flex-flow: column nowrap; align-items: stretch; justify-content: flex-start; gap: 2rem; padding-top: 2.5rem; overflow-y: auto; }
+    .drive[data-map="off"] .drive-land { background: var(--turf) 0 0 / 640px var(--bg); flex-flow: column nowrap; align-items: stretch; justify-content: flex-start; gap: 2rem; padding-top: 2.5rem; overflow-y: auto; }
     .drive-verge { grid-row: 1 / -1; }
     .drive[data-map="off"] .drive-country { display: block; flex: 1; min-height: 6rem; margin-inline: -2rem; }
     .drive[data-map="off"] .drive-facts { flex-direction: column; align-items: flex-start; gap: 1.25rem; }
@@ -188,7 +188,7 @@
     place-items: center;
     flex-shrink: 0;
     width: 4.75rem;
-    background: var(--asphalt);
+    background: var(--tar);
     color: var(--paint);
     font-family: var(--font-display);
     font-weight: 700;

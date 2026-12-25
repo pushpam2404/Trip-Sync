@@ -9,13 +9,13 @@ const GROVE: Array<Spot> = [[12, 24, 7, 'wide'], [70, 16, 5, 'round'], [84, 58, 
  * Open country beside the road, seen from above. For parts of a screen with nothing to read:
  * never put words on it. `trees` are placed by their middle, in percent, and sized in rem.
  */
-export function Land({ kind = 'plots', trees = GROVE, className = '' }: { kind?: 'plots' | 'contours'; trees?: Array<Spot>; className?: string }) {
+export function Land({ trees = GROVE, className = '' }: { trees?: Array<Spot>; className?: string }) {
   return (
     <div className={`land ${className}`} aria-hidden="true">
-      <div className="land-ground"><div className={`land-grain land-${kind}`} /></div>
-      {trees.map(([left, top, size, tree]) => (
+      <div className="land-ground"><div className="land-fields" /></div>
+      {trees.map(([left, top, size, tree], i) => (
         <span key={`${left}-${top}`} className="land-tree" style={{ left: `${left}%`, top: `${top}%`, width: `${size}rem`, height: `${size}rem` }}>
-          <Tree kind={tree} />
+          <Tree kind={tree} pick={i} />
         </span>
       ))}
     </div>

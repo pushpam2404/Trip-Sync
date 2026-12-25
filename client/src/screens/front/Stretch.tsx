@@ -31,7 +31,7 @@ export function Stretch({ road, phone = STRIP, km, className = '', children }: S
 export function Town({ name, road, km }: { name: string; road: Lane; km: number }) {
   return (
     <Stretch road={road} phone={FULL} km={km} className="town">
-      <p className="town-paint on-tar">
+      <p className="town-paint">
         <span className="town-deva" lang="mr">{devanagari(name)}</span>
         <span className="town-latin">{name}</span>
       </p>

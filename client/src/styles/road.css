@@ -6,6 +6,8 @@
   .on-dark :focus-visible { outline-color: #fff; }
   .on-yellow:focus-visible, .on-yellow :focus-visible { outline-color: var(--ink); }
 
+  .bg-bg { background-image: var(--turf); background-size: 640px; }
+
   /* ---- The road as a screen layout ---- */
   .road-screen {
     --verge: 0px;
@@ -19,7 +21,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    background: var(--asphalt);
+    background: var(--tar);
     color: var(--paint);
   }
   /* White edge lines, broken where a turn-off leaves the road. */
@@ -31,7 +33,21 @@
     pointer-events: none;
   }
   .tarmac > * { position: relative; }
+  /* Gravel where the tar meets the soil: over the land, under the trees and the words. */
+  .road-verge .land-ground::after, .auth-verge .land-ground::after, .road-land::before, .drive[data-map="off"] > .drive-land::before, .auth-main::before {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    width: 4rem;
+    pointer-events: none;
+  }
+  .road-verge .land-ground::after, .auth-verge .land-ground::after { right: 0; background: var(--shoulder-left) right -0.5rem top 0 / 3rem repeat-y; }
+  .road-land, .drive[data-map="off"] > .drive-land, .auth-main { position: relative; isolation: isolate; }
+  .road-land::before, .drive[data-map="off"] > .drive-land::before, .auth-main::before { z-index: -1; left: 0; background: var(--shoulder-right) left -0.5rem top 0 / 2.1rem repeat-y; }
+  .road-land .land, .drive-land .land, .auth-main .land { z-index: -2; }
   .road-land { grid-column: 1 / -1; min-width: 0; }
+  /* On small screens the land is below the road, so it has no edge beside the tar. */
+  @media (max-width: 1023px) { .road-land::before, .drive[data-map="off"] > .drive-land::before { content: none; } }
 
   /* ---- Overhead sign: at most one per screen, always across the road ---- */
   .tarmac > .gantry {
@@ -107,13 +123,28 @@
   .lane-own { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; align-self: end; }
   .lane-facts { padding: 1rem 1.25rem; }
   .lane-own .plate { font-size: 0.8125rem; }
-  .vehicle { width: 4.25rem; overflow: visible; }
-  .vehicle .beam { fill: #fff1b8; opacity: 0; transition: opacity 200ms var(--ease-out-quart); }
-  .dark .vehicle .beam { opacity: 0.2; }
+  .vehicle { display: block; width: 4.25rem; overflow: visible; }
+  .vehicle-seen { --throw-x: 7.8%; --throw-y: 7.2%; position: relative; aspect-ratio: 84 / 150; }
+  .vehicle-car { --photo: var(--car-up); --shadow: url("../assets/scenery/car-up-shadow.webp"); }
+  .vehicle-car[data-heading="down"] { --photo: var(--car-down); --shadow: url("../assets/scenery/car-down-shadow.webp"); --throw-x: -7.8%; --throw-y: -7.2%; }
+  .vehicle-car .beam { background-image: url("../assets/scenery/beam-car.webp"); }
+  .vehicle-bike { --photo: var(--bike-up); --shadow: url("../assets/scenery/bike-up-shadow.webp"); }
+  .vehicle-bike[data-heading="down"] { --photo: var(--bike-down); --shadow: url("../assets/scenery/bike-down-shadow.webp"); --throw-x: -7.8%; --throw-y: -7.2%; }
+  .vehicle-bike .beam { background-image: url("../assets/scenery/beam-bike.webp"); }
+  .vehicle-bike .beam { bottom: 80%; }
+  .vehicle-body { display: block; }
+  .vehicle-seen > .vehicle-body { position: absolute; inset: 0; }
+  .vehicle-body > * { position: absolute; background: center / 100% 100% no-repeat; }
+  .vehicle-photo { inset: -8.2% -16.5%; background-image: var(--photo); }
+  /* On a bend the shadow swings round the car to stay on the side away from the sun; --bend is set by the page. */
+  .vehicle-shadow { inset: -40.75% -82.95%; background-image: var(--shadow); transform: rotate(calc(-1 * var(--bend, 0deg))) translate(var(--throw-x), var(--throw-y)) rotate(var(--bend, 0deg)) translate(calc(-1 * var(--throw-x)), calc(-1 * var(--throw-y))); }
+  .dark .vehicle-shadow { opacity: 0.6; }
+  .beam { inset: auto -71% 94.9%; aspect-ratio: 420 / 720; opacity: 0; transition: opacity 200ms var(--ease-out-quart); }
+  .dark .beam { opacity: 1; }
   .vehicle-body { transition: transform 260ms var(--ease-drive); }
   /* Reaching for the start button switches the lights on and lets the brake off. */
   .tarmac:has(.start-line:hover, .start-line:focus-visible) .vehicle-body { transform: translateY(-0.75rem); }
-  .tarmac:has(.start-line:hover, .start-line:focus-visible) .vehicle .beam { opacity: 0.4; }
+  .tarmac:has(.start-line:hover, .start-line:focus-visible) .beam { opacity: 1; }
 
   /* The one yellow action, laid across the road like a start line. */
   .start-line {
@@ -153,10 +184,15 @@
     content: "";
     position: absolute;
     inset: 0 auto 0 0;
+    box-sizing: content-box;
     width: 3.25rem;
+    border-right: 2.25rem solid transparent;
     background:
       repeating-linear-gradient(to top, var(--accent) 0 1.25rem, transparent 1.25rem 2.5rem) center / 4px 100% no-repeat,
-      var(--asphalt);
+      var(--shoulder-right) left 3rem top 0 / 2.1rem repeat-y border-box border-box,
+      var(--tar);
+    background-clip: padding-box, border-box, padding-box;
+    pointer-events: none;
   }
 
   /* An empty state inside a side road uses the road already there. */
@@ -173,7 +209,7 @@
     width: 100%;
     min-height: 3.75rem;
     padding: 0.375rem 1rem 0.375rem 1.5rem;
-    background: var(--asphalt);
+    background: var(--tar);
     color: var(--paint);
     text-align: left;
     /* Runs under the kerb so the road's edge line opens at the junction. */
@@ -188,7 +224,7 @@
   .side-road .turnoffs { margin-left: -1.25rem; }
 
   /* Phone: the road narrows to a side road before the turn-offs start. */
-  .road-narrows { height: 5rem; background: var(--asphalt); clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 3.25rem 100%, 0 100%); }
+  .road-narrows { height: 5rem; background: var(--tar); clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 3.25rem 100%, 0 100%); }
 
   /* ---- Kilometre stone ---- */
   .stone {
@@ -210,25 +246,19 @@
   .stone-km { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; }
   .stone-latin { padding: 0.125rem 0.125rem 0.375rem; font-size: min(0.75rem, var(--stone) * 1.55 / var(--letters)); font-weight: 600; overflow-wrap: anywhere; }
 
-  /* ---- Trees from above ---- */
-  .tree { display: block; width: 100%; height: 100%; overflow: visible; }
-  .tree-shadow { fill: rgb(0 0 0 / 0.26); }
-  .tree-low { fill: var(--leaf-low); }
-  .tree-high { fill: var(--leaf-high); }
-  .tree-top { fill: var(--leaf-top); }
+  /* ---- Trees from above. The picture is wider than the crown, to hold the shadow. ---- */
+  .tree { display: block; position: relative; width: 100%; height: 100%; }
+  .tree::before { content: ""; position: absolute; inset: -15% -65% -65% -15%; background: var(--crown) 0 0 / 100% 100% no-repeat; }
 
   /* ---- Open country, where a screen has nothing to say ---- */
-  .land { --leaf-low: #2f7a3d; --leaf-high: #48994d; --leaf-top: #63b05f; position: relative; pointer-events: none; }
-  .dark .land { --leaf-low: #0f3626; --leaf-high: #1a4d37; --leaf-top: #266247; }
+  .land { position: relative; pointer-events: none; }
   .land-ground { position: absolute; inset: 0; overflow: hidden; }
-  .land-grain { position: absolute; inset: -10rem -50%; background: var(--ink); opacity: 0.13; mask: var(--grain-tile) 0 0 / 56rem; }
-  .land-plots { --grain-tile: url("../assets/land/plots.svg"); rotate: -7deg; scale: 1.3; }
-  .land-contours { --grain-tile: url("../assets/land/contours.svg"); opacity: 0.2; }
+  .land-fields { position: absolute; inset: -5rem 0; background: var(--fields) 0 0 / 1000px; }
   .land-tree { position: absolute; translate: -50% -50%; }
   /* The fields lie lower than the road, so they slip past slower than the page. */
   @supports (animation-timeline: scroll()) {
     @media (prefers-reduced-motion: no-preference) {
-      .land-grain { animation: land-slip linear both; animation-timeline: scroll(nearest); }
+      .land-fields { animation: land-slip linear both; animation-timeline: scroll(nearest); }
       .land-tree { animation: tree-slip linear both; animation-timeline: scroll(nearest); }
     }
   }
@@ -261,7 +291,7 @@
   @media (min-width: 1024px) and (min-height: 74rem) { .home-again li + li { display: block; } }
   @media (min-width: 1024px) {
     .road-screen { --verge: 7.5rem; grid-template-columns: var(--verge) minmax(0, 1fr) minmax(20rem, 34%); }
-    .road-verge { display: grid; grid-column: 1; position: relative; z-index: 2; pointer-events: none; }
+    .road-verge { display: grid; grid-column: 1; position: relative; pointer-events: none; } .road-verge .land-tree { z-index: 3; }
     .tarmac, .road-land { grid-row: 1; }
     .road-land { grid-column: 3; }
     .road-narrows { display: none; }

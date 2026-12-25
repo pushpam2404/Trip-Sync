@@ -25,14 +25,14 @@ export default function FrontPage() {
         {trip && <Drawing trip={trip} />}
         {trip && <Foreground trees={trip.trees} />}
         <div ref={car} className="front-car" data-night={reading.km < 50} aria-hidden="true">
-          <Vehicle mode={choices.mode} />
+          <Vehicle mode={choices.mode} heading="down" />
         </div>
 
         <section data-field="dawn" className="leg">
           <Shore />
           <Stretch road={[0.56, 0.72]} phone={[0.5, 0.94]} km={170} className="start">
             <h1 className="start-title" data-solid>Plan the road trip, then just drive.</h1>
-            <div className="start-more on-tar on-dark">
+            <div data-solid className="start-more on-dark">
               <p>TripSync is a trip planner for Indian roads. It works out the route, finds petrol, food and a place to stay, and guides you there.</p>
               <DemoButton className="btn btn-primary start-demo" />
               <p className="start-hint">Scroll to see how, on a drive to Nashik.</p>
@@ -48,7 +48,7 @@ export default function FrontPage() {
 
         <section className="leg dark on-dark" aria-labelledby="stop-end">
           <Stretch road={[0.5, 1.1]} phone={[0.5, 1.1]} className="arrival">
-            <p className="arrival-name on-tar" lang="mr">नाशिक</p>
+            <p className="arrival-name" lang="mr">नाशिक</p>
             <div className="arrival-lanes">
               <div>
                 <h2 id="stop-end" className="leg-title">You’re in Nashik. That was the easy one.</h2>

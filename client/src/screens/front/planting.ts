@@ -3,7 +3,7 @@ import { roadAt } from './roadShape';
 import type { Anchor } from './roadShape';
 
 export interface Box { left: number; right: number; top: number; bottom: number }
-export interface Planted { x: number; y: number; size: number; depth: number; kind: TreeKind; field: string }
+export interface Planted { x: number; y: number; size: number; depth: number; kind: TreeKind; pick: number; field: string }
 
 const KINDS = new Map<string, Array<TreeKind>>([
   ['dawn', ['palm']],
@@ -25,7 +25,8 @@ interface Site { anchors: Array<Anchor>; fields: Array<{ name: string; y: number
 export function plant({ anchors, fields, keepClear, width, height, spare }: Site): Array<Planted> {
   const wide = width >= 1024;
   const step = wide ? 150 : 210;
-  const clear = (tree: Box) => !keepClear.some((b) => b.left < tree.right && b.right > tree.left && b.top < tree.bottom + spare && b.bottom > tree.top - spare);
+  // The shadow falls to the right, about 0.4 of a crown past it.
+  const clear = (tree: Box) => !keepClear.some((b) => b.left < tree.right + (tree.right - tree.left) * 0.4 && b.right > tree.left && b.top < tree.bottom + spare && b.bottom > tree.top - spare);
   return Array.from({ length: Math.floor(height / step) }, (_, i) => i).flatMap((i) => {
     const size = (wide ? 130 : 84) * (1 + chance(i + 1) * 1.1) * Math.min(1.35, Math.max(1, width / 1700));
     const y = i * step + chance(i + 7) * step * 0.6;
@@ -43,6 +44,6 @@ export function plant({ anchors, fields, keepClear, width, height, spare }: Site
     if (tree.right < 0 || tree.left > width || !clear(tree)) { return []; }
     const field = fields.filter((f) => f.y <= y).at(-1)?.name ?? 'dawn';
     const kinds = KINDS.get(field) ?? ['round'];
-    return [{ x, y, size, depth: verge ? 1.16 + chance(i + 9) * 0.12 : 1.05, kind: kinds[i % kinds.length], field }];
+    return [{ x, y, size, depth: verge ? 1.16 + chance(i + 9) * 0.12 : 1.05, kind: kinds[i % kinds.length], pick: i, field }];
   });
 }
