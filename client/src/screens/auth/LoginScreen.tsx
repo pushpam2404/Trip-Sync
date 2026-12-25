@@ -6,6 +6,7 @@ import { AuthLayout } from '../../components/layout/AuthLayout';
 import { PhoneField } from '../../components/ui/PhoneField';
 import { PasswordField } from '../../components/ui/PasswordField';
 import { Notice } from '../../components/ui/Notice';
+import { ArrowRightIcon } from '../../components/ui/icons';
 
 // Demo travellers created by server/src/scripts/seed-demo.ts. They are public on
 // purpose (listed in the README) so anyone can look around without signing up.
@@ -23,7 +24,7 @@ export default function LoginScreen() {
   const [error, setError] = useState('');
   const [attempted, setAttempted] = useState(false);
 
-    const tryDemo = async (demoPhone: string) => {
+  const tryDemo = async (demoPhone: string) => {
     setError('');
     const result = await handleLogin(demoPhone, DEMO_PASSWORD);
     if (!result.success) { setError(result.message ?? 'The demo account could not sign in. Please try again.'); }
@@ -41,44 +42,51 @@ export default function LoginScreen() {
     if (!result.success) { setError(result.message ?? 'Login failed. Please try again.'); }
   };
 
+  const demoTurnOffs = (
+    <section aria-labelledby="demo-heading" className="on-dark">
+      <div className="mb-4 lg:pl-8">
+        <h2 id="demo-heading" className="t-title text-ink">Try a demo account</h2>
+        <p className="mt-1 text-sm text-ink-soft">One tap signs you in, no password needed. Demo trips and vehicles are made up.</p>
+      </div>
+      <ul className="auth-turnoffs">
+        {DEMO_ACCOUNTS.map((a) => (
+          <li key={a.phone}>
+            <button
+              type="button"
+              onClick={() => { void tryDemo(a.phone); }}
+              disabled={isLoading}
+              className="auth-turnoff"
+            >
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-baseline gap-x-2">
+                  <span className="font-display text-lg font-bold leading-tight lg:text-xl">{a.name}</span>
+                  <span className="text-sm font-semibold text-accent">Demo</span>
+                </span>
+                <span className="block truncate text-sm opacity-85">{a.rides}</span>
+              </span>
+              <ArrowRightIcon className="auth-turnoff-arrow size-5 lg:size-6" aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+
   return (
     <AuthLayout
-      title="Welcome back"
-      subtitle="Sign in to see your trips, saved routes and vehicles."
+      title="Sign in"
+      subtitle="See your trips, saved routes and vehicles."
+      side={demoTurnOffs}
       footer={
         <p>
           New to TripSync?{' '}
-          <Link to="/signup" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">
+          <Link to="/signup" className="font-semibold text-ink underline decoration-2 underline-offset-4">
             Create an account
           </Link>
         </p>
       }
     >
-      <section aria-labelledby="demo-heading" className="mb-6 border-b border-line pb-6">
-        <h2 id="demo-heading" className="t-heading">Try a demo account</h2>
-        <p className="mt-1 text-sm text-ink-soft">One tap signs you in. The trips and vehicles are made up.</p>
-        <ul className="mt-3 grid gap-2">
-          {DEMO_ACCOUNTS.map((a) => (
-            <li key={a.phone}>
-              <button
-                type="button"
-                onClick={() => { void tryDemo(a.phone); }}
-                disabled={isLoading}
-                className="flex min-h-14 w-full items-center gap-3 rounded-[var(--radius-control)] border border-line bg-surface px-4 text-left transition-colors hover:border-ink-soft disabled:opacity-60"
-              >
-                <span className="grid size-9 shrink-0 place-items-center rounded-full bg-ink font-display text-sm font-semibold text-bg" aria-hidden="true">
-                  {a.name.split(' ').map((w) => w[0]).join('')}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold leading-tight">{a.name}</span>
-                  <span className="block text-sm text-ink-soft">{a.rides}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <form onSubmit={(event) => { void submit(event); }} className="space-y-5" noValidate>
+      <form onSubmit={(event) => { void submit(event); }} className="space-y-4 lg:space-y-5" noValidate>
         {error && <Notice>{error}</Notice>}
         <PhoneField value={phone} onChange={setPhone} showError={attempted} />
         <PasswordField label="Password" value={password} onChange={setPassword} autoComplete="current-password" error={passwordError} />

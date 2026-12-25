@@ -39,7 +39,7 @@ export default function SignUpScreen() {
       footer={
         <p>
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-ink underline decoration-accent decoration-2 underline-offset-4">
+          <Link to="/login" className="font-semibold text-ink underline decoration-2 underline-offset-4">
             Sign in
           </Link>
         </p>
@@ -60,8 +60,8 @@ export default function SignUpScreen() {
           {RULES.map((rule) => {
             const met = rule.test(password);
             return (
-              <li key={rule.label} className={`flex items-center gap-2 text-sm ${met ? 'text-route-ink' : 'text-ink-muted'}`}>
-                {met ? <CheckIcon className="size-4" aria-hidden="true" /> : <DotIcon className="size-3 mx-0.5" aria-hidden="true" />}
+              <li key={rule.label} className={`flex items-center gap-2 text-sm font-medium ${met ? 'text-route-ink' : 'text-ink-muted'}`}>
+                {met ? <CheckIcon className="size-4 shrink-0" aria-hidden="true" /> : <DotIcon className="mx-0.5 size-3 shrink-0" aria-hidden="true" />}
                 {rule.label}
                 <span className="sr-only">{met ? ', done' : ', still needed'}</span>
               </li>
@@ -69,7 +69,7 @@ export default function SignUpScreen() {
           })}
         </ul>
         <button type="submit" className="btn btn-primary btn-block">
-          Continue
+          Next: your name
         </button>
       </form>
     </AuthLayout>

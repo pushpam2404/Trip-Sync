@@ -15,13 +15,14 @@ export function PhoneField({ value, onChange, showError = false }: PhoneFieldPro
   return (
     <div>
       <label htmlFor={id} className="field-label">Mobile number</label>
-      <div className="input-group" style={error ? { borderColor: 'var(--danger)' } : undefined}>
-        <span className="input-addon" aria-hidden="true">+91</span>
+      <div className="input-group" data-invalid={error ? 'true' : undefined}>
+        <span className="input-addon tnum" aria-hidden="true">+91</span>
         <input
           id={id}
           type="tel"
           inputMode="numeric"
           autoComplete="tel-national"
+          className="tnum"
           value={value}
           onChange={(e) => onChange(e.target.value.replaceAll(/\D/g, '').slice(0, 10))}
           onBlur={() => setTouched(true)}

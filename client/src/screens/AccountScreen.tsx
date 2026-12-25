@@ -5,8 +5,9 @@ import { useAuth } from '../contexts/AuthContext';
 import { useUI } from '../contexts/UIContext';
 import type { UserProfile, Vehicle } from '../types';
 import { FieldError } from '../components/ui/FieldError';
-import { Plate } from '../components/ui/Plate';
+import { PageHeader } from '../components/ui/PageHeader';
 import { ArrowLeftIcon, CarIcon, BikeIcon, TrashIcon, PlusIcon, SunIcon, MoonIcon, LogoutIcon } from '../components/ui/icons';
+import '../styles/account.css';
 
 type Kind = 'twoWheelers' | 'fourWheelers';
 type Draft = Pick<UserProfile, 'name' | 'twoWheelers' | 'fourWheelers'>;
@@ -40,6 +41,16 @@ export default function AccountScreen() {
     setDraft((d) => ({ ...d, ...next }));
   };
 
+  const discard = () => {
+    setStatus(null);
+    setAttempted(false);
+    setDraft({
+      name: user.name,
+      twoWheelers: user.twoWheelers.map((v) => ({ ...v })),
+      fourWheelers: user.fourWheelers.map((v) => ({ ...v })),
+    });
+  };
+
   const addVehicle = (event: FormEvent) => {
     event.preventDefault();
     const regNumber = newReg.trim().toUpperCase();
@@ -68,135 +79,153 @@ export default function AccountScreen() {
   };
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="pt-safe border-b border-line bg-surface">
-        <div className="mx-auto flex w-full max-w-2xl items-center gap-2 px-2 py-2 sm:px-6">
-          <Link to="/" className="icon-btn" aria-label="Back to home">
-            <ArrowLeftIcon className="size-5" />
-          </Link>
-          <h1 className="t-heading text-xl">Account</h1>
-        </div>
-      </header>
+    <div className="side-road flex min-h-dvh flex-col bg-bg">
+      <div className="mx-auto w-full max-w-2xl flex-1 px-4 pb-12 pt-4 pt-safe sm:px-8 lg:pl-12">
+        <Link
+          to="/"
+          className="mb-2 inline-flex min-h-11 items-center gap-2 font-semibold text-ink-soft hover:text-ink"
+        >
+          <ArrowLeftIcon className="size-4" aria-hidden="true" />
+          Back to home
+        </Link>
 
-      <main className="mx-auto w-full max-w-2xl flex-1 space-y-10 px-4 pb-8 pt-8 sm:px-8">
-        <section aria-labelledby="acc-profile" className="space-y-4">
-          <h2 id="acc-profile" className="t-heading">Profile</h2>
-          <div>
-            <label htmlFor="acc-name" className="field-label">Full name</label>
-            <input
-              id="acc-name"
-              className="input"
-              value={draft.name}
-              onChange={(e) => edit({ name: e.target.value })}
-              autoComplete="name"
-              maxLength={50}
-              aria-invalid={attempted && !!nameError}
-              aria-describedby={attempted && nameError ? 'acc-name-error' : undefined}
-            />
-            <FieldError id="acc-name-error">{attempted && nameError}</FieldError>
-          </div>
-          <div>
-            <p className="field-label">Phone</p>
-            <p className="tnum text-ink-soft">{user.phone}</p>
-            <p className="field-hint">Your phone number is your login, so it cannot be changed here.</p>
-          </div>
-        </section>
+        <PageHeader title="Account" />
 
-        <section aria-labelledby="acc-theme" className="space-y-3">
-          <h2 id="acc-theme" className="t-heading">Appearance</h2>
-          <div className="segmented max-w-xs">
-            <button type="button" aria-pressed={theme === 'light'} onClick={() => setTheme('light')}>
-              <span className="inline-flex items-center justify-center gap-2"><SunIcon className="size-4" aria-hidden="true" />Light</span>
-            </button>
-            <button type="button" aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>
-              <span className="inline-flex items-center justify-center gap-2"><MoonIcon className="size-4" aria-hidden="true" />Dark</span>
-            </button>
-          </div>
-        </section>
+        <div className="space-y-9 pt-1">
+          <section aria-labelledby="acc-vehicles" className="space-y-6">
+            <h2 id="acc-vehicles" className="t-title">Vehicles</h2>
 
-        <section aria-labelledby="acc-vehicles" className="space-y-6">
-          <h2 id="acc-vehicles" className="t-heading">Vehicles</h2>
-          {KINDS.map(({ key, label, icon: Icon }) => (
-            <div key={key}>
-              <h3 className="mb-1 flex items-center gap-2 font-semibold text-ink-soft">
-                <Icon className="size-4" aria-hidden="true" />
-                {label} ({draft[key].length})
-              </h3>
-              {draft[key].length === 0 ? (
-                <p className="py-2 text-ink-muted">None added.</p>
-              ) : (
-                <ul className="rows">
-                  {draft[key].map((v) => (
-                    <li key={v.id} className="py-2">
-                     <div className="flex items-center gap-2">
-                      <input
-                        className="input flex-1 font-semibold uppercase tracking-wide"
-                        value={v.regNumber}
-                        onChange={(e) => edit({ [key]: draft[key].map((x) => (x.id === v.id ? { ...x, regNumber: e.target.value.toUpperCase() } : x)) })}
-                        aria-label={`Registration number, ${label.toLowerCase()}`}
-                        aria-invalid={attempted && !v.regNumber.trim()}
-                        aria-describedby={attempted && !v.regNumber.trim() ? `reg-${v.id}-err` : undefined}
-                        maxLength={20}
-                      />
-                      <button
-                        type="button"
-                        className="icon-btn icon-btn-danger"
-                        onClick={() => edit({ [key]: draft[key].filter((x) => x.id !== v.id) })}
-                        aria-label={`Remove ${v.regNumber || 'vehicle'}`}
-                      >
-                        <TrashIcon className="size-5" />
-                      </button>
-                     </div>
-                     <FieldError id={`reg-${v.id}-err`}>{attempted && !v.regNumber.trim() && 'Enter the registration number, or remove this vehicle.'}</FieldError>
-                    </li>
-                  ))}
-                </ul>
-              )}
+            <div className="space-y-6">
+              {KINDS.map(({ key, label, icon: Icon }) => (
+                <div key={key}>
+                  <h3 className="mb-3 flex items-center gap-2 font-display text-lg font-semibold text-ink">
+                    <Icon className="size-5 text-ink-soft" aria-hidden="true" />
+                    <span>{label}</span>
+                    <span className="tnum text-sm font-semibold text-ink-muted">({draft[key].length})</span>
+                  </h3>
+                  {draft[key].length === 0 ? (
+                    <p className="text-ink-muted">None added.</p>
+                  ) : (
+                    <ul className="space-y-3">
+                      {draft[key].map((v) => {
+                        const invalid = attempted && !v.regNumber.trim();
+                        return (
+                          <li key={v.id}>
+                            <div className="flex items-center gap-2">
+                              <div className="plate-input flex-1" data-invalid={invalid ? 'true' : undefined}>
+                                <input
+                                  value={v.regNumber}
+                                  onChange={(e) => edit({ [key]: draft[key].map((x) => (x.id === v.id ? { ...x, regNumber: e.target.value.toUpperCase() } : x)) })}
+                                  aria-label={`Registration number, ${label.toLowerCase()}`}
+                                  aria-invalid={invalid}
+                                  aria-describedby={invalid ? `reg-${v.id}-err` : undefined}
+                                  maxLength={20}
+                                />
+                              </div>
+                              <button
+                                type="button"
+                                className="icon-btn icon-btn-danger shrink-0"
+                                onClick={() => edit({ [key]: draft[key].filter((x) => x.id !== v.id) })}
+                                aria-label={`Remove ${v.regNumber || 'vehicle'}`}
+                              >
+                                <TrashIcon className="size-5" />
+                              </button>
+                            </div>
+                            <FieldError id={`reg-${v.id}-err`}>{invalid && 'Enter the registration number, or remove this vehicle.'}</FieldError>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              ))}
             </div>
-          ))}
 
-          <form onSubmit={addVehicle} className="space-y-3 rounded-[var(--radius-control)] border border-line bg-surface p-4">
-            <p className="font-semibold">Add a vehicle</p>
-            <div className="segmented" role="group" aria-label="Vehicle type">
-              <button type="button" aria-pressed={newKind === 'fourWheelers'} onClick={() => setNewKind('fourWheelers')}>Car</button>
-              <button type="button" aria-pressed={newKind === 'twoWheelers'} onClick={() => setNewKind('twoWheelers')}>Bike</button>
-            </div>
-            <div className="flex gap-2">
+            <form onSubmit={addVehicle} className="space-y-4 border-t border-line-strong/40 pt-6">
+              <p className="t-heading">Add a vehicle</p>
+              <div className="segmented max-w-xs" role="group" aria-label="Vehicle type">
+                <button type="button" aria-pressed={newKind === 'fourWheelers'} onClick={() => setNewKind('fourWheelers')}>Car</button>
+                <button type="button" aria-pressed={newKind === 'twoWheelers'} onClick={() => setNewKind('twoWheelers')}>Bike</button>
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
+                <div className="plate-input flex-1">
+                  <input
+                    value={newReg}
+                    onChange={(e) => setNewReg(e.target.value.toUpperCase())}
+                    placeholder="MH 12 AB 1234"
+                    aria-label="New registration number"
+                    maxLength={20}
+                  />
+                </div>
+                <button type="submit" className="btn btn-outline shrink-0 self-start sm:self-auto" disabled={!newReg.trim()}>
+                  <PlusIcon className="size-4" aria-hidden="true" />
+                  Add
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <section aria-labelledby="acc-profile" className="space-y-4 border-t border-line-strong/40 pt-8">
+            <h2 id="acc-profile" className="t-title">Profile</h2>
+            <div className="max-w-md">
+              <label htmlFor="acc-name" className="field-label">Full name</label>
               <input
-                className="input flex-1 uppercase"
-                value={newReg}
-                onChange={(e) => setNewReg(e.target.value.toUpperCase())}
-                placeholder="MH 12 AB 1234"
-                aria-label="New registration number"
-                maxLength={20}
+                id="acc-name"
+                className="input"
+                value={draft.name}
+                onChange={(e) => edit({ name: e.target.value })}
+                autoComplete="name"
+                maxLength={50}
+                aria-invalid={attempted && !!nameError}
+                aria-describedby={attempted && nameError ? 'acc-name-error' : undefined}
               />
-              <button type="submit" className="btn btn-outline" disabled={!newReg.trim()}>
-                <PlusIcon className="size-4" aria-hidden="true" />
-                Add
+              <FieldError id="acc-name-error">{attempted && nameError}</FieldError>
+            </div>
+            <div>
+              <p className="field-label">Phone</p>
+              <p className="tnum font-display text-lg font-semibold text-ink">{user.phone}</p>
+              <p className="field-hint">Your phone number is your login, so it cannot be changed here.</p>
+            </div>
+          </section>
+
+          <section aria-labelledby="acc-theme" className="space-y-3 border-t border-line-strong/40 pt-8">
+            <h2 id="acc-theme" className="t-title">Appearance</h2>
+            <div className="segmented max-w-xs">
+              <button type="button" aria-pressed={theme === 'light'} onClick={() => setTheme('light')}>
+                <span className="inline-flex items-center justify-center gap-2"><SunIcon className="size-4" aria-hidden="true" />Light</span>
+              </button>
+              <button type="button" aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>
+                <span className="inline-flex items-center justify-center gap-2"><MoonIcon className="size-4" aria-hidden="true" />Dark</span>
               </button>
             </div>
-            {newReg.trim() && <Plate reg={newReg.trim()} />}
-          </form>
-        </section>
+          </section>
 
-        <section aria-labelledby="acc-session" className="border-t border-line pt-8">
-          <h2 id="acc-session" className="t-heading mb-3">Session</h2>
-          <button type="button" className="btn btn-danger" onClick={handleLogout}>
-            <LogoutIcon className="size-4" aria-hidden="true" />
-            Sign out
-          </button>
-        </section>
-      </main>
+          <section aria-labelledby="acc-session" className="border-t border-line-strong/40 pt-8">
+            <h2 id="acc-session" className="t-title mb-3">Session</h2>
+            <button type="button" className="btn btn-danger" onClick={handleLogout}>
+              <LogoutIcon className="size-4" aria-hidden="true" />
+              Sign out
+            </button>
+          </section>
+        </div>
+      </div>
 
-      <div className="pb-safe sticky bottom-0 border-t border-line bg-surface">
-        <div className="mx-auto flex w-full max-w-2xl items-center gap-4 px-4 pt-3 sm:px-8">
-          <p className={`min-w-0 flex-1 text-sm ${status && !status.ok ? 'text-danger' : 'text-ink-muted'}`} role="status">
-            {status ? status.text : dirty ? 'You have unsaved changes.' : ''}
+      <div className="account-savebar pb-safe">
+        <div className="mx-auto flex w-full max-w-2xl flex-wrap items-center gap-3 px-4 pt-3 sm:flex-nowrap sm:gap-4 sm:px-8 lg:pl-12">
+          <p className={`min-w-0 flex-1 text-sm font-medium ${status && !status.ok ? 'text-danger' : 'text-ink-muted'}`} role="status">
+            {status ? status.text : dirty ? 'Unsaved changes.' : 'All changes saved.'}
           </p>
-          <button type="button" className="btn btn-primary" onClick={() => { void save(); }} disabled={!dirty || saving}>
-            {saving && <span className="spinner" aria-hidden="true" />}
-            Save changes
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            {dirty && (
+              <button type="button" className="btn btn-quiet" onClick={discard} disabled={saving}>
+                Undo
+              </button>
+            )}
+            <button type="button" className="btn btn-primary" onClick={() => { void save(); }} disabled={!dirty || saving}>
+              {saving && <span className="spinner" aria-hidden="true" />}
+              Save changes
+            </button>
+          </div>
         </div>
       </div>
     </div>

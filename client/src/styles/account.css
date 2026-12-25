@@ -1,0 +1,370 @@
+/*
+ * Auth, profile setup, account and config-error styles.
+ * Built on the shared tokens in index.css and road primitives in road.css.
+ * Declare layer order first so Vite injecting this sheet before index.css
+ * never places `components` below Tailwind's `base` reset.
+ */
+@layer theme, base, components, utilities;
+
+@layer components {
+  /* ---- Starting road layout (login, signup, profile setup) ---- */
+  .auth-page {
+    --auth-road: 2.25rem;
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--auth-road) minmax(0, 1fr);
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+  }
+
+  .auth-road-col {
+    position: relative;
+    background: var(--asphalt);
+    color: var(--paint);
+  }
+  /* White edge lines along both sides of the asphalt. */
+  .auth-road-col::before {
+    content: "";
+    position: absolute;
+    inset: 0 0.25rem;
+    border-inline: 2px solid var(--paint);
+    pointer-events: none;
+  }
+
+  .auth-main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 0 1rem 0 1rem;
+  }
+
+  /* Slim road art element: hidden on phone except dashed centre line + checkpoints. */
+  .road-art {
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    overflow: hidden;
+    background: repeating-linear-gradient(
+      to top,
+      var(--accent) 0 1rem,
+      transparent 1rem 2rem
+    ) center / 3px 100% no-repeat;
+  }
+  .road-art-vehicle {
+    display: none;
+  }
+  .road-art-stop {
+    position: absolute;
+    left: 50%;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    border: 2px solid var(--asphalt);
+    background: color-mix(in srgb, var(--paint) 45%, transparent);
+    transform: translate(-50%, 50%);
+    transition: background-color 200ms var(--ease-out-quart), transform 200ms var(--ease-out-quart);
+  }
+  .road-art-stop[data-state="done"] {
+    background: var(--paint);
+  }
+  .road-art-stop[data-state="current"] {
+    background: var(--accent);
+    transform: translate(-50%, 50%) scale(1.25);
+  }
+  .road-art-paint {
+    display: none;
+  }
+  .road-art-bar {
+    display: none;
+  }
+
+  /* Turn-off streets branching straight off the starting road (demo accounts on /login). */
+  .auth-turnoffs {
+    display: grid;
+    gap: 1.5rem;
+    margin-left: -1rem;
+    margin-right: -1rem;
+    margin-bottom: 1.5rem;
+  }
+  .auth-turnoff {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3.75rem;
+    padding: 0.625rem 1rem 0.625rem 1.25rem;
+    background: var(--asphalt);
+    color: var(--paint);
+    text-align: left;
+    box-shadow: -0.375rem 0 0 var(--asphalt);
+    transition: background-color 150ms var(--ease-out-quart);
+  }
+  .auth-turnoff::before,
+  .auth-turnoff::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    pointer-events: none;
+  }
+  .auth-turnoff::before {
+    bottom: 100%;
+    width: 0.625rem;
+    height: 0.625rem;
+    background: radial-gradient(circle at 100% 0, transparent 0.61rem, var(--asphalt) 0.625rem);
+  }
+  .auth-turnoff::after {
+    top: 100%;
+    width: 1.125rem;
+    height: 1.125rem;
+    background: radial-gradient(circle at 100% 100%, transparent 1.11rem, var(--asphalt) 1.125rem);
+  }
+  .auth-turnoff:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--asphalt) 88%, white);
+  }
+  .auth-turnoff:disabled {
+    opacity: 0.6;
+  }
+  .auth-turnoff-arrow {
+    flex-shrink: 0;
+    transition: transform 150ms var(--ease-out-quart);
+  }
+  .auth-turnoff:hover:not(:disabled) .auth-turnoff-arrow,
+  .auth-turnoff:focus-visible .auth-turnoff-arrow {
+    transform: translateX(0.375rem);
+  }
+  .auth-turnoff:focus-visible {
+    outline: 4px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 0;
+    z-index: 1;
+  }
+
+  /* Reaching for the primary button wakes up the car on the starting road. */
+  .auth-page:has(.btn-primary:hover:not(:disabled), .btn-primary:focus-visible:not(:disabled)) .road-art-vehicle .vehicle-body {
+    transform: translateY(-0.625rem);
+  }
+  .auth-page:has(.btn-primary:hover:not(:disabled), .btn-primary:focus-visible:not(:disabled)) .road-art-vehicle .beam {
+    opacity: 0.42;
+  }
+
+  /* Inline setup progress list on the land. */
+  .setup-steps {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-muted);
+  }
+  .setup-steps li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .setup-steps [data-state="done"] {
+    color: var(--ink-soft);
+  }
+  .setup-steps [data-state="current"] {
+    color: var(--ink);
+  }
+  .setup-step-dot {
+    width: 0.625rem;
+    height: 0.625rem;
+    border-radius: 50%;
+    border: 2px solid var(--line-strong);
+    background: transparent;
+  }
+  .setup-steps [data-state="done"] .setup-step-dot {
+    background: var(--ink);
+    border-color: var(--ink);
+  }
+  .setup-steps [data-state="current"] .setup-step-dot {
+    background: var(--accent);
+    border-color: #14170f;
+  }
+
+  /* ---- Editable Indian registration plate input ---- */
+  .plate-input {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-height: 3.125rem;
+    border: 2px solid var(--ink);
+    border-radius: var(--radius-plate);
+    background: #fffdf2;
+    color: #14170f;
+    overflow: hidden;
+    transition: box-shadow 150ms var(--ease-out-quart), border-color 150ms var(--ease-out-quart);
+  }
+  .plate-input::before {
+    content: "IND";
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2rem;
+    padding-bottom: 0.375rem;
+    background: #1d3f9a;
+    color: #fff;
+    font-family: var(--font-sans);
+    font-size: 0.625rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+  .plate-input > input {
+    flex: 1;
+    min-width: 0;
+    padding: 0.5rem 0.75rem;
+    border: 0;
+    background: transparent;
+    color: #14170f;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .plate-input > input::placeholder {
+    color: rgb(20 23 15 / 0.36);
+    font-weight: 700;
+  }
+  .plate-input > input:focus-visible {
+    outline: none;
+  }
+  .plate-input:focus-within {
+    box-shadow: 0 0 0 3px var(--accent), 0 0 0 5px #14170f;
+  }
+  .plate-input[data-invalid="true"] {
+    border-color: var(--danger);
+  }
+  .plate-input[data-invalid="true"]:focus-within {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 55%, transparent);
+  }
+
+  /* Field-level invalid border on PhoneField / PasswordField input groups */
+  .input-group[data-invalid="true"] {
+    border-color: var(--danger);
+  }
+
+  /* ---- Account save bar: runs flush to the side road ---- */
+  .account-savebar {
+    position: sticky;
+    bottom: 0;
+    margin-left: -1.25rem;
+    padding-left: 1.25rem;
+    border-top: 2px solid var(--line-strong);
+    background: var(--surface);
+  }
+
+  /* ---- Desktop layout for AuthLayout ---- */
+  @media (min-width: 1024px) {
+    .auth-page {
+      --auth-verge: clamp(2rem, 5vw, 5.5rem);
+      --auth-road: 10.5rem;
+      grid-template-columns: var(--auth-verge) var(--auth-road) minmax(0, 1fr);
+    }
+    .auth-road-col {
+      grid-column: 2;
+    }
+    .auth-road-col::before {
+      inset: 0 0.625rem;
+      border-inline-width: 4px;
+    }
+    .auth-main {
+      grid-column: 3;
+      padding: 0 clamp(2rem, 5vw, 4.5rem) 0 0;
+    }
+    .auth-content-wrap {
+      padding-left: clamp(2rem, 5vw, 4.5rem);
+    }
+    .auth-content-wrap[data-has-side="true"] {
+      padding-left: 0;
+    }
+    .auth-grid {
+      display: grid;
+      grid-template-columns: minmax(17.5rem, 23rem) minmax(20rem, 25rem);
+      align-items: start;
+      gap: clamp(2.5rem, 5vw, 5rem);
+    }
+    .auth-turnoffs {
+      gap: 2.5rem;
+      margin-inline: 0;
+      margin-bottom: 0;
+    }
+    .plate-input > input {
+      padding-inline: 0.875rem;
+      font-size: 1.25rem;
+      letter-spacing: 0.07em;
+    }
+    .auth-turnoff {
+      width: 100%;
+      min-height: 4.5rem;
+      padding: 0.75rem 1.25rem 0.75rem 1.75rem;
+      box-shadow: -0.875rem 0 0 var(--asphalt);
+    }
+    .auth-turnoff::before {
+      width: 0.75rem;
+      height: 0.75rem;
+      background: radial-gradient(circle at 100% 0, transparent 0.74rem, var(--asphalt) 0.75rem);
+    }
+    .auth-turnoff::after {
+      width: 1.5rem;
+      height: 1.5rem;
+      background: radial-gradient(circle at 100% 100%, transparent 1.49rem, var(--asphalt) 1.5rem);
+    }
+
+    /* Full road art markings on desktop */
+    .road-art {
+      background: repeating-linear-gradient(
+        to top,
+        var(--accent) 0 2rem,
+        transparent 2rem 3.75rem
+      ) center / 5px 100% no-repeat;
+    }
+    .road-art-vehicle {
+      display: flex;
+      justify-content: center;
+      position: absolute;
+      left: 50%;
+      width: 4.75rem;
+      transform: translate(-50%, 50%);
+      transition: bottom 420ms var(--ease-drive);
+    }
+    .road-art-vehicle .vehicle {
+      width: 4.25rem;
+    }
+    .road-art-stop {
+      width: 1rem;
+      height: 1rem;
+      border-width: 3px;
+    }
+    .road-art-bar {
+      display: block;
+      position: absolute;
+      left: 0.875rem;
+      right: 0.875rem;
+      height: 0.5rem;
+      background: var(--paint);
+    }
+    .road-art-paint {
+      display: block;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: 0.08em;
+      color: var(--paint);
+      opacity: 0.9;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+  }
+}

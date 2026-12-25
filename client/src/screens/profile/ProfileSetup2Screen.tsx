@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
 import { AuthLayout } from '../../components/layout/AuthLayout';
 import { FieldError } from '../../components/ui/FieldError';
@@ -25,16 +25,17 @@ function PlateInputs({
         const invalid = showErrors && value.trim() === '';
         return (
           <div key={i}>
-            <input
-              className="input uppercase"
-              value={value}
-              onChange={(e) => onChange(values.map((v, j) => (j === i ? e.target.value.toUpperCase() : v)))}
-              placeholder="MH 12 AB 1234"
-              aria-label={`${title}, vehicle ${i + 1} registration number`}
-              aria-invalid={invalid}
-              aria-describedby={invalid ? `${title}-${i}-err` : undefined}
-              maxLength={20}
-            />
+            <div className="plate-input" data-invalid={invalid ? 'true' : undefined}>
+              <input
+                value={value}
+                onChange={(e) => onChange(values.map((v, j) => (j === i ? e.target.value.toUpperCase() : v)))}
+                placeholder="MH 12 AB 1234"
+                aria-label={`${title}, vehicle ${i + 1} registration number`}
+                aria-invalid={invalid}
+                aria-describedby={invalid ? `${title}-${i}-err` : undefined}
+                maxLength={20}
+              />
+            </div>
             <FieldError id={`${title}-${i}-err`}>{invalid && 'Enter the registration number, or skip this step.'}</FieldError>
           </div>
         );
@@ -69,34 +70,38 @@ export default function ProfileSetup2Screen() {
 
   return (
     <AuthLayout
-      title={hasVehicles ? 'Add your registration numbers' : 'You are all set'}
+      title={hasVehicles ? 'Add your number plates' : 'Ready to create your account'}
       subtitle={
         hasVehicles
-          ? 'They appear in trip history and are offered when you start a trip.'
-          : 'You did not add any vehicles. You can add them later from your account.'
+          ? 'Optional. They appear in trip history and are offered when you start a trip.'
+          : `${profileSetupData.name}. No vehicles added yet — you can add them anytime in Account.`
       }
       back={{ to: '/profile/setup-1', label: 'Back' }}
-      art={false}
       step={{ current: 3, total: 3 }}
+      vehicleMode={fourWheelers.length === 0 && twoWheelers.length > 0 ? '2W' : '4W'}
     >
       <form onSubmit={submit} className="space-y-6" noValidate>
         {error && <Notice>{error}</Notice>}
-        <PlateInputs title="Bikes and scooters" values={twoWheelers} onChange={setTwoWheelers} showErrors={attempted} />
         <PlateInputs title="Cars" values={fourWheelers} onChange={setFourWheelers} showErrors={attempted} />
+        <PlateInputs title="Bikes and scooters" values={twoWheelers} onChange={setTwoWheelers} showErrors={attempted} />
         <div className="space-y-3">
           <button type="submit" className="btn btn-primary btn-block" disabled={isLoading}>
             {isLoading && <span className="spinner" aria-hidden="true" />}
             {isLoading ? 'Creating account' : 'Create account'}
           </button>
-          {hasVehicles && (
+          {hasVehicles ? (
             <button
               type="button"
               className="btn btn-quiet btn-block"
               disabled={isLoading}
               onClick={() => { void finish({ twoWheelers: [], fourWheelers: [] }); }}
             >
-              Skip for now
+              Skip plates and create account
             </button>
+          ) : (
+            <Link to="/profile/setup-1" className="btn btn-quiet btn-block">
+              Add a vehicle instead
+            </Link>
           )}
         </div>
       </form>
