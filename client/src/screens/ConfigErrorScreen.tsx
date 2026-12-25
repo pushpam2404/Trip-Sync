@@ -1,6 +1,5 @@
 import { Logo } from '../components/ui/Logo';
 import { PageHeader } from '../components/ui/PageHeader';
-import '../styles/account.css';
 
 /** Shown instead of the app when a required build variable is missing. */
 export default function ConfigErrorScreen({ missing }: { missing: Array<string> }) {

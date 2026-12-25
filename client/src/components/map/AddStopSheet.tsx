@@ -5,7 +5,6 @@ import { Sheet } from '../ui/Sheet';
 import { PlaceInput } from '../ui/PlaceInput';
 import { Spinner } from '../ui/Spinner';
 import { Notice } from '../ui/Notice';
-import '../../styles/drive.css';
 import { FuelIcon, FoodIcon, AtmIcon, ChargerIcon, ArrowLeftIcon } from '../ui/icons';
 
 const CATEGORIES = [

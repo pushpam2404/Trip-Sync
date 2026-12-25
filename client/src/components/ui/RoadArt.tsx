@@ -9,8 +9,6 @@ interface RoadArtProps {
   vehicleMode?: '4W' | '2W';
 }
 
-const STOP_POSITIONS: ReadonlyArray<number> = [20, 50, 80];
-
 /**
  * Overhead starting road strip. On login the vehicle waits behind the white
  * start bar; during signup and profile setup it moves up to the active stop.
@@ -20,7 +18,7 @@ export function RoadArt({ className = '', stage, totalStages, vehicleMode = '4W'
   const clamped = isFlow ? Math.min(Math.max(stage, 1), totalStages) : 1;
   const stops = isFlow
     ? Array.from({ length: totalStages }, (_, i) => {
-        const position = totalStages === 3 ? STOP_POSITIONS[i] : 20 + (i / (totalStages - 1)) * 60;
+        const position = 20 + (i / (totalStages - 1)) * 60;
         const stepNum = i + 1;
         const state = stepNum < clamped ? 'done' : stepNum === clamped ? 'current' : 'next';
         return { position, state, stepNum };

@@ -17,7 +17,6 @@ import { Spinner } from '../components/ui/Spinner';
 import { Plate } from '../components/ui/Plate';
 import { Sheet } from '../components/ui/Sheet';
 import { PlusIcon, CloseIcon, LocateIcon, RouteIcon } from '../components/ui/icons';
-import '../styles/drive.css';
 
 const MODE_LABEL = { '4W': 'Car', '2W': 'Bike', train: 'Train', walking: 'Walking' } as const;
 

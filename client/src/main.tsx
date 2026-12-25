@@ -1,9 +1,10 @@
+// First, so its layer order holds for every stylesheet that screens import.
+import './index.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import ConfigErrorScreen from './screens/ConfigErrorScreen';
 import { missingConfig } from './config';
-import './index.css';
 
 const rootElement = document.getElementById('root');
 if (!rootElement) { throw new Error('Could not find the #root element to mount to'); }

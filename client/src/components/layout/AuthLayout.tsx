@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { Logo } from '../ui/Logo';
 import { RoadArt } from '../ui/RoadArt';
 import { ArrowLeftIcon } from '../ui/icons';
-import '../../styles/account.css';
 
 interface AuthLayoutProps {
   title: string;
@@ -14,7 +13,7 @@ interface AuthLayoutProps {
   footer?: ReactNode;
   /** Back link target, shown above the title. */
   back?: { to: string; label: string };
-  /** For multi-step flows, e.g. { current: 1, total: 3 }. */
+  /** For multi-step flows, e.g. { current: 1, total: 2 }. */
   step?: { current: number; total: number };
   /** Labels for each step in the progress list. */
   stepLabels?: ReadonlyArray<string>;
@@ -22,7 +21,7 @@ interface AuthLayoutProps {
   vehicleMode?: '4W' | '2W';
 }
 
-const DEFAULT_STEP_LABELS = ['Phone and password', 'Your name', 'Vehicles (optional)'];
+const DEFAULT_STEP_LABELS = ['Phone and password', 'Name and vehicles'];
 
 /** Full-land starting-road layout: asphalt runs up the left, content sits directly on the land. */
 export function AuthLayout({

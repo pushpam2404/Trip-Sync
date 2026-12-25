@@ -9,7 +9,6 @@ import { PageHeader } from '../components/ui/PageHeader';
 import { EmptyState } from '../components/ui/EmptyState';
 import { RouteTurnoff } from './RouteTurnoff';
 import { SavedIcon, SwapIcon, TrashIcon, HotelIcon } from '../components/ui/icons';
-import '../styles/routes.css';
 
 export default function SavedScreen() {
   const { savedRoutes, removeRoute, reverseRoute, isLoading, loadError, reload } = useTrips();

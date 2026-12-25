@@ -7,7 +7,6 @@ import type { UserProfile, Vehicle } from '../types';
 import { FieldError } from '../components/ui/FieldError';
 import { PageHeader } from '../components/ui/PageHeader';
 import { ArrowLeftIcon, CarIcon, BikeIcon, TrashIcon, PlusIcon, SunIcon, MoonIcon, LogoutIcon } from '../components/ui/icons';
-import '../styles/account.css';
 
 type Kind = 'twoWheelers' | 'fourWheelers';
 type Draft = Pick<UserProfile, 'name' | 'twoWheelers' | 'fourWheelers'>;

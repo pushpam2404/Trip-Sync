@@ -12,7 +12,6 @@ import { Sheet } from '../components/ui/Sheet';
 import { RouteTurnoff } from './RouteTurnoff';
 import { Plate } from '../components/ui/Plate';
 import { HistoryIcon, TrashIcon, PeopleIcon, PinIcon, CarIcon, BikeIcon, TrainIcon, WalkIcon } from '../components/ui/icons';
-import '../styles/routes.css';
 
 const MODE_ICON = { '4W': CarIcon, '2W': BikeIcon, train: TrainIcon, walking: WalkIcon } as const;
 

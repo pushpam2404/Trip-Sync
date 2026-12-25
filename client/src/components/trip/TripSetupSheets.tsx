@@ -8,7 +8,6 @@ import { Plate } from '../ui/Plate';
 import { Notice } from '../ui/Notice';
 import { Vehicle as VehicleDrawing } from '../road/Vehicle';
 import { EditIcon, CheckIcon, CloseIcon, NavigateIcon } from '../ui/icons';
-import '../../styles/drive.css';
 
 const MODES: Array<{ mode: TravelMode; label: string }> = [
   { mode: '4W', label: 'Car' },

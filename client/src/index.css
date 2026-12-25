@@ -3,6 +3,11 @@
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/anek-devanagari";
 @import "./styles/road.css";
+@import "./styles/account.css";
+@import "./styles/planner.css";
+@import "./styles/sakha.css";
+@import "./styles/routes.css";
+@import "./styles/drive.css";
 
 /*
  * TripSync design tokens. The app is a road seen from above: land, asphalt,
@@ -10,7 +15,7 @@
  * are defined once per theme, then exposed to Tailwind below.
  */
 
-:root {
+:root, .day {
   color-scheme: light;
   /* The ground is the land beside the road. Asphalt is only ever the road. */
   --bg: #a9cd98;
@@ -307,9 +312,8 @@
   }
   .segmented > button[aria-pressed="true"],
   .segmented > button[aria-selected="true"] {
-    background: var(--accent);
-    color: var(--on-accent);
-    box-shadow: inset 0 0 0 2px #14170f;
+    background: var(--ink);
+    color: var(--bg);
   }
 
   /* Switch */
