@@ -117,7 +117,7 @@ export function PlaceInput({
           id={listId}
           role="listbox"
           aria-label={`${label} suggestions`}
-          className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-[var(--radius-field)] border border-line-strong bg-surface py-1 shadow-xl"
+          className="absolute inset-x-0 top-full z-30 mt-1 max-h-64 overflow-y-auto rounded-[var(--radius-field)] border-2 border-ink bg-surface py-1 text-ink shadow-xl"
         >
           {suggestions.map((s, i) => (
             <li
@@ -130,7 +130,7 @@ export function PlaceInput({
                 e.preventDefault();
                 choose(s);
               }}
-              className={`cursor-pointer px-3.5 py-2.5 ${i === active ? 'bg-raised' : 'hover:bg-raised'}`}
+              className={`cursor-pointer border-l-4 py-2.5 pl-3 pr-3.5 ${i === active ? 'border-accent bg-raised' : 'border-transparent hover:border-accent hover:bg-raised'}`}
             >
               <div className="font-semibold leading-snug">{s.name}</div>
               {s.address && <div className="text-sm text-ink-muted leading-snug">{s.address}</div>}

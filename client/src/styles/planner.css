@@ -1,0 +1,91 @@
+/* The planner: the road holds what is chosen, the land beside it holds the choosing. */
+@layer components {
+  .planner .road-narrows { display: none; }
+
+  /* Step order, top to bottom, so what comes next is read next. */
+  .plan-road {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem 1.75rem 1rem;
+    background: repeating-linear-gradient(to top, var(--accent) 0 1.5rem, transparent 1.5rem 3rem) right 1.25rem top / 5px 100% no-repeat;
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .plan-road > li { min-width: 0; overflow-wrap: anywhere; }
+  .plan-kicker { opacity: 0.8; font-weight: 600; }
+  .plan-stay { font-size: 1.25rem; }
+  .plan-slot {
+    width: fit-content;
+    padding: 0.25rem 0.75rem;
+    border: 2px dashed color-mix(in srgb, var(--paint) 55%, transparent);
+    border-radius: 0.25rem;
+    font-size: 0.9375rem;
+    color: color-mix(in srgb, var(--paint) 85%, transparent);
+  }
+  [aria-current="step"] .plan-slot { border-color: var(--accent); color: var(--paint); }
+  .plan-to .paint { --fit: 74cqw; padding: 0.25rem 0; }
+  .plan-to .paint-name { font-size: clamp(1.75rem, calc(var(--fit) / (var(--letters) * 0.62)), min(5rem, 9vh)); }
+  .plan-to .paint .stone { display: none; }
+  .plan-to .paint-rest { display: none; }
+  .plan-unset .paint-name { opacity: 0.45; }
+
+  /* Phone: one row that scrolls sideways, so adding a place never pushes the results down. */
+  .plan-places { min-height: 2.25rem; display: flex; align-items: center; }
+  .plan-places ul { display: flex; gap: 0.5rem; min-width: 0; overflow-x: auto; }
+  .plan-places li {
+    flex-shrink: 0;
+    max-width: 14rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    padding: 0.25rem 0.75rem;
+    background: var(--paint);
+    color: var(--asphalt);
+    border-radius: 0.25rem;
+    font-size: 0.9375rem;
+  }
+
+  .plan-panel { padding: 1.25rem 1rem 0; }
+  .plan-where { margin-top: 0.25rem; font-weight: 600; color: var(--ink-soft); }
+  .plan-step { display: flex; flex-direction: column; gap: 1.25rem; }
+  .plan-step h2:focus { outline: none; }
+  .plan-actions {
+    position: sticky;
+    z-index: 4;
+    bottom: 0;
+    display: flex;
+    gap: 0.75rem;
+    margin-inline: -1rem;
+    padding: 0.75rem 1rem 1rem;
+    background: var(--bg);
+    border-top: 2px solid var(--line-strong);
+  }
+
+  .result { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.75rem; }
+  .results > * + * { border-color: color-mix(in srgb, var(--line-strong) 45%, transparent); }
+  .result-far { flex-shrink: 0; width: 4.25rem; font-family: var(--font-display); font-weight: 800; font-size: 1.0625rem; }
+  .pick[aria-pressed="true"], .pick[aria-pressed="true"]:hover:not(:disabled) { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+  @media (min-width: 1024px) {
+    .planner .road-screen { grid-template-columns: var(--verge) minmax(17rem, 2fr) minmax(25rem, 3fr); }
+    .planner .tarmac { position: sticky; top: 0; align-self: start; height: 100dvh; }
+    .plan-road { justify-content: flex-start; gap: 3rem; min-height: 0; padding: 1.5rem 2.5rem 2rem; }
+    .plan-stay { font-size: 1.75rem; }
+    .plan-to .paint { --fit: 80cqw; }
+    .plan-to .paint-name { font-size: clamp(2.5rem, calc(var(--fit) / (var(--letters) * 0.62)), min(8rem, 15vh)); }
+    .plan-to .paint .stone { display: inline-flex; top: 0; }
+    .plan-to .stone-place { font-size: 1.0625rem; }
+    .plan-to .stone-latin { font-size: 0.6875rem; }
+    .plan-places { align-items: flex-start; }
+    .plan-places ul { flex-direction: column; align-items: flex-start; max-height: 40dvh; overflow-y: auto; }
+    .plan-places li { max-width: 100%; font-size: 1.125rem; }
+    .plan-panel { padding: 2rem 2.5rem 0; max-width: 46rem; }
+    .plan-actions { margin-inline: -2.5rem; padding-inline: 2.5rem; }
+    .result { gap: 1.25rem; }
+    .result-far { width: 5rem; font-size: 1.25rem; }
+  }
+}
