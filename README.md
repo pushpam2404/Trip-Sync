@@ -25,7 +25,7 @@ The screenshots come from the app running against a local database filled by `np
 ## What it does
 
 - Sign up with a phone number and password, then add your name and vehicles (bikes and cars, with registration numbers).
-- Sakha chat. Describe a trip and the reply can include a card that starts navigation. Quick route is the form version, with place suggestions and voice input. Without a Gemini key on the server Sakha runs in a labelled demo mode (see below).
+- Sakha chat. Describe a trip and the reply can include a card that starts navigation. Get directions (also on Home) is the form version, with place suggestions and voice input. Without a Gemini key on the server Sakha runs in a labelled demo mode (see below).
 - Trip planner in three steps: destination, stay, places to visit near the stay. Places you add become saved routes.
 - Navigation screen with the route on a Mappls map, the next instruction, arrival time, distance and drive time. You can add stops along the way: petrol, food, ATM, EV charging, or any searched place. If the map cannot load, the same screen lists the directions step by step and says why the map is off.
 - Installable on a phone (web app manifest and a small offline shell). Safe-area insets and 44px touch targets throughout.

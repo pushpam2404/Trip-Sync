@@ -89,7 +89,7 @@ export default function HistoryScreen() {
         <EmptyState
           icon={HistoryIcon}
           title="No trips logged yet"
-          action={<Link to="/sakha?tab=route" className="btn btn-primary">Start a trip</Link>}
+          action={<Link to="/?to=new" className="btn btn-primary">Start a trip</Link>}
         >
           When you end a trip on the map screen, it appears here with its route, vehicle and travellers.
         </EmptyState>

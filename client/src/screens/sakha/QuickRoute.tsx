@@ -1,43 +1,16 @@
-import { useState } from 'react';
-import type { FormEvent } from 'react';
-import { useNavigation } from '../../contexts/NavigationContext';
-import { useStartTrip } from '../../hooks/useStartTrip';
-import { CURRENT_LOCATION, getCurrentAddress } from '../../services/location';
+import { useRouteForm } from '../../hooks/useRouteForm';
+import { CURRENT_LOCATION } from '../../services/location';
 import { PlaceInput } from '../../components/ui/PlaceInput';
 import { Notice } from '../../components/ui/Notice';
 import { SwapIcon, LocateIcon, ArrowRightIcon } from '../../components/ui/icons';
 
 /** Two ends of a road, asked in the order people say them. */
 export function QuickRoute() {
-  const { origin, destination, setOrigin, setDestination } = useNavigation();
-  const startTrip = useStartTrip();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const go = async (event: FormEvent) => {
-    event.preventDefault();
-    setError(null);
-    let from = origin.trim();
-    let to = destination.trim();
-    if (!from || !to) {
-      setError('Enter both a starting point and a destination.');
-      return;
-    }
-    setBusy(true);
-    try {
-      if (from === CURRENT_LOCATION) { from = await getCurrentAddress(); }
-      if (to === CURRENT_LOCATION) { to = await getCurrentAddress(); }
-      startTrip(from, to);
-    } catch (error_) {
-      setError(error_ instanceof Error ? error_.message : String(error_));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { origin, destination, setOrigin, setDestination, busy, error, submit } = useRouteForm();
 
   return (
     <section id="panel-route" role="tabpanel" aria-labelledby="tab-route" className="min-h-0 flex-1 overflow-y-auto">
-      <form onSubmit={(event) => { void go(event); }} className="sk-route" noValidate>
+      <form onSubmit={submit} className="sk-route" noValidate>
         <div className="sk-ends">
           {error && <Notice>{error}</Notice>}
           <div>

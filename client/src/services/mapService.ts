@@ -187,6 +187,7 @@ const NEARBY_QUERY = new Map<string, { q: string; label: string }>([
   ['restaurants', { q: 'restaurant', label: 'Restaurant' }],
   ['atms', { q: 'atm', label: 'ATM' }],
   ['ev charging', { q: 'charging station', label: 'EV charging' }],
+  ['attraction', { q: 'attraction', label: 'Attraction' }],
 ]);
 
 const boxAround = (c: LatLng, metres: number) => {

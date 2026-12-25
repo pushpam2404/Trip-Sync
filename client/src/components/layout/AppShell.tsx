@@ -4,15 +4,19 @@ import { useAuth } from '../../contexts/AuthContext';
 import { Logo } from '../ui/Logo';
 import { m } from '../ui/motion';
 import { Spinner } from '../ui/Spinner';
-import { HomeIcon, SakhaIcon, PlannerIcon, SavedIcon, HistoryIcon } from '../ui/icons';
+import { HomeIcon, SakhaIcon, PlannerIcon, SavedIcon } from '../ui/icons';
 import { TripSetupSheets } from '../trip/TripSetupSheets';
 
 const NAV = [
   { to: '/', label: 'Home', icon: HomeIcon, end: true },
-  { to: '/sakha', label: 'Sakha', icon: SakhaIcon },
-  { to: '/planner', label: 'Planner', icon: PlannerIcon },
-  { to: '/saved', label: 'Saved', icon: SavedIcon },
-  { to: '/history', label: 'History', icon: HistoryIcon },
+  { to: '/planner', label: 'Plan', icon: PlannerIcon },
+  { to: '/sakha', label: 'Ask Sakha', icon: SakhaIcon },
+  { to: '/saved', label: 'My trips', icon: SavedIcon, also: '/history' },
+];
+
+const MY_TRIPS = [
+  { to: '/saved', label: 'Saved routes' },
+  { to: '/history', label: 'Past trips' },
 ];
 
 const initials = (name?: string) => {
@@ -47,14 +51,14 @@ export function AppShell() {
           <Logo />
         </Link>
         <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
-          {NAV.map(({ to, label, icon: Icon, end }) => (
+          {NAV.map(({ to, label, icon: Icon, end, also }) => (
             <NavLink
               key={to}
               to={to}
               end={end}
               className={({ isActive }) =>
                 `flex min-h-12 items-center gap-3 rounded-[var(--radius-control)] px-3 font-display text-lg font-bold transition-colors ${
-                  isActive ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'
+                  isActive || pathname === also ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'
                 }`
               }
             >
@@ -79,7 +83,7 @@ export function AppShell() {
 
       <div className="flex min-h-0 flex-1 flex-col">
         {/* Phone top bar */}
-        <header className="on-dark pt-safe flex shrink-0 items-center justify-between bg-rail px-4 py-2 text-white md:hidden">
+        <header className="on-dark flex shrink-0 items-center justify-between bg-rail px-4 pb-2 pt-[calc(0.5rem+env(safe-area-inset-top))] text-white md:hidden">
           <Link to="/" aria-label="TripSync home">
             <Logo />
           </Link>
@@ -102,6 +106,19 @@ export function AppShell() {
               </div>
             }
           >
+            {MY_TRIPS.some(({ to }) => to === pathname) && (
+              <nav aria-label="My trips" className="mx-auto flex w-full max-w-3xl gap-6 px-4 pt-3 sm:px-8 sm:pt-6">
+                {MY_TRIPS.map(({ to, label }) => (
+                  <NavLink
+                    key={to}
+                    to={to}
+                    className={({ isActive }) => `flex min-h-11 items-center border-b-4 font-display text-lg font-bold ${isActive ? 'border-ink text-ink' : 'border-transparent text-ink-soft hover:text-ink'}`}
+                  >
+                    {label}
+                  </NavLink>
+                ))}
+              </nav>
+            )}
             {/* A short fade when the tab changes, so the switch reads as movement rather than a flash. */}
             <m.div key={pathname} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.18, ease: [0.25, 1, 0.5, 1] }} className="h-full">
               <Outlet />
@@ -115,15 +132,15 @@ export function AppShell() {
           className="on-dark shrink-0 bg-rail md:hidden"
           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
-          <ul className="mx-auto grid max-w-md grid-cols-5 gap-1 p-1">
-            {NAV.map(({ to, label, icon: Icon, end }) => (
+          <ul className="mx-auto grid max-w-md grid-cols-4 gap-1 p-1">
+            {NAV.map(({ to, label, icon: Icon, end, also }) => (
               <li key={to}>
                 <NavLink
                   to={to}
                   end={end}
                   className={({ isActive }) =>
                     `flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-control)] font-display text-xs font-bold transition-colors ${
-                      isActive ? 'bg-white/15 text-white' : 'text-white/75'
+                      isActive || pathname === also ? 'bg-white/15 text-white' : 'text-white/75'
                     }`
                   }
                 >
