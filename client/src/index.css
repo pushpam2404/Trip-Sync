@@ -5,56 +5,61 @@
 @import "./styles/road.css";
 
 /*
- * TripSync design tokens.
- *
- * The look borrows from Indian highway furniture: asphalt greys, the yellow
- * top of a kilometre stone, and the green of an NH signboard. Colours are
- * defined once per theme as plain variables, then exposed to Tailwind below,
- * so a component only ever says `bg-surface` or `text-ink-soft`.
+ * TripSync design tokens. The app is a road seen from above: land, asphalt,
+ * road paint, kilometre-stone yellow and one NH-green overhead sign. Colours
+ * are defined once per theme, then exposed to Tailwind below.
  */
 
 :root {
   color-scheme: light;
-  --bg: #dde4e2;
+  /* The ground is the land beside the road. Asphalt is only ever the road. */
+  --bg: #a9cd98;
   --surface: #ffffff;
-  --raised: #cdd7d4;
-  --line: #bac6c2;
-  --line-strong: #6f7e79;
-  --ink: #111614;
-  --ink-soft: #36423e;
-  --ink-muted: #4b5853;
+  --raised: #dcebd4;
+  --line: #c3d9b8;
+  --line-strong: #4c6b44;
+  --ink: #10170f;
+  --ink-soft: #27352a;
+  --ink-muted: #38483a;
   --accent: #f4c20d;
   --on-accent: #17140a;
   --accent-ink: #6b5000;
   --sign: #0b6b45;
-  --asphalt: #23282c;
+  --rail: #0c3b29;
+  --asphalt: #2a2f34;
+  --paint: #f6f7f4;
   --route: #0b6b45;
   --route-ink: #0a5a3a;
-  --danger: #a8201a;
-  --danger-soft: #f8dcd8;
-  --scrim: rgb(10 14 18 / 0.55);
+  --danger: #981912;
+  --danger-soft: #fbe3df;
+  --focus: #10170f;
+  --scrim: rgb(8 16 12 / 0.6);
 }
 
+/* Night drive: unlit land, a road lit by your own headlights. */
 .dark {
   color-scheme: dark;
-  --bg: #0b1017;
-  --surface: #141c25;
-  --raised: #1f2a35;
-  --line: #2b3845;
-  --line-strong: #647688;
-  --ink: #eef2f4;
-  --ink-soft: #bcc8d1;
-  --ink-muted: #95a4b0;
+  --bg: #07110e;
+  --surface: #10201b;
+  --raised: #1a2f28;
+  --line: #24392f;
+  --line-strong: #64806f;
+  --ink: #eef4ef;
+  --ink-soft: #bfccc2;
+  --ink-muted: #98a89d;
   --accent: #f4c20d;
   --on-accent: #17140a;
   --accent-ink: #f4c20d;
-  --sign: #0a5438;
-  --asphalt: #05070a;
+  --sign: #0b6b45;
+  --rail: #0a1a15;
+  --asphalt: #20262c;
+  --paint: #e9ece8;
   --route: #2f9a64;
   --route-ink: #66c892;
   --danger: #ff8f80;
   --danger-soft: #3a1f1c;
-  --scrim: rgb(0 0 0 / 0.65);
+  --focus: #f4c20d;
+  --scrim: rgb(0 0 0 / 0.68);
 }
 
 @theme inline {
@@ -72,6 +77,8 @@
   --color-route: var(--route);
   --color-sign: var(--sign);
   --color-asphalt: var(--asphalt);
+  --color-rail: var(--rail);
+  --color-paint: var(--paint);
   --color-route-ink: var(--route-ink);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
@@ -123,7 +130,7 @@
   }
 
   :focus-visible {
-    outline: 3px solid var(--accent);
+    outline: 3px solid var(--focus);
     outline-offset: 2px;
     border-radius: 4px;
   }
@@ -193,8 +200,6 @@
   .btn-block { width: 100%; }
   .btn-primary { background: var(--accent); color: var(--on-accent); border-color: #14170f; }
   .btn-primary:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 88%, white); }
-  .btn-sign { background: var(--sign); color: #fff; border-color: #fff; box-shadow: 0 0 0 2px var(--sign); }
-  .btn-sign:hover:not(:disabled) { background: color-mix(in srgb, var(--sign) 85%, black); }
   .btn-outline { border-color: var(--line-strong); color: var(--ink); background: transparent; }
   .btn-outline:hover:not(:disabled) { background: var(--raised); }
   .btn-quiet { color: var(--ink-soft); background: transparent; }
@@ -374,7 +379,6 @@
     font-size: 0.9375rem;
   }
   .callout { background: var(--surface); }
-  .callout-danger { border-width: 2px; border-left-width: 0.625rem; }
   .callout-danger { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
 
   /* Loading placeholders keep the height of the content they stand in for, so nothing jumps. */

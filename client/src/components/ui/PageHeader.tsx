@@ -1,16 +1,14 @@
 import type { ReactNode } from 'react';
 
-/** Screen title on an overhead gantry sign, with the page action below it. */
+/** Screen title, set large on the land. Screens with the road's overhead sign use that instead. */
 export function PageHeader({ title, children, action }: { title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <header className="pb-5">
-      <div className="gantry gantry-top">
-        <div className="gantry-face">
-          <h1 className="t-title">{title}</h1>
-          {children && <p className="mt-1.5 max-w-prose text-white/90">{children}</p>}
-        </div>
+    <header className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2 pb-6 pt-2">
+      <div className="min-w-0">
+        <h1 className="t-display">{title}</h1>
+        {children && <p className="mt-2 max-w-prose text-lg text-ink-soft">{children}</p>}
       </div>
-      {action && <div className="mt-3 flex justify-end">{action}</div>}
+      {action}
     </header>
   );
 }

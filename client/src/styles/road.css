@@ -1,140 +1,252 @@
 /*
- * Road furniture shared by the front page and the app: gantry signs,
- * kilometre stones and the road strip that joins the two ends of a trip.
+ * The road and its furniture, seen from above. Travel runs up the screen:
+ * where you are is at the bottom, where you are going is at the top.
  */
-@keyframes lay-road { from { transform: scaleY(0); } }
-
 @layer components {
-  /* Overhead gantry sign: green board, white keyline, two steel posts. */
-  .gantry {
-    position: relative;
-    background: var(--sign);
-    color: #fff;
-    border-radius: 0.5rem;
-    padding: 0.375rem;
-  }
-  .gantry > .gantry-face {
-    border: 2px solid #fff;
-    border-radius: 0.25rem;
-    padding: 0.875rem 1.125rem 1rem;
-  }
-  .gantry :focus-visible,
-  .on-asphalt :focus-visible { outline-color: #fff; }
-  .on-yellow :focus-visible { outline-color: #17140a; }
+  .on-dark :focus-visible { outline-color: #fff; }
+  .on-yellow:focus-visible, .on-yellow :focus-visible { outline-color: var(--ink); }
 
-  /* A gantry that closes the top edge of an app screen. */
-  .gantry-top { border-radius: 0 0 0.75rem 0.75rem; }
-  .gantry-top::before,
-  .gantry-top::after {
+  /* ---- The road as a screen layout ---- */
+  .road-screen {
+    --verge: 0px;
+    display: grid;
+    grid-template-columns: var(--verge) minmax(0, 1fr) 1.25rem;
+    min-height: 100%;
+  }
+  .tarmac {
+    grid-column: 2;
+    container-type: inline-size;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    background: var(--asphalt);
+    color: var(--paint);
+  }
+  /* White edge lines, broken where a turn-off leaves the road. */
+  .tarmac::before {
     content: "";
     position: absolute;
-    bottom: 100%;
-    width: 0.5rem;
-    height: 3rem;
-    background: var(--line-strong);
+    inset: 0 0.625rem;
+    border-inline: 4px solid var(--paint);
+    pointer-events: none;
   }
-  .gantry-top::before { left: 14%; }
-  .gantry-top::after { right: 14%; }
+  .tarmac > * { position: relative; }
+  .road-land { grid-column: 1 / -1; min-width: 0; }
 
-  /* Kilometre stone: rounded yellow crown over a white face, as on a National Highway. */
+  /* ---- Overhead sign: at most one per screen, always across the road ---- */
+  .tarmac > .gantry {
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    margin-inline: -0.75rem;
+    padding-top: 1.125rem;
+  }
+  /* The beam, footed on both verges. */
+  .gantry::before {
+    content: "";
+    position: absolute;
+    inset: 0.375rem 0 auto;
+    height: 0.625rem;
+    background: #87938d;
+    border-inline: 1.25rem solid #56625b;
+  }
+  /* Its shadow on the tarmac. */
+  .gantry::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 1.25rem 0.75rem -0.875rem;
+    background: rgb(0 0 0 / 0.38);
+  }
+  .gantry-board {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 1.5rem;
+    margin-inline: 1.75rem;
+    padding: 0.625rem 1rem 0.75rem;
+    background: var(--sign);
+    color: #fff;
+    border-radius: 0.375rem;
+    box-shadow: inset 0 0 0 3px var(--sign), inset 0 0 0 5px #fff;
+  }
+  .gantry-board h1 { font-size: 1.5rem; font-weight: 700; }
+
+  /* ---- Road paint: place names lettered on the tarmac, stretched as real ones are ---- */
+  .paint {
+    --fit: 66cqw;
+    z-index: 1;
+    padding: 1.5rem 1.75rem;
+  }
+  .paint-name {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(1.75rem, calc(var(--fit) / (var(--letters) * 0.62)), min(9rem, 16vh));
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+    overflow-wrap: anywhere;
+    transform: scaleY(1.35);
+    transform-origin: top;
+    /* The stretch is drawn, not laid out, so leave room for it. */
+    margin-bottom: calc(var(--lines) * 0.36em);
+  }
+  .paint-rest { display: block; font-weight: 600; color: color-mix(in srgb, var(--paint) 80%, transparent); }
+  .paint .stone { position: absolute; right: -0.75rem; bottom: 1.25rem; }
+
+  /* ---- Two lanes with a broken centre line. India drives on the left. ---- */
+  .lanes {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    min-height: 15rem;
+    background: repeating-linear-gradient(to top, var(--accent) 0 2.25rem, transparent 2.25rem 4.25rem) center / 6px 100% no-repeat;
+  }
+  .lane-own { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.75rem; align-self: end; }
+  .lane-facts { padding: 1rem 1.25rem; }
+  .lane-own .plate { font-size: 0.8125rem; }
+  .vehicle { width: 4.25rem; overflow: visible; }
+  .vehicle .beam { fill: #fff1b8; opacity: 0; transition: opacity 200ms var(--ease-out-quart); }
+  .dark .vehicle .beam { opacity: 0.2; }
+  .vehicle-body { transition: transform 260ms var(--ease-drive); }
+  /* Reaching for the start button switches the lights on and lets the brake off. */
+  .tarmac:has(.start-line:hover, .start-line:focus-visible) .vehicle-body { transform: translateY(-0.75rem); }
+  .tarmac:has(.start-line:hover, .start-line:focus-visible) .vehicle .beam { opacity: 0.4; }
+
+  /* The one yellow action, laid across the road like a start line. */
+  .start-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-inline: 0.625rem;
+    min-height: 4.25rem;
+    padding: 0.75rem 1.25rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 800;
+    text-align: left;
+    transition: background-color 150ms var(--ease-out-quart);
+  }
+  .start-line:hover { background: color-mix(in srgb, var(--accent) 86%, white); }
+  .start-line:active { background: color-mix(in srgb, var(--accent) 92%, black); }
+  .start-line:focus-visible { outline-color: #fff; outline-offset: -6px; outline-width: 4px; border-radius: 0; }
+
+  /* ---- Road closed: a load error on a screen the road runs through ---- */
+  .barrier { padding: 1.25rem 1.75rem; }
+  .barrier::before {
+    content: "";
+    display: block;
+    height: 1.5rem;
+    background: repeating-linear-gradient(115deg, #c8261c 0 1.75rem, #fff 1.75rem 3.5rem);
+  }
+
+  /* ---- A slim road down the left edge, for lists and long pages ---- */
+  .side-road { position: relative; padding-left: 4.5rem; }
+  .side-road::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3.25rem;
+    background:
+      repeating-linear-gradient(to top, var(--accent) 0 1.25rem, transparent 1.25rem 2.5rem) center / 4px 100% no-repeat,
+      var(--asphalt);
+  }
+
+  /* An empty state inside a side road uses the road already there. */
+  .side-road .side-road { padding-left: 0; }
+  .side-road .side-road::before { display: none; }
+
+  /* ---- Turn-off: a side street leaving the road, its destination painted on it ---- */
+  .turnoffs { display: grid; gap: 2.25rem; }
+  .turnoff {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 3.75rem;
+    padding: 0.375rem 1rem 0.375rem 1.5rem;
+    background: var(--asphalt);
+    color: var(--paint);
+    text-align: left;
+    /* Runs under the kerb so the road's edge line opens at the junction. */
+    box-shadow: -1rem 0 0 var(--asphalt);
+  }
+  .turnoff::before, .turnoff::after { content: ""; position: absolute; left: 0; pointer-events: none; }
+  .turnoff::before { bottom: 100%; width: 0.75rem; height: 0.75rem; background: radial-gradient(circle at 100% 0, transparent 0.74rem, var(--asphalt) 0.75rem); }
+  .turnoff::after { top: 100%; width: 1.75rem; height: 1.75rem; background: radial-gradient(circle at 100% 100%, transparent 1.74rem, var(--asphalt) 1.75rem); }
+  .turnoff > svg { flex-shrink: 0; transition: transform 150ms var(--ease-out-quart); }
+  .turnoff:hover > svg { transform: translateX(0.375rem); }
+  .turnoff:focus-visible { outline: 4px solid var(--ink); outline-offset: 2px; border-radius: 0; z-index: 1; }
+  .side-road .turnoffs { margin-left: -1.25rem; }
+
+  /* Phone: the road narrows to a side road before the turn-offs start. */
+  .road-narrows { height: 5rem; background: var(--asphalt); clip-path: polygon(0 0, calc(100% - 1.25rem) 0, 3.25rem 100%, 0 100%); }
+
+  /* ---- Kilometre stone ---- */
   .stone {
     display: inline-flex;
     flex-direction: column;
-    width: 6.75rem;
     flex-shrink: 0;
+    width: 4.5rem;
     background: #fff;
     color: #14170f;
     border: 2px solid #14170f;
-    border-radius: 3.4rem 3.4rem 0.25rem 0.25rem;
+    border-radius: 2.25rem 2.25rem 0.125rem 0.125rem;
     overflow: hidden;
     text-align: center;
-    line-height: 1.1;
+    line-height: 1.15;
   }
-  .stone > .stone-cap {
-    background: var(--accent);
-    border-bottom: 2px solid #14170f;
-    padding: 0.875rem 0.25rem 0.25rem;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 0.875rem;
-  }
-  .stone > .stone-place { padding: 0.375rem 0.25rem 0; font-family: var(--font-deva); font-weight: 700; font-size: 1.25rem; }
-  .stone > .stone-km { font-family: var(--font-display); font-weight: 700; font-size: 1.75rem; }
-  .stone > .stone-latin { padding-bottom: 0.5rem; font-size: 0.8125rem; font-weight: 600; }
-  .stone-sm { width: 4.5rem; border-width: 1.5px; }
-  .stone-sm > .stone-cap { padding-top: 0.625rem; font-size: 0.75rem; border-bottom-width: 1.5px; }
-  .stone-sm > .stone-place { font-size: 1rem; }
-  .stone-sm > .stone-km { font-size: 1.125rem; }
-  .stone-sm > .stone-latin { font-size: 0.75rem; padding-bottom: 0.25rem; }
+  .stone-cap { min-height: 1.75rem; padding: 0.625rem 0.25rem 0.125rem; background: var(--accent); border-bottom: 2px solid #14170f; font-size: 0.75rem; font-weight: 700; }
+  .stone-place { padding: 0.375rem 0.125rem 0; font-family: var(--font-deva); font-weight: 700; font-size: 1.0625rem; }
+  .stone-km { font-family: var(--font-display); font-weight: 800; font-size: 1.25rem; }
+  .stone-latin { padding: 0.125rem 0.125rem 0.375rem; font-size: 0.75rem; font-weight: 600; overflow-wrap: anywhere; }
 
-  /* Road strip: origin stone-dot, a lane of asphalt with a broken centre line, destination. */
-  .route {
-    --node: 1.375rem;
-    display: grid;
-    grid-template-columns: var(--node) 1fr;
-    column-gap: 0.875rem;
-    align-items: start;
-  }
-  .route-rail {
-    position: relative;
-    align-self: stretch;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
+  /* ---- Compact road strip for a route inside a row, dialog or chat reply ---- */
+  .route { --node: 1.125rem; display: grid; grid-template-columns: var(--node) 1fr; column-gap: 0.875rem; }
+  .route-rail { display: flex; flex-direction: column; align-items: center; padding-block: 0.125rem; }
   .route-line {
     flex: 1;
-    min-height: 1.5rem;
-    width: 0.875rem;
-    margin-block: -0.25rem;
-    background:
-      repeating-linear-gradient(to bottom, var(--accent) 0 0.375rem, transparent 0.375rem 0.75rem)
-        center / 2px 100% no-repeat,
-      #3a4147;
-  }
-  .route-from, .route-to { position: relative; z-index: 1; flex-shrink: 0; width: var(--node); }
-  .route-from {
-    height: var(--node);
-    border: 2px solid #14170f;
-    border-radius: 50% 50% 3px 3px;
-    background: linear-gradient(var(--accent) 50%, #fff 50%);
-  }
-  .route-to {
-    height: var(--node);
-    border: 2px solid #fff;
-    border-radius: 3px;
-    background: var(--sign);
-    box-shadow: 0 0 0 1px #14170f;
-  }
-  .route-stops { display: grid; row-gap: 0.875rem; }
-
-  /* A lane running down a list, for turn-by-turn steps. */
-  .lane { position: relative; }
-  .lane::before {
-    content: "";
-    position: absolute;
-    inset-block: 0.5rem;
-    left: 1.0625rem;
+    min-height: 1.25rem;
     width: 0.75rem;
-    background: #3a4147;
+    background: repeating-linear-gradient(to top, var(--accent) 0 0.375rem, transparent 0.375rem 0.75rem) center / 2px 100% no-repeat, var(--asphalt);
   }
+  .route-from, .route-to { flex-shrink: 0; width: var(--node); height: var(--node); border: 2px solid var(--ink); }
+  .route-from { border-radius: 50%; background: #fff; }
+  .route-to { border-radius: 50% 50% 2px 2px; background: var(--accent); }
+  .route-stops { display: grid; align-content: space-between; row-gap: 0.875rem; }
 
-  .sheet-panel { border-top: 6px solid var(--accent); }
-
-  /* The desktop rail is a road: a broken yellow line runs down its inner edge. */
-  .lane-edge {
-    background-image: repeating-linear-gradient(to bottom, var(--accent) 0 1.25rem, transparent 1.25rem 2.5rem);
-    background-size: 3px 100%;
-    background-position: right 0.375rem top;
-    background-repeat: no-repeat;
+  @media (min-width: 1024px) {
+    .road-screen { --verge: 7.5rem; grid-template-columns: var(--verge) minmax(0, 1fr) minmax(20rem, 34%); }
+    .road-land { grid-column: 3; }
+    .road-narrows { display: none; }
+    .paint { --fit: 88cqw; }
+    .paint, .barrier { padding-inline: 2.5rem; }
+    .lane-own .plate { font-size: 1rem; }
+    .paint .stone { right: auto; left: -6.5rem; bottom: auto; top: 1.5rem; }
+    .stone { width: 5.5rem; border-radius: 2.75rem 2.75rem 0.125rem 0.125rem; }
+    .stone-cap { min-height: 2.25rem; padding-top: 0.875rem; }
+    .stone-place { font-size: 1.375rem; }
+    .stone-latin { font-size: 0.8125rem; }
+    .vehicle { width: 5.75rem; }
+    .lane-facts { padding-left: 2.5rem; }
+    .lanes { min-height: 13rem; }
+    .tarmac > .gantry::after { inset-inline: 2.25rem; }
+    .turnoffs { gap: 3.25rem; }
+    .turnoff { min-height: 4.5rem; padding-left: 2rem; }
+    .tarmac > .gantry { margin-inline: -2.25rem; }
+    .gantry-board { margin-inline: 3rem; padding: 0.875rem 1.375rem 1rem; }
+    .gantry-board h1 { font-size: 2rem; }
+    .start-line { min-height: 5rem; padding-inline: 1.875rem; font-size: 1.875rem; }
+    /* The slim road is not needed when the wide one is alongside. */
+    .road-land > .side-road { padding-left: 0; }
+    .road-land > .side-road::before { display: none; }
+    .road-land .turnoffs { margin-left: 0; }
   }
-
-  /* Big road: a trip as a stretch of highway, origin at the bottom, destination ahead. */
-  .trip-road { overflow: hidden; border-radius: var(--radius-control); background: var(--asphalt); color: #fff; }
-  .trip-road .route { --node: 1.75rem; column-gap: 1.125rem; }
-  .trip-road .route-line { width: 1.375rem; min-height: 4.5rem; border-inline: 2px solid #fff; }
-  .trip-road .route-to { border-color: #fff; }
-  .trip-road .route-stops { align-self: stretch; align-content: space-between; row-gap: 3.5rem; }
-  /* Plays when the trip on show changes: the road is laid from the start towards the destination. */
-  .trip-road .route-line { transform-origin: top; animation: lay-road 600ms var(--ease-drive); }
 }

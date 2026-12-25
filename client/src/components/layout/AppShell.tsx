@@ -42,7 +42,7 @@ export function AppShell() {
       </a>
 
       {/* Desktop rail */}
-      <aside className="on-asphalt lane-edge hidden w-60 shrink-0 flex-col bg-asphalt px-4 py-6 text-white md:flex">
+      <aside className="on-dark hidden w-60 shrink-0 flex-col bg-rail px-4 py-6 text-white md:flex">
         <Link to="/" className="mb-8 self-start px-2" aria-label="TripSync home">
           <Logo />
         </Link>
@@ -54,7 +54,7 @@ export function AppShell() {
               end={end}
               className={({ isActive }) =>
                 `flex min-h-12 items-center gap-3 rounded-[var(--radius-control)] px-3 font-display text-lg font-bold transition-colors ${
-                  isActive ? 'bg-accent text-on-accent' : 'text-white/80 hover:bg-white/10 hover:text-white'
+                  isActive ? 'bg-white/15 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white'
                 }`
               }
             >
@@ -79,7 +79,7 @@ export function AppShell() {
 
       <div className="flex min-h-0 flex-1 flex-col">
         {/* Phone top bar */}
-        <header className="on-asphalt pt-safe flex shrink-0 items-center justify-between bg-asphalt px-4 py-2 text-white md:hidden">
+        <header className="on-dark pt-safe flex shrink-0 items-center justify-between bg-rail px-4 py-2 text-white md:hidden">
           <Link to="/" aria-label="TripSync home">
             <Logo />
           </Link>
@@ -112,7 +112,7 @@ export function AppShell() {
         {/* Phone tab bar */}
         <nav
           aria-label="Main"
-          className="on-asphalt shrink-0 bg-asphalt md:hidden"
+          className="on-dark shrink-0 bg-rail md:hidden"
           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
           <ul className="mx-auto grid max-w-md grid-cols-5 gap-1 p-1">
@@ -123,7 +123,7 @@ export function AppShell() {
                   end={end}
                   className={({ isActive }) =>
                     `flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-control)] font-display text-xs font-bold transition-colors ${
-                      isActive ? 'bg-accent text-on-accent' : 'text-white/75'
+                      isActive ? 'bg-white/15 text-white' : 'text-white/75'
                     }`
                   }
                 >

@@ -40,8 +40,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, transition: { duration: 0.12 } }}
               transition={{ duration: 0.2, ease: [0.25, 1, 0.5, 1] }}
-              className={`pointer-events-auto flex max-w-md items-start gap-3 rounded-[var(--radius-control)] border-[1.5px] px-4 py-3 shadow-xl ${
-                t.tone === 'error' ? 'border-danger bg-danger-soft text-danger' : 'border-line-strong bg-surface text-ink'
+              className={`pointer-events-auto flex max-w-md items-start gap-3 rounded-[var(--radius-control)] border-2 px-4 py-3 shadow-xl ${
+                t.tone === 'error' ? 'border-danger bg-danger-soft text-danger' : 'border-ink bg-surface text-ink'
               }`}
             >
               {t.tone === 'error' ? <AlertIcon className="mt-0.5 size-5 shrink-0" aria-hidden="true" /> : <OkIcon className="mt-0.5 size-5 shrink-0" aria-hidden="true" />}
