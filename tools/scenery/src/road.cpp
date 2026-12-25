@@ -47,8 +47,8 @@ Picture makeShoulder(int width, int height, float metresPerPixel, float light) {
         float mx = (x + (k % 3 + 0.5f) / 3) * metresPerPixel, my = (y + (k / 3 + 0.5f) / 3) * metresPerPixel;
         float s = my / tall * period;  // whole waves down the strip
         float out01 = 1 - mx / wide + 0.34f * (fbm(3.7f, s, 3, 5, period) - 0.5f);
-        float grain = 0.55f * noise2(mx * 26, my / tall * std::round(tall * 26), 6, int(std::round(tall * 26))) + 0.45f * fbm(mx * 4, s * 4, 3, 7, period * 4);
-        float here = smoothstep(-0.05f, 0.05f, 1.22f - 1.15f * out01 - grain * 0.95f);
+        float grain = 0.50f * noise2(mx * 15, my / tall * std::round(tall * 15), 6, int(std::round(tall * 15))) + 0.50f * fbm(mx * 4, s * 4, 3, 7, period * 4);
+        float here = smoothstep(-0.13f, 0.16f, 1.22f - 1.15f * out01 - grain * 0.95f);
         // Spills onto the tar in the last hand's width.
         here *= smoothstep(-0.02f, 0.10f, out01 - 0.10f + 0.22f * (grain - 0.4f));
         colour += (gravel->sample(mx / 2, my / tall * std::max(1.f, std::round(tall / 2))) / luminance(gravelMean) * 0.5f + dirt->sample(mx / 8, my / tall * std::max(1.f, std::round(tall / 8))) / luminance(dirtMean) * 0.5f) * Vec{0.120f, 0.100f, 0.078f} * (0.6f + 0.8f * grain) / 9;
@@ -73,7 +73,7 @@ Picture mirrored(const Picture& p) {
 Picture makeGravel(int size, float metresPerPixel, float cover) {
   ImagePtr gravel = loadImage("assets/gravel_ground_01/diff.jpg");
   float mean = luminance(gravel->mean()), span = size * metresPerPixel;
-  int fine = int(std::round(span * 24)), coarse = int(std::round(span * 3));
+  int fine = 2 * int(std::round(span * 7)), coarse = int(std::round(span * 3));
   Picture out(size, size);
   for (int y = 0; y < size; y++) {
     for (int x = 0; x < size; x++) {
@@ -81,9 +81,9 @@ Picture makeGravel(int size, float metresPerPixel, float cover) {
       float alpha = 0;
       for (int k = 0; k < 9; k++) {
         float u = (x + (k % 3 + 0.5f) / 3) / size, v = (y + (k / 3 + 0.5f) / 3) / size;
-        float grain = 0.55f * noise2(u * fine, v * fine, 6, fine) + 0.45f * fbm(u * coarse, v * coarse, 3, 7, coarse);
-        colour += gravel->sample(u * 4, v * 4) / mean * Vec{0.125f, 0.103f, 0.078f} * (0.6f + 0.8f * grain) / 9;
-        alpha += smoothstep(-0.05f, 0.05f, 0.24f + 0.52f * cover - grain) / 9;
+        float grain = 0.55f * fbm(u * fine * 0.5f, v * fine * 0.5f, 3, 6, fine / 2) + 0.45f * fbm(u * coarse, v * coarse, 3, 7, coarse);
+        colour += gravel->sample(u * 2, v * 2) / mean * Vec{0.125f, 0.103f, 0.078f} * (0.6f + 0.8f * grain) / 9;
+        alpha += smoothstep(-0.14f, 0.16f, 0.24f + 0.52f * cover - grain) / 9;
       }
       Vec c = develop(colour, 1);
       uint8_t* p = out.at(x, y);

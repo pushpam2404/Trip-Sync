@@ -35,6 +35,7 @@ using Shader = std::function<void(const Vertex& at, Surface& out)>;
 struct Material {
   Surface base;
   ImagePtr map, mask;        // colour and cut-out, by UV
+  bool sheer = false;        // the mask counts as see-through by degrees, not as a cut
   Shader shade;              // procedural detail, runs last
 };
 

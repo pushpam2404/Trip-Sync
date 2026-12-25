@@ -131,7 +131,10 @@
   .vehicle-bike { --photo: var(--bike-up); --shadow: url("../assets/scenery/bike-up-shadow.webp"); }
   .vehicle-bike[data-heading="down"] { --photo: var(--bike-down); --shadow: url("../assets/scenery/bike-down-shadow.webp"); --throw-x: -7.8%; --throw-y: -7.2%; }
   .vehicle-bike .beam { background-image: url("../assets/scenery/beam-bike.webp"); }
-  .vehicle-bike .beam { bottom: 80%; }
+  .vehicle-bike .beam { bottom: 84%; }
+  .vehicle-train { --photo: var(--train-up); --shadow: url("../assets/scenery/train-up-shadow.webp"); }
+  .vehicle-train .beam { bottom: 97%; background-image: url("../assets/scenery/beam-bike.webp"); }
+  .vehicle-walk { --photo: var(--walk-up); --shadow: url("../assets/scenery/walk-up-shadow.webp"); }
   .vehicle-body { display: block; }
   .vehicle-seen > .vehicle-body { position: absolute; inset: 0; }
   .vehicle-body > * { position: absolute; background: center / 100% 100% no-repeat; }

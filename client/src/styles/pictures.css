@@ -5,7 +5,7 @@
  */
 @layer base {
   :root, .day {
-    --tar: url("../assets/scenery/tar-day.webp") 0 0 / 640px, var(--asphalt);
+    --tar: image-set(url("../assets/scenery/tar-day.webp") 1x, url("../assets/scenery/tar-day-2x.webp") 2x) 0 0 / 640px, var(--asphalt);
     --turf: url("../assets/scenery/lawn-day.webp");
     --fields: image-set(url("../assets/scenery/green-day-sm.webp") 1x, url("../assets/scenery/green-day-2x.webp") 2x);
     --shoulder-left: url("../assets/scenery/shoulder-day.webp");
@@ -22,7 +22,7 @@
     --wide-2: image-set(url("../assets/scenery/wide-2-day.webp") 1x, url("../assets/scenery/wide-2-day-2x.webp") 2x);
   }
   .dark {
-    --tar: url("../assets/scenery/tar-night.webp") 0 0 / 640px, var(--asphalt);
+    --tar: image-set(url("../assets/scenery/tar-night.webp") 1x, url("../assets/scenery/tar-night-2x.webp") 2x) 0 0 / 640px, var(--asphalt);
     --turf: url("../assets/scenery/lawn-night.webp");
     --fields: image-set(url("../assets/scenery/green-night-sm.webp") 1x, url("../assets/scenery/green-night-2x.webp") 2x);
     --shoulder-left: url("../assets/scenery/shoulder-night.webp");
@@ -40,6 +40,8 @@
     --wide-1: image-set(url("../assets/scenery/wide-1-night.webp") 1x, url("../assets/scenery/wide-1-night-2x.webp") 2x);
     --wide-2: image-set(url("../assets/scenery/wide-2-night.webp") 1x, url("../assets/scenery/wide-2-night-2x.webp") 2x);
   }
+  :root, .day { --walk-up: image-set(url("../assets/scenery/walk-up-day.webp") 1x, url("../assets/scenery/walk-up-day-2x.webp") 2x); --train-up: image-set(url("../assets/scenery/train-up-day.webp") 1x, url("../assets/scenery/train-up-day-2x.webp") 2x); }
+  .dark { --walk-up: image-set(url("../assets/scenery/walk-up-night.webp") 1x, url("../assets/scenery/walk-up-night-2x.webp") 2x); --train-up: image-set(url("../assets/scenery/train-up-night.webp") 1x, url("../assets/scenery/train-up-night-2x.webp") 2x); }
   .leaf-dusk {
     --round-1: image-set(url("../assets/scenery/round-1-dusk.webp") 1x, url("../assets/scenery/round-1-dusk-2x.webp") 2x);
     --round-2: image-set(url("../assets/scenery/round-2-dusk.webp") 1x, url("../assets/scenery/round-2-dusk-2x.webp") 2x);

@@ -1,4 +1,5 @@
 #include "scene.h"
+#include <thread>
 
 void Mesh::tri(uint32_t a, uint32_t b, uint32_t c, int material) {
   index.insert(index.end(), {a, b, c});
@@ -29,7 +30,8 @@ bool Mesh::cutOut(uint32_t t, float u, float v) const {
   if (!m.mask) { return false; }
   const Vertex &a = verts[index[t * 3]], &b = verts[index[t * 3 + 1]], &c = verts[index[t * 3 + 2]];
   float w = 1 - u - v;
-  return m.mask->sample(a.u * w + b.u * u + c.u * v, a.v * w + b.v * u + c.v * v).x < 0.5f;
+  static thread_local Rng rng(uint32_t(std::hash<std::thread::id>{}(std::this_thread::get_id())));
+  return m.mask->sample(a.u * w + b.u * u + c.u * v, a.v * w + b.v * u + c.v * v).x < (m.sheer ? rng() : 0.5f);
 }
 
 Vertex Mesh::interpolate(const Hit& hit) const {

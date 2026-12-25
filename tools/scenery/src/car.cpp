@@ -34,7 +34,7 @@ void shadeSkin(const Vertex& at, Surface& s) {
       else if (reflector < 0.052f) { s.metal = true; s.albedo = 0.8f; s.roughness = 0.28f; }
       else if (r.edge < 0.022f && ax > 0.70f) { s.albedo = 0.75f; }
       else { s.metal = true; s.albedo = 0.30f + 0.35f * noise2(ax * 38 + 9, y * 24 + 50, 4); s.roughness = 0.30f; }
-      if (projector < 0.034f || reflector < 0.034f) { s.glow = Vec{1.0f, 0.93f, 0.78f} * 9; }
+      if (projector < 0.034f || reflector < 0.034f) { s.glow = Vec{1.0f, 0.93f, 0.78f} * 5; }
       break;
     }
     case Part::TailLamp: {
@@ -43,7 +43,7 @@ void shadeSkin(const Vertex& at, Surface& s) {
       s.albedo = r.edge < 0.005f ? Vec(0.03f) : Vec{0.40f, 0.018f, 0.014f};
       float bar = std::abs(r.edge - 0.024f);
       if (bar < 0.008f) { s.albedo = {0.62f, 0.05f, 0.04f}; }
-      s.glow = Vec{1.0f, 0.045f, 0.025f} * (bar < 0.010f ? 3.2f : 0.7f);
+      s.glow = Vec{1.0f, 0.045f, 0.025f} * (bar < 0.010f ? 1.7f : 0.55f);
       break;
     }
     case Part::Intake: s.albedo = 0.015f; s.roughness = 0.4f; break;

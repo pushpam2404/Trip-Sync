@@ -82,7 +82,7 @@ void trees() {
 }
 
 void ground(const std::string& name, const Land& land, const std::map<std::string, TimeOfDay>& times) {
-  View view{0, 0, land.size, land.size, 25, samples(72)};
+  View view{0, 0, land.size, land.size, 36, samples(56)};
   view.cutOut = false;
   view.wrapX = view.wrapY = true;
   Film film = shoot(land.scene, view);
@@ -133,9 +133,9 @@ void railway() {
 }
 
 void shore() {
-  strip("shore-left", makeShore(28, {-1, 0, 0}, 11), wrapped({-8.6f, 0, 8.8f, 28, 35, samples(140)}, false), {{"day", kDay}});
-  strip("shore-right", makeShore(28, {1, 0, 0}, 23), wrapped({-0.2f, 0, 8.8f, 28, 35, samples(140)}, false), {{"day", kDay}});
-  strip("shore-up", makeShore(42, {0, 1, 0}, 31), wrapped({0, -0.5f, 42, 9.1f, 35, samples(140)}, true), {{"day", kDay}});
+  strip("shore-left", makeShore(28, {-1, 0, 0}, 11), wrapped({-8.6f, 0, 8.8f, 28, 53, samples(100)}, false), {{"day", kDay}});
+  strip("shore-right", makeShore(28, {1, 0, 0}, 23), wrapped({-0.2f, 0, 8.8f, 28, 53, samples(100)}, false), {{"day", kDay}});
+  strip("shore-up", makeShore(42, {0, 1, 0}, 31), wrapped({0, -0.5f, 42, 9.1f, 53, samples(100)}, true), {{"day", kDay}});
 }
 
 const std::map<std::string, std::function<void()>> kPictures{
@@ -151,13 +151,13 @@ const std::map<std::string, std::function<void()>> kPictures{
     {"forest", [] { ground("forest", makeForest(56, 3), {{"day", kDay}}); }},
     {"sea", [] { ground("sea", makeSea(56, 3), {{"day", kDay}}); }},
     {"lawn", lawn},
-    {"treeline", [] { strip("treeline", makeTreeline(48, 5), wrapped({0, -9, 48, 18, 28, samples(120)}, true), {{"day", kDay}, {"dusk", kDusk}, {"night", kNight}}); }},
+    {"treeline", [] { strip("treeline", makeTreeline(48, 5), wrapped({0, -9, 48, 18, 42, samples(90)}, true), {{"day", kDay}, {"dusk", kDusk}, {"night", kNight}}); }},
     {"ridge", [] { strip("ridge", makeRidge(104, 4), wrapped({0, -17, 104, 32, 28, samples(100)}, true), {{"dusk", kLate}}); }},
     {"shore", shore},
     {"railway", railway},
     {"road", [] {
-       save(makeTar(640, {0.165f, 0.184f, 0.204f}, 0.32f), "tar-day");
-       save(makeTar(640, {0.125f, 0.149f, 0.173f}, 0.28f), "tar-night");
+       save(makeTar(1280, {0.165f, 0.184f, 0.204f}, 0.32f), "tar-day");
+       save(makeTar(1280, {0.125f, 0.149f, 0.173f}, 0.28f), "tar-night");
        for (bool night : {false, true}) {
          Picture edge = makeShoulder(72, 1024, 1 / 35.f, night ? 0.09f : 1);
          save(edge, night ? "shoulder-night" : "shoulder-day");

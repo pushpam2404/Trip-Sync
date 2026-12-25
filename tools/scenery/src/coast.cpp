@@ -12,7 +12,7 @@ float waves(float x, float y, float size, int seed) {
   for (int i = 0; i < 46; i++) {
     float n = 4 * std::pow(1.095f, float(i)), towards = 0.55f + (rng() - 0.5f) * (0.9f + i * 0.035f);
     int kx = int(std::lround(n * std::cos(towards))), ky = int(std::lround(n * std::sin(towards)));
-    float amplitude = 0.95f / std::pow(std::hypot(float(kx), float(ky)) + 1, 0.98f);
+    float amplitude = 0.95f / std::pow(std::hypot(float(kx), float(ky)) + 1, 1.12f);
     float phase = k * (kx * (x + bendX) + ky * (y + bendY)) + rng() * 2 * kPi;
     z += amplitude * (1 - std::pow(std::abs(std::sin(phase * 0.5f)), 1.4f) * 1.6f);
   }
@@ -39,7 +39,7 @@ Land makeSea(float size, int seed) {
   int n = int((size + 2 * margin) / 0.07f);
   addSheet(*mesh, n, n, 0, [&](float u, float v) { float x = u * (size + 2 * margin) - margin, y = v * (size + 2 * margin) - margin; return Vec{x, y, waves(x, y, size, seed)}; });
   Material water = paint::plain({0.030f, 0.062f, 0.058f}, 0.12f);
-  water.base.specular = 0.025f;
+  water.base.specular = 0.022f;
   water.shade = [=](const Vertex& at, Surface& s) {
     float x = at.p.x / size, y = at.p.y / size;
     // Silt in slow clouds, then foam trailing off the steeper crests.
@@ -49,7 +49,7 @@ Land makeSea(float size, int seed) {
     float bubbles = fbm(x * 420, y * 420, 3, seed + 6, 420), lace = foam(x * 34, y * 34, seed + 5, 34) * saturate(patch + 0.20f * crest * patch);
     float white = smoothstep(0.42f, 1.0f, lace + 0.55f * (bubbles - 0.55f));
     s.albedo = mix(s.albedo, 0.60f, 0.80f * white);
-    s.roughness = mix(0.27f, 0.85f, white);
+    s.roughness = mix(0.40f, 0.85f, white);
   };
   mesh->materials.push_back(water);
   mesh->smoothNormals();
@@ -87,9 +87,9 @@ Scene makeShore(float length, Vec seaward, int seed) {
       float reach = 5.6f + 3.0f * (fbm(s * 7, 0.2f, 3, seed + 5, 7) - 0.5f);
       float dense = smoothstep(reach + 1.6f, reach - 1.6f, out);
       // Bubbles let the water show between them, so the edge of the foam is a scatter and not a line.
-      float cover = smoothstep(0.42f, 0.98f, foam(s * period, out / length * period, seed + 6, period) * mix(0.25f, 1.f, dense)) * mix(0.35f, 0.92f, dense) + 0.10f * dense;
-      float bubble = smoothstep(0.22f, 0.78f, fbm(s * fine, out / length * fine, 3, seed + 7, fine));
-      holes->at(i, j) = mix(bubble, rng(), 0.25f) < cover ? 1.f : 0.f;
+      float cover = smoothstep(0.25f, 1.05f, foam(s * period, out / length * period, seed + 6, period) * mix(0.25f, 1.f, dense)) * mix(0.35f, 0.92f, dense) + 0.10f * dense;
+      float bubble = smoothstep(0.30f, 0.62f, fbm(s * fine, out / length * fine, 3, seed + 7, fine));
+      holes->at(i, j) = std::min(0.94f, cover * mix(0.45f, 1.25f, bubble));
     }
   }
   auto surf = std::make_shared<Mesh>();
@@ -97,6 +97,7 @@ Scene makeShore(float length, Vec seaward, int seed) {
   for (Vertex& v : surf->verts) { v.u *= 3; }
   surf->materials.push_back(paint::plain({0.55f, 0.58f, 0.57f}, 0.9f));
   surf->materials[0].mask = holes;
+  surf->materials[0].sheer = true;
   surf->smoothNormals();
   surf->build();
   scene.add(place(surf, {}));

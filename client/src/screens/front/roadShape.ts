@@ -16,6 +16,8 @@ export interface Piece {
   line: string;
   width: number | null;
   outline: (inset: number) => string;
+  /** Rounds off the inside of every hairpin, where the edge of a stroke comes to a needle point. */
+  corners: (inset: number, round: number) => string;
 }
 
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -67,6 +69,44 @@ const HAIRPIN = 0.45;
 
 const join = (points: Array<{ x: number; y: number }>) => `M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}`;
 
+interface Point { x: number; y: number }
+
+/** Where segment ab crosses segment cd. */
+function crossing(a: Point, b: Point, c: Point, d: Point): Point | null {
+  const [abx, aby, cdx, cdy] = [b.x - a.x, b.y - a.y, d.x - c.x, d.y - c.y];
+  const turn = abx * cdy - aby * cdx;
+  if (turn === 0) { return null; }
+  const t = ((c.x - a.x) * cdy - (c.y - a.y) * cdx) / turn;
+  const u = ((c.x - a.x) * aby - (c.y - a.y) * abx) / turn;
+  return t >= 0 && t <= 1 && u >= 0 && u <= 1 ? { x: a.x + abx * t, y: a.y + aby * t } : null;
+}
+
+/**
+ * The bends too tight for a line `reach` px from the centre to follow. `middle` keeps that distance from both
+ * legs, so a circle about it touches the road's edge on either side.
+ */
+export function tightBends(points: Array<Point & { heading: Point }>, reach: number) {
+  const bends: Array<{ middle: Point; legs: Array<Point> }> = [];
+  for (let i = 1; i < points.length - 1; i++) {
+    const [before, after] = [points[i].x - points[i - 1].x, points[i + 1].x - points[i].x];
+    if (before === 0 || before * after > 0) { continue; }
+    const inward = -Math.sign(before);
+    const away = ({ x, y, heading }: Point & { heading: Point }) => {
+      const across = Math.sign(heading.y) * inward;
+      return { x: x + across * heading.y * reach, y: y - across * heading.x * reach };
+    };
+    const span = Math.min(i, points.length - 1 - i);
+    const leg = (step: number) => Array.from({ length: span + 1 }, (_, n) => away(points[i + n * step]));
+    const [up, down] = [leg(-1), leg(1)];
+    const found = up.slice(1).flatMap((p, m) => down.slice(1).flatMap((q, n) => {
+      const middle = crossing(up[m], p, down[n], q);
+      return middle ? [{ middle, legs: points.slice(i - m - 1, i + n + 2) }] : [];
+    })).at(-1);
+    if (found) { bends.push(found); }
+  }
+  return bends;
+}
+
 export function roadPieces(anchors: Array<Anchor>, from: number, to: number): Array<Piece> {
   const cuts = [from, ...anchors.flatMap((a) => [a.top, a.bottom]), to].filter((y, i, all) => y >= from && y <= to && (i === 0 || y > all[i - 1]));
   const spans: Array<{ start: number; end: number; steady: boolean }> = [];
@@ -85,9 +125,21 @@ export function roadPieces(anchors: Array<Anchor>, from: number, to: number): Ar
     // Measured straight across the page: square to the road, the inside of a tight bend would fold over itself.
     const side = (inset: number, sign: number) =>
       points.map((p) => ({ x: p.x + sign * (p.w / 2 - inset / p.heading.y), y: p.y }));
+    const width = steady && points.some((p) => p.heading.y < HAIRPIN) ? points[0].w : null;
     return {
       line: join(points),
-      width: steady && points.some((p) => p.heading.y < HAIRPIN) ? points[0].w : null,
+      width,
+      corners: (inset, round) => {
+        if (width === null) { return ''; }
+        const reach = width / 2 + round;
+        const radius = round + inset;
+        return tightBends(points, reach).map(({ middle, legs }) => {
+          const touch = (p: Point) => ({ x: middle.x + ((p.x - middle.x) / reach) * radius, y: middle.y + ((p.y - middle.y) / reach) * radius });
+          const [from, to] = [touch(legs[0]), touch(legs[legs.length - 1])];
+          const sweep = middle.x < legs[0].x ? 0 : 1;
+          return `${join([from, ...legs, to])}A${radius.toFixed(1)} ${radius.toFixed(1)} 0 0 ${sweep} ${from.x.toFixed(1)} ${from.y.toFixed(1)}Z`;
+        }).join('');
+      },
       outline: (inset) => `${join([...side(inset, 1), ...side(inset, -1).reverse()])}Z`,
     };
   });

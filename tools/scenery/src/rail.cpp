@@ -64,10 +64,14 @@ MeshPtr makeCoach(bool engine) {
   auto grime = [](Vec p) { return (0.55f + 0.75f * fbm(p.x * 0.9f + 70, p.y * 2.2f + 70, 6)) * (0.85f + 0.3f * noise2(p.x * 14 + 200, p.y * 3 + 90)); };
   Vec red{0.30f, 0.030f, 0.022f}, grey{0.215f, 0.220f, 0.215f};
   mesh->materials[kRoof] = paint::plain(grey, 0.45f);
+  mesh->materials[kRoof].base.specular = engine ? 0.04f : 0.14f;
   mesh->materials[kRoof].shade = [=](const Vertex& at, Surface& s) {
     float y = std::abs(at.p.y);
     s.albedo = (engine ? (y > 1.05f || at.p.x > half - 2.4f ? Vec{0.42f, 0.41f, 0.38f} : Vec{0.105f, 0.105f, 0.100f}) : y > 1.36f ? red : grey) * grime(at.p);
     if (engine && at.p.x > half - 0.75f) { s.albedo = red * grime(at.p); }
+    // Roof sheets overlap every few metres.
+    float sheet = at.p.x / 2.35f, lap = (sheet - std::floor(sheet)) * 2.35f;
+    s.albedo *= lap < 0.030f ? 0.45f : 0.90f + 0.22f * noise2(std::floor(sheet) + 50, 3);
     // Soot and rain streaks run off the crown to the gutters.
     s.albedo *= 1 - 0.30f * smoothstep(0.55f, 0.8f, fbm(at.p.x * 7 + 300, y * 0.9f + 20, 3)) * smoothstep(0.1f, 0.9f, y);
   };
@@ -76,6 +80,11 @@ MeshPtr makeCoach(bool engine) {
   mesh->materials[kUnit].shade = [=](const Vertex& at, Surface& s) { s.albedo *= grime(at.p * 1.7f); };
   mesh->materials[kDark] = paint::plain(0.03f, 0.6f);
   mesh->materials[kFan] = paint::plain(0.018f, 0.5f);
+  mesh->materials[kFan].shade = [](const Vertex& at, Surface& s) {
+    float blade = at.u * 7 + 0.35f * at.v;
+    s.albedo = at.v < 0.22f ? 0.10f : blade - std::floor(blade) < 0.55f ? 0.045f + 0.05f * at.v : 0.008f;
+    if (std::abs(at.v - 0.62f) < 0.03f) { s.albedo = 0.16f; }
+  };
   mesh->materials[kSteel] = paint::metal(0.5f, 0.35f);
   mesh->materials[kGlassy] = paint::lacquer(0.015f);
 
