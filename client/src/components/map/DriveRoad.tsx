@@ -13,6 +13,7 @@ interface DriveRoadProps {
   steps: Array<DriveStep> | null;
   current: number;
   metresToNext: number;
+  metresLeft: number;
   destination: string;
   mode: TravelMode;
   /** Painted beside the vehicle. */
@@ -25,7 +26,7 @@ interface DriveRoadProps {
  * The road from where you are (bottom) to where you are going (top). Slim beside
  * the map it shows arrows and distances; given the whole width it spells them out.
  */
-export function DriveRoad({ steps, current, metresToNext, destination, mode, here, children }: DriveRoadProps) {
+export function DriveRoad({ steps, current, metresToNext, metresLeft, destination, mode, here, children }: DriveRoadProps) {
   const ahead = steps?.slice(current) ?? [];
   const metresTo = (index: number) => ahead.slice(0, index).reduce((sum, step) => sum + step.distance, metresToNext);
 
@@ -34,7 +35,7 @@ export function DriveRoad({ steps, current, metresToNext, destination, mode, her
       <div className="drive-end">
         <RoadPaint>{destination}</RoadPaint>
         <span aria-hidden="true">
-          <KmStone place={placeParts(destination).name} cap={steps ? 'km left' : undefined} km={steps ? Math.ceil(metresTo(ahead.length) / 1000) : undefined} />
+          <KmStone place={placeParts(destination).name} cap={steps ? 'km left' : undefined} km={steps ? Math.ceil(metresLeft / 1000) : undefined} />
         </span>
       </div>
       {steps ? (

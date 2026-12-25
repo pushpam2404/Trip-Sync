@@ -114,7 +114,9 @@ export default function NavigationScreen() {
   const step = steps?.[stepIndex];
   // Without a GPS fix, measure from where the route starts.
   const metresToNext = step && route ? calculateDistance(position ?? route.path[0], step.location) : 0;
-  const arriveBy = route && new Date(Date.now() + route.duration * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  const metresLeft = steps?.slice(stepIndex).reduce((sum, s) => sum + s.distance, metresToNext) ?? 0;
+  const secondsLeft = route ? route.duration * Math.min(1, metresLeft / Math.max(1, route.distance)) : 0;
+  const arriveBy = route && new Date(Date.now() + secondsLeft * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
   const rerouting = plan !== null && plan.stops !== waypoints && !routeError;
   const unreachedStop = plan && routeError && waypoints.length > plan.stops.length ? waypoints.at(-1) : undefined;
   const removeStop = (index: number) => setWaypoints((prev) => prev.filter((_, i) => i !== index));
@@ -169,6 +171,7 @@ export default function NavigationScreen() {
         steps={steps}
         current={stepIndex}
         metresToNext={metresToNext}
+        metresLeft={metresLeft}
         destination={destination}
         mode={mode ?? '4W'}
         here={
@@ -226,8 +229,8 @@ export default function NavigationScreen() {
           <div className="space-y-3">
             <Notice tone="info">
               <details>
-                <summary className="cursor-pointer font-semibold">{route ? 'No map right now. The directions still work.' : 'No map right now.'}</summary>
-                <p className="mt-1">{loadError.message}</p>
+                <summary className="-my-2.5 cursor-pointer py-2.5 font-semibold">{route ? 'No map right now. The directions still work.' : 'No map right now.'}</summary>
+                <p className="mt-2.5">{loadError.message}</p>
               </details>
             </Notice>
             {notices}
