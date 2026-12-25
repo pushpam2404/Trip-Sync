@@ -332,6 +332,15 @@ export const decodeGeometry = (geometry: unknown): Array<LatLng> => {
   return [];
 };
 
+/** OSRM's turn modifier as a driver would say it. */
+const turnText = (modifier: string | undefined) => {
+  if (!modifier) { return 'Continue'; }
+  if (modifier === 'straight') { return 'Go straight'; }
+  if (modifier === 'uturn') { return 'Make a U-turn'; }
+  if (modifier.startsWith('slight ')) { return modifier.replace('slight', 'Bear'); }
+  return `Turn ${modifier}`;
+};
+
 /** Turns one OSRM route into a RouteResult. Pure, so it can be tested without the network. */
 export const parseRoute = (route: OsrmRoute | undefined, start: LatLng, end: LatLng): RouteResult | null => {
   if (!route) { return null; }
@@ -343,7 +352,7 @@ export const parseRoute = (route: OsrmRoute | undefined, start: LatLng, end: Lat
     const loc = m.location ?? s.location;
     const name = s.name ? ` onto ${s.name}` : '';
     return {
-      instruction: m.instruction ?? s.instruction ?? `${m.modifier ? `Turn ${m.modifier}` : 'Continue'}${name}`,
+      instruction: (m.instruction ?? s.instruction ?? `${turnText(m.modifier)}${name}`).replaceAll(/<[^>]*>/g, ''),
       maneuver: toManeuver(m.type, m.modifier),
       location: { lat: loc?.[1] ?? 0, lng: loc?.[0] ?? 0 },
       distance: s.distance ?? 0,

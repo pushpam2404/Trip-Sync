@@ -6,7 +6,7 @@ const step = (instruction: string, distance: number) => ({ instruction, distance
 const route = (steps: RouteResult['steps']): RouteResult => ({ distance: 0, duration: 0, path: [], steps });
 
 describe('toDriveSteps', () => {
-  const twoLegs = route([step('Turn left', 250), step('Turn slight right onto NH 160', 900), step('Continue', 0), step('Turn straight onto NH 160', 400), step('Turn right', 0)]);
+  const twoLegs = route([step('Turn left', 250), step('Bear right onto NH 160', 900), step('Continue', 0), step('Go straight onto NH 160', 400), step('Turn right', 0)]);
 
   it('names the start, the stop and the destination', () => {
     const steps = toDriveSteps(twoLegs, [{ name: 'Igatpuri' }], 'Mumbai, Maharashtra', 'Nashik, Maharashtra');

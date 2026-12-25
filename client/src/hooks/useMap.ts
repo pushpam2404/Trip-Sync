@@ -56,7 +56,11 @@ export function useMap({ containerId, route, waypoints, position }: UseMapOption
       return;
     }
     map.current = instance;
+    // Adding a stop shrinks the map's box on phones, and the canvas does not notice by itself.
+    const box = new ResizeObserver(() => instance.resize?.());
+    box.observe(mapEl.current);
     return () => {
+      box.disconnect();
       userMarker.current = null;
       overlays.current = [];
       instance.remove?.();

@@ -82,12 +82,19 @@ const leg = (distance: number, duration: number) => ({
   steps: [{ distance, maneuver: { type: 'turn', modifier: 'left', location: [73.85, 18.45], instruction: 'Turn left onto NH48' } }],
 });
 
+const turn = (modifier?: string, name?: string) => ({ distance: 1, name, maneuver: { type: 'turn', modifier } });
+
 describe('parseRoute', () => {
   it('sums the legs when the route has waypoints and no totals', () => {
     const route = parseRoute({ legs: [leg(40_000, 3000), leg(60_000, 4000)] }, pune, mumbai);
     expect(route?.distance).toBe(100_000);
     expect(route?.duration).toBe(7000);
     expect(route?.steps).toHaveLength(2);
+  });
+
+  it('words turns the way a driver would say them', () => {
+    const route = parseRoute({ legs: [{ steps: [turn('straight', 'NH 160'), turn('slight right'), turn('uturn'), turn('sharp left'), turn()] }] }, pune, mumbai);
+    expect(route?.steps.map((s) => s.instruction)).toEqual(['Go straight onto NH 160', 'Bear right', 'Make a U-turn', 'Turn sharp left', 'Continue']);
   });
 
   it('prefers the route totals and decodes its geometry', () => {

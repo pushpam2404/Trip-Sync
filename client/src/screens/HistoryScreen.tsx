@@ -9,7 +9,7 @@ import type { Trip } from '../types';
 import { PageHeader } from '../components/ui/PageHeader';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Sheet } from '../components/ui/Sheet';
-import { RouteTurnoff } from './RouteTurnoff';
+import { ROUTE_EXIT, RouteTurnoff } from './RouteTurnoff';
 import { Plate } from '../components/ui/Plate';
 import { HistoryIcon, TrashIcon, PeopleIcon, PinIcon, CarIcon, BikeIcon, TrainIcon, WalkIcon } from '../components/ui/icons';
 
@@ -25,12 +25,11 @@ function TripItem({ trip, onRepeat, onRemove }: { trip: Trip; onRepeat: () => vo
   return (
     <m.li
       className="routes-entry history-entry"
-      exit={{ opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0, transition: { duration: 0.18 } }}
-      style={{ overflow: 'hidden' }}
+      exit={ROUTE_EXIT}
     >
       <div className="history-date-line">
         <time>{trip.date}</time>
-        {trip.duration && <span>Route estimate {trip.duration}</span>}
+        {trip.duration && <span>About {trip.duration}</span>}
       </div>
       <RouteTurnoff action="Drive again" to={trip.to} detail={`from ${trip.from}`} onClick={onRepeat} aria-label={`Drive again from ${trip.from} to ${trip.to}`} />
       <div className="history-detail">
@@ -67,20 +66,20 @@ export default function HistoryScreen() {
   return (
     <div className="routes-screen mx-auto w-full max-w-5xl px-4 pb-10 pt-4 sm:px-8 sm:pt-8">
       <PageHeader
-        title="Trip history"
+        title="Past trips"
         action={
           trips.length > 0 ? (
-            <button type="button" className="btn btn-quiet btn-sm text-danger" onClick={() => setConfirmOpen(true)}>
-              Clear all
+            <button type="button" className="btn btn-quiet btn-sm -ml-3 text-danger sm:ml-0" onClick={() => setConfirmOpen(true)}>
+              Delete all
             </button>
           ) : undefined
         }
       >
-        {trips.length > 0 ? 'Your latest drives, with their recorded route estimates.' : undefined}
+        {trips.length > 0 ? 'Newest first. The time is what the drive was expected to take.' : undefined}
       </PageHeader>
 
       {isLoading && trips.length === 0 ? (
-        <div className="side-road routes-state"><ListSkeleton rows={3} label="Loading trip history" /></div>
+        <div className="side-road routes-state"><ListSkeleton rows={3} label="Loading past trips" /></div>
       ) : loadError ? (
         <div className="side-road routes-state">
           <Notice action={<button type="button" className="btn btn-outline btn-sm" onClick={() => { void reload(); }}>Try again</button>}>{loadError}</Notice>
@@ -88,7 +87,7 @@ export default function HistoryScreen() {
       ) : trips.length === 0 ? (
         <EmptyState
           icon={HistoryIcon}
-          title="No trips logged yet"
+          title="No past trips yet"
           action={<Link to="/?to=new" className="btn btn-primary">Start a trip</Link>}
         >
           When you end a trip on the map screen, it appears here with its route, vehicle and travellers.
@@ -103,8 +102,8 @@ export default function HistoryScreen() {
         </ul>
       )}
 
-      <Sheet open={confirmOpen} onClose={() => setConfirmOpen(false)} title="Clear trip history?">
-        <p className="mb-5 text-ink-soft">This deletes all {trips.length} logged trips. It cannot be undone.</p>
+      <Sheet open={confirmOpen} onClose={() => setConfirmOpen(false)} title="Delete all past trips?">
+        <p className="mb-5 text-ink-soft">This deletes all {trips.length} past trips. It cannot be undone.</p>
         <div className="flex gap-3 pb-1">
           <button type="button" className="btn btn-outline flex-1" onClick={() => setConfirmOpen(false)}>Keep them</button>
           <button

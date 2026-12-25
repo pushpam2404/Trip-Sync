@@ -38,6 +38,7 @@ export default function NavigationScreen() {
   const [stepIndex, setStepIndex] = useState(1);
   const [addingStop, setAddingStop] = useState(false);
   const [showSteps, setShowSteps] = useState(false);
+  const [ending, setEnding] = useState(false);
 
   const { mapEl, mapReady, loadError, followUser, recenter } = useMap({
     containerId: MAP_CONTAINER_ID,
@@ -266,7 +267,7 @@ export default function NavigationScreen() {
             <PlusIcon className="size-5" aria-hidden="true" />
             Add stop
           </button>
-          <button type="button" className="btn btn-danger" onClick={finish}>
+          <button type="button" className="btn btn-danger" onClick={() => setEnding(true)}>
             End trip
           </button>
         </div>
@@ -279,6 +280,14 @@ export default function NavigationScreen() {
             Route and places from OpenStreetMap contributors, routed by OSRM.
           </p>
         )}
+      </Sheet>
+
+      <Sheet open={ending} onClose={() => setEnding(false)} title="End this trip?">
+        <p className="mb-5 text-ink-soft">Directions stop and the trip is saved in Past trips.</p>
+        <div className="flex gap-3 pb-1">
+          <button type="button" className="btn btn-outline flex-1" onClick={() => setEnding(false)}>Keep driving</button>
+          <button type="button" className="btn btn-danger flex-1" onClick={finish}>End trip</button>
+        </div>
       </Sheet>
 
       <AddStopSheet

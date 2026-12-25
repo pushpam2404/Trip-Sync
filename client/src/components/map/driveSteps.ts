@@ -13,13 +13,6 @@ export interface DriveStep {
   distance: number;
 }
 
-const instructionText = (raw: string) =>
-  raw
-    .replaceAll(/<[^>]*>/g, '')
-    .replace(/^Turn straight/, 'Go straight')
-    .replace(/^Turn uturn/, 'Make a U-turn')
-    .replace(/^Turn slight /, 'Bear ');
-
 /** Route steps in driver's words, with stops and the destination named instead of read as turns. */
 export const toDriveSteps = (route: RouteResult, stops: Array<{ name: string }>, origin: string, destination: string): Array<DriveStep> => {
   // The router ends every leg with a zero-length arrival step.
@@ -33,6 +26,6 @@ export const toDriveSteps = (route: RouteResult, stops: Array<{ name: string }>,
     if (stop !== undefined) { return { ...base, kind: 'stop', place: stop, text: `Stop at ${stop}` }; }
     if (i === last && step.distance === 0) { return { ...base, kind: 'arrive', place: destination, text: `Arrive at ${placeParts(destination).name}` }; }
     if (i === 0) { return { ...base, kind: 'start', text: `Start from ${placeParts(origin).name}` }; }
-    return { ...base, kind: 'turn', text: instructionText(step.instruction) };
+    return { ...base, kind: 'turn', text: step.instruction };
   });
 };

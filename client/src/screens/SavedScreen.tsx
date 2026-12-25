@@ -7,7 +7,7 @@ import { Notice } from '../components/ui/Notice';
 import { useStartTrip } from '../hooks/useStartTrip';
 import { PageHeader } from '../components/ui/PageHeader';
 import { EmptyState } from '../components/ui/EmptyState';
-import { RouteTurnoff } from './RouteTurnoff';
+import { ROUTE_EXIT, RouteTurnoff } from './RouteTurnoff';
 import { SavedIcon, SwapIcon, TrashIcon, HotelIcon } from '../components/ui/icons';
 
 export default function SavedScreen() {
@@ -24,7 +24,7 @@ export default function SavedScreen() {
   return (
     <div className="routes-screen mx-auto w-full max-w-5xl px-4 pb-10 pt-4 sm:px-8 sm:pt-8">
       <PageHeader title="Saved routes">
-        {savedRoutes.length > 0 ? 'Routes you can leave the main road on and start right away.' : 'Places you have kept for another drive.'}
+        {savedRoutes.length > 0 ? 'Tap a route to start it.' : 'Routes you want to drive again.'}
       </PageHeader>
 
       {isLoading && savedRoutes.length === 0 ? (
@@ -39,7 +39,7 @@ export default function SavedScreen() {
           title="Nothing saved yet"
           action={<Link to="/planner" className="btn btn-primary">Open the planner</Link>}
         >
-          Add a route in the trip planner and it will turn off the main road here.
+          Keep a stay in the planner and its route is saved here, ready to start.
         </EmptyState>
       ) : (
         <>
@@ -65,8 +65,7 @@ export default function SavedScreen() {
                   <m.li
                     key={route.id}
                     className="routes-entry"
-                    exit={{ opacity: 0, height: 0, paddingTop: 0, paddingBottom: 0, transition: { duration: 0.18 } }}
-                    style={{ overflow: 'hidden' }}
+                    exit={ROUTE_EXIT}
                   >
                     <RouteTurnoff
                       to={route.destination}
@@ -79,7 +78,7 @@ export default function SavedScreen() {
                         <p className="routes-stay"><HotelIcon className="size-4 shrink-0" aria-hidden="true" />Stay: {route.stay}</p>
                       )}
                       <div className="routes-actions">
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => { void reverseRoute(route.id); }}>
+                        <button type="button" className="btn btn-outline btn-sm min-h-11" onClick={() => { void reverseRoute(route.id); }}>
                           <SwapIcon className="size-4" aria-hidden="true" />Reverse
                         </button>
                         <button

@@ -16,6 +16,7 @@ export interface MapplsMap {
   on?: (event: string, handler: () => void) => void;
   setCenter(center: MapplsLatLng): void;
   setZoom(zoom: number): void;
+  resize?: () => void;
   remove?: () => void;
 }
 

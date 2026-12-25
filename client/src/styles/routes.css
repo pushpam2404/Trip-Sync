@@ -68,6 +68,8 @@
     color: var(--ink-soft);
   }
 
+  /* The streets start at the road's edge, so their corners meet its tarmac. */
+  .side-road.routes-list { padding-left: 3.25rem; }
   .routes-list {
     min-height: 14rem;
     gap: 2.25rem;
@@ -87,11 +89,10 @@
     gap: 0.75rem;
     width: 100%;
     min-height: 4.25rem;
-    padding: 0.65rem 1rem 0.65rem 1.25rem;
+    padding: 0.65rem 1rem 0.65rem 2rem;
     color: var(--paint);
     background: var(--asphalt);
     text-align: left;
-    box-shadow: -1rem 0 0 var(--asphalt);
   }
 
   .routes-turnoff::before,
@@ -168,8 +169,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem 1rem;
-    margin-left: 0.5rem;
-    padding: 0.5rem 0.5rem 0 1rem;
+    padding: 0.5rem 0.5rem 0 2rem;
   }
 
   .routes-stay {
@@ -199,8 +199,8 @@
     flex-wrap: wrap;
     align-items: baseline;
     gap: 0.2rem 1rem;
-    margin: 0 0 0.45rem 0.5rem;
-    padding-left: 1rem;
+    margin-bottom: 0.45rem;
+    padding-left: 2rem;
     color: var(--ink-soft);
     font-size: 0.9375rem;
     font-weight: 600;
@@ -253,19 +253,7 @@
     .routes-entry-detail,
     .history-detail {
       align-items: flex-start;
-      flex-direction: column;
       gap: 0.25rem;
-      margin-left: 0;
-      padding-left: 0.75rem;
-    }
-
-    .routes-actions {
-      width: 100%;
-    }
-
-    .history-date-line {
-      margin-left: 0;
-      padding-left: 0.75rem;
     }
 
     .history-detail {
@@ -297,5 +285,18 @@
     .routes-turnoff-name {
       font-size: 1.5rem;
     }
+  }
+
+  /* Wide screens: one line per route, its tools at the end of the street. */
+  @media (min-width: 1024px) {
+    .routes-screen > header { padding-bottom: 1.75rem; }
+    .routes-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1rem; padding-bottom: 0; }
+    .routes-entry-detail { padding: 0; }
+    .routes-entry:has(.routes-stay) .routes-stay { max-width: 14rem; }
+    .history-date-line { grid-column: 1; }
+    .history-entry .routes-turnoff { grid-column: 1; }
+    .history-detail { display: contents; }
+    .history-facts { grid-column: 1; padding: 0.625rem 0 0 2rem; }
+    .history-detail .routes-actions { grid-column: 2; grid-row: 2; margin-left: 0; }
   }
 }

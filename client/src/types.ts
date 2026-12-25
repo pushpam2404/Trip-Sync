@@ -89,5 +89,5 @@ export interface ChatMessage {
   navigationIntent?: { origin: string; destination: string } | null;
 }
 
-export type ModalType = 'travelMode' | 'vehicleSelection' | null;
+export type ModalType = 'travelMode' | null;
 export type Theme = 'light' | 'dark';
