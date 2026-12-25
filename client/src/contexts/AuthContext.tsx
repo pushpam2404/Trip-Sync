@@ -4,7 +4,7 @@
 import { createContext, useContext, useState, useCallback, useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { UserProfile, ProfileSetupData, Vehicle, VehicleRegistrationData } from '../types';
+import type { UserProfile, ProfileSetupData, Vehicle } from '../types';
 import { normalizePhone } from '../utils/phone';
 import api, { UNAUTHORIZED_EVENT, errorMessage } from '../services/api';
 import { clearSessionStorage, readUser, writeUser } from '../lib/storage';
@@ -23,9 +23,7 @@ interface AuthContextValue {
   saveProfile: (draft: Pick<UserProfile, 'name' | 'twoWheelers' | 'fourWheelers'>) => Promise<Result>;
   /** True between sign-up step 1 and account creation. */
   hasPendingSignup: boolean;
-  profileSetupData: ProfileSetupData | null;
-  startProfileSetup: (data: ProfileSetupData) => void;
-  completeProfileSetup: (data: VehicleRegistrationData) => Promise<Result>;
+  completeProfileSetup: (data: ProfileSetupData) => Promise<Result>;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -59,7 +57,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const [user, setUser] = useState<UserProfile | null>(readUser);
   const [isLoading, setIsLoading] = useState(false);
-  const [profileSetupData, setProfileSetupData] = useState<ProfileSetupData | null>(null);
 
   // The password only lives in memory between the two sign-up steps.
   const pendingCredentials = useRef<{ phone: string; password: string } | null>(null);
@@ -73,7 +70,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearSessionStorage();
     pendingCredentials.current = null;
     setHasPendingSignup(false);
-    setProfileSetupData(null);
     setUser(null);
   }, []);
 
@@ -119,18 +115,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [navigate],
   );
 
-  const startProfileSetup = useCallback(
-    (data: ProfileSetupData) => {
-      setProfileSetupData(data);
-      void navigate('/profile/setup-2');
-    },
-    [navigate],
-  );
-
   const completeProfileSetup = useCallback(
-    async (vehicles: VehicleRegistrationData): Promise<Result> => {
+    async ({ name, ...vehicles }: ProfileSetupData): Promise<Result> => {
       const credentials = pendingCredentials.current;
-      if (!credentials || !profileSetupData) {
+      if (!credentials) {
         void navigate('/signup', { replace: true });
         return { success: false, message: 'Your sign-up session expired. Start again from the beginning.' };
       }
@@ -142,7 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsLoading(true);
       try {
         const { data } = await api.post<AuthResponseDto>('/auth/signup', {
-          name: profileSetupData.name.trim(),
+          name: name.trim(),
           phone: normalizePhone(credentials.phone),
           password: credentials.password,
           twoWheelers,
@@ -150,7 +138,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         });
         pendingCredentials.current = null;
         setHasPendingSignup(false);
-        setProfileSetupData(null);
         setUser(toProfile(data));
         void navigate('/');
         return { success: true };
@@ -160,7 +147,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setIsLoading(false);
       }
     },
-    [profileSetupData, navigate],
+    [navigate],
   );
 
   const userRef = useRef(user);
@@ -198,8 +185,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     handleLogout,
     saveProfile,
     hasPendingSignup,
-    profileSetupData,
-    startProfileSetup,
     completeProfileSetup,
   };
 

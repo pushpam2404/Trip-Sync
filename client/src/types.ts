@@ -15,11 +15,6 @@ export interface UserProfile {
 
 export interface ProfileSetupData {
   name: string;
-  numTwoWheelers: number;
-  numFourWheelers: number;
-}
-
-export interface VehicleRegistrationData {
   twoWheelers: Array<string>;
   fourWheelers: Array<string>;
 }

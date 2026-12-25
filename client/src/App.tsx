@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { AppProvider } from './contexts/AppProvider';
 import { useAuth } from './contexts/AuthContext';
 import { AppShell } from './components/layout/AppShell';
@@ -8,8 +8,8 @@ import { Spinner } from './components/ui/Spinner';
 // Each screen is its own chunk, so the login page does not download the map code.
 const LoginScreen = lazy(() => import('./screens/auth/LoginScreen'));
 const SignUpScreen = lazy(() => import('./screens/auth/SignUpScreen'));
-const ProfileSetup1Screen = lazy(() => import('./screens/profile/ProfileSetup1Screen'));
-const ProfileSetup2Screen = lazy(() => import('./screens/profile/ProfileSetup2Screen'));
+const ProfileSetupScreen = lazy(() => import('./screens/profile/ProfileSetupScreen'));
+const FrontPage = lazy(() => import('./screens/front/FrontPage'));
 const HomeScreen = lazy(() => import('./screens/HomeScreen'));
 const SakhaScreen = lazy(() => import('./screens/SakhaScreen'));
 const PlannerScreen = lazy(() => import('./screens/planner/PlannerScreen'));
@@ -20,7 +20,10 @@ const NavigationScreen = lazy(() => import('./screens/NavigationScreen'));
 
 function RequireAuth() {
   const { isAuthenticated } = useAuth();
-  return isAuthenticated ? <Outlet /> : <Navigate to="/login" replace />;
+  const { pathname } = useLocation();
+  if (isAuthenticated) { return <Outlet />; }
+  // Signed-out visitors to the root get the public front page; deep links still go to sign-in.
+  return pathname === '/' ? <FrontPage /> : <Navigate to="/login" replace />;
 }
 
 function GuestOnly() {
@@ -46,8 +49,8 @@ export default function App() {
             </Route>
 
             {/* Sign-up continues here before the account exists, so these stay public. */}
-            <Route path="/profile/setup-1" element={<ProfileSetup1Screen />} />
-            <Route path="/profile/setup-2" element={<ProfileSetup2Screen />} />
+            <Route path="/profile/setup-1" element={<ProfileSetupScreen />} />
+            <Route path="/profile/setup-2" element={<Navigate to="/profile/setup-1" replace />} />
 
             <Route element={<RequireAuth />}>
               <Route element={<AppShell />}>

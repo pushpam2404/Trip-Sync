@@ -1,0 +1,318 @@
+/* The front page: morning in Mumbai to night in Nashik on one road. */
+.front {
+  --rail-h: 3.5rem;
+  color: var(--ink);
+  background: #07110e;
+}
+.front .dark { color: var(--ink); }
+.front-road { position: relative; overflow-x: clip; }
+
+/* ---- Drawing ---- */
+.drawing { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.field-dawn { fill: #b9d6d4; }
+.field-morning { fill: #a9cd98; }
+.field-noon { fill: #cbd36e; }
+.field-ghat { fill: #1d5a3b; }
+.field-dusk { fill: #8f3d1f; }
+.field-night { fill: #07110e; }
+.drawing path[class^="road-"] { fill: none; stroke-linejoin: round; }
+.road-tar { stroke: #2a2f34; }
+.road-edge { stroke: #f6f7f4; }
+.drawing .road-tar.is-shape { fill: #2a2f34; stroke: none; }
+.drawing .road-edge.is-shape { fill: #f6f7f4; stroke: none; }
+.road-dash { stroke: #f4c20d; stroke-width: 4; stroke-dasharray: 22 22; }
+.roadside { position: absolute; }
+.roadside .stone { width: 3.75rem; }
+
+/* ---- Car: fixed to the window, the road moves under it ---- */
+.front-car { position: fixed; z-index: 1; top: 0; left: 0; width: 0; height: 0; pointer-events: none; }
+.front-car .vehicle { position: absolute; width: 100px; height: 179px; left: -50px; top: -89px; max-width: none; }
+.front .front-car .beam { opacity: 0; }
+.front .front-car[data-night="true"] .beam { opacity: 0.3; }
+
+/* ---- Overhead sign ---- */
+.overhead {
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.625rem;
+  height: calc(var(--rail-h) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 0.75rem 0;
+  background: #0c3b29;
+  color: #fff;
+}
+.overhead-logo { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; }
+.overhead-board {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  height: 3.25rem;
+  margin-bottom: -1rem;
+  padding: 0 0.625rem;
+  background: #0b6b45;
+  border-radius: 0.375rem;
+  box-shadow: inset 0 0 0 2px #0b6b45, inset 0 0 0 4px #fff, 0 0.5rem 0 rgb(0 0 0 / 0.3);
+  font-family: var(--font-display);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sign-place { display: flex; align-items: center; gap: 0.375rem; }
+.sign-names { display: grid; line-height: 1.1; font-size: 0.8125rem; }
+.sign-names .font-deva { font-size: 0.9375rem; }
+.sign-km { font-size: 1.125rem; font-weight: 800; }
+.sign-km small { font-size: 0.6em; }
+.sign-turn { display: flex; align-items: center; gap: 0.75rem; font-size: 1.75rem; font-weight: 800; }
+.overhead-links { display: flex; align-items: center; gap: 1rem; }
+.overhead-signin { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; }
+.overhead-signin:hover { text-decoration: underline; text-underline-offset: 4px; }
+.overhead-demo { display: none; }
+
+/* Phone: the main action rides along the bottom, under your thumb. */
+.phone-demo {
+  position: fixed;
+  z-index: 10;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #f4c20d;
+  color: #17140a;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+/* In Nashik the yellow belongs to starting your own trip. */
+.phone-demo[data-quiet="true"], .overhead-demo[data-quiet="true"] { background: #0c3b29; border-color: #fff; color: #fff; }
+.phone-demo[data-quiet="true"]:focus-visible { outline-color: #fff; }
+.phone-demo:focus-visible { outline: 4px solid #17140a; outline-offset: -8px; }
+
+/* ---- Legs ---- */
+.leg { position: relative; padding-block: 16vh; }
+.leg > *, .stretch > * { position: relative; }
+.stretch { position: relative; }
+.stretch > *, .ghat-words { z-index: 2; }
+.on-tar { background: #2a2f34; color: #f6f7f4; }
+.leg-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.125rem, 1.3rem + 3vw, 4rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  text-wrap: balance;
+}
+.leg-text { margin-top: 1rem; max-width: 34rem; font-size: 1.125rem; font-weight: 500; }
+.leg-note { font-size: 0.875rem; font-weight: 500; }
+
+/* Words on the road. They lie flat under the car. */
+.town { min-height: 62vh; display: flex; align-items: center; z-index: 0; }
+.stretch > .town-paint, .stretch > .arrival-name { z-index: 0; }
+.town-paint {
+  margin-left: calc(var(--pl) + 1.25rem);
+  width: calc(var(--pw) - 2.5rem);
+  text-align: center;
+  padding-block: 1.5rem;
+}
+.town-deva {
+  display: block;
+  font-family: var(--font-deva);
+  font-weight: 800;
+  font-size: calc(var(--pw) * 0.25);
+  line-height: 1.1;
+  transform: scaleY(1.35);
+  transform-origin: bottom;
+  padding-top: 0.4em;
+}
+/* The road needs room to pull back before there is something to read. */
+.town + .stretch, .town + .ghat-climb { margin-top: 30vh; }
+.town-latin { display: block; font-family: var(--font-display); font-weight: 700; font-size: calc(var(--pw) * 0.085); }
+
+/* Mumbai, dawn */
+.leg:first-of-type { padding-top: 0; }
+.start { min-height: 100svh; padding: calc(var(--rail-h) + 2.75rem) 2.25rem 5rem; color: #f6f7f4; display: flex; flex-direction: column; }
+.start-title {
+  font-size: 17.5vw;
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+  text-wrap: wrap;
+  transform: scaleY(1.2);
+  transform-origin: top;
+  background: #2a2f34;
+}
+.start-more { margin-top: calc(17.5vw * 0.92 * 4 * 0.2 + 1rem); padding-block: 0.25rem; font-weight: 500; font-size: 1.0625rem; }
+.start-demo { display: none; }
+.start-hint { margin-top: 0.75rem; font-weight: 700; }
+
+/* Thane: words one side of the road, the app on the other */
+.route-stop { display: grid; gap: 2rem; padding: 0 1.25rem 0 calc(var(--pw) + 1.25rem); }
+.paper { background: #fff; padding: 1.25rem; border-radius: 0.75rem; }
+.mode-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.875rem;
+  border: 2px solid var(--line-strong);
+  border-radius: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+.mode-tile:hover { background: var(--raised); }
+.mode-tile[aria-pressed="true"] { background: #10170f; border-color: #10170f; color: #fff; }
+
+/* Shahapur: side streets */
+.food-stop { display: grid; gap: 2.5rem; }
+.food-intro, .food-note { padding: 0 1.25rem 0 calc(var(--pw) + 1.25rem); }
+.food-turnoffs { margin-left: var(--pw); gap: 2rem; }
+.food-turnoffs .turnoff { padding-left: 1.25rem; }
+.food-turnoffs .turnoff > svg { transition: transform 200ms var(--ease-out-quart); }
+.food-turnoffs .turnoff[aria-expanded="true"] > svg { transform: rotate(90deg); }
+.food-places { padding: 0.75rem 1.25rem 0 2.25rem; }
+.food-places.rows > * + * { border-color: rgb(16 23 15 / 0.35); }
+
+/* Kasara: hairpins, seen from higher up */
+.ghat-words { padding: 0 1.25rem 3rem calc(17vw + 1.25rem); }
+.ghat-road { height: 120vh; }
+
+/* Igatpuri: big names on the hillside */
+.stay-stop { padding: 0 1.25rem 0 calc(var(--pw) + 1.25rem); }
+.stay-list { margin-top: 1.5rem; border-top: 2px solid rgb(255 255 255 / 0.55); }
+.stay {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 4rem;
+  padding: 0.75rem 0;
+  border-bottom: 2px solid rgb(255 255 255 / 0.55);
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.4vw, 3rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-align: left;
+  transition: padding 200ms var(--ease-out-quart), background-color 200ms var(--ease-out-quart);
+}
+.stay:hover { background: rgb(0 0 0 / 0.14); }
+.stay[aria-pressed="true"] { background: #fff; color: #10170f; padding-inline: 1rem; }
+
+/* Night: the conversation is on the road, in your headlights */
+.sakha-stop { display: grid; gap: 2rem; padding: 0 1.25rem 0 calc(var(--pw) + 1.25rem); }
+.sakha-asks { margin-top: 1.5rem; }
+.sakha-asks button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 3.25rem;
+  border-bottom: 1px solid var(--line-strong);
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink-soft);
+}
+.sakha-asks button:hover, .sakha-asks button[aria-pressed="true"] { color: #fff; }
+.sakha-asks button[aria-pressed="true"] { border-color: #fff; }
+.sakha-asks svg { opacity: 0; }
+.sakha-asks button[aria-pressed="true"] svg { opacity: 1; }
+.sakha-stop .leg-note { margin-top: 1.25rem; color: var(--ink-muted); }
+.bubble { max-width: 24rem; padding: 0.875rem 1.125rem; background: #f6f7f4; color: #10170f; border-radius: 1rem 1rem 1rem 0.25rem; font-weight: 500; }
+.bubble-you { width: fit-content; margin: 0 0 0.75rem auto; background: #0b6b45; color: #fff; border-radius: 1rem 1rem 0.25rem; }
+
+/* Nashik */
+.arrival { min-height: 110vh; display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; color: #f6f7f4; }
+.arrival-name {
+  font-family: var(--font-deva);
+  font-weight: 800;
+  font-size: 31vw;
+  line-height: 1;
+  text-align: center;
+  transform: scaleY(1.3);
+  transform-origin: top;
+  margin-bottom: 0.2em;
+}
+.arrival-lanes { display: grid; grid-template-columns: 1fr 9.5rem; gap: 1.25rem; padding-inline: 1.25rem; }
+.arrival-park { height: 16rem; }
+.arrival-facts { margin-top: 1.5rem; }
+.arrival-facts ul { margin-top: 1rem; font-size: 1.125rem; font-weight: 600; display: grid; gap: 0.375rem; }
+.arrival-go { margin-inline: 0; }
+.arrival-go:focus-visible { outline-color: #17140a; }
+.leg:last-of-type { padding-bottom: 0; }
+
+.front-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem 3rem;
+  padding: 1.75rem 1.25rem 5.5rem;
+  background: #07110e;
+  font-size: 0.875rem;
+}
+.front-foot p { max-width: 44rem; color: var(--ink-soft); }
+.front-foot a { min-height: 2.75rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (min-width: 1024px) {
+  .front { --rail-h: 4rem; }
+  .overhead { grid-template-columns: 1fr auto 1fr; padding-inline: 2rem; }
+  .overhead-board { height: 4.5rem; min-width: 24rem; margin-bottom: -1.75rem; padding-inline: 1.5rem; gap: 2.5rem; }
+  .sign-place { gap: 1rem; }
+  .sign-names { font-size: 1rem; }
+  .sign-names .font-deva { font-size: 1.25rem; }
+  .sign-km { font-size: 2.25rem; }
+  .sign-turn { font-size: 2.5rem; }
+  .overhead-links { justify-self: end; }
+  .overhead-demo { display: inline-flex; }
+  .phone-demo { display: none; }
+  .roadside .stone { width: 5.5rem; }
+  .road-dash { stroke-width: 6; stroke-dasharray: 36 34; }
+
+  .leg { padding-block: 24vh; }
+  .town + .stretch, .town + .ghat-climb { margin-top: 0; }
+  .town { min-height: 70vh; }
+  .town-paint { margin-left: calc(var(--dl) + 2.5rem); width: calc(var(--dw) - 5rem); }
+  .town-deva { font-size: calc(var(--dw) * 0.24); }
+  .town-latin { font-size: calc(var(--dw) * 0.08); }
+
+  .start { padding: calc(var(--rail-h) + 4.5rem) 0 3rem calc(var(--dl) + 3.5rem); }
+  .start-title { font-size: min(9.4vw, 17.5vh); width: calc(var(--dw) - 7rem); }
+  .start-more { margin-top: calc(min(9.4vw, 17.5vh) * 0.92 * 3 * 0.2 + 1.5rem); width: 27vw; font-size: 1.1875rem; }
+  .start-demo { display: flex; margin-top: 1.25rem; min-height: 3.75rem; width: fit-content; padding-inline: 2rem; font-size: 1.375rem; font-weight: 800; }
+
+  .route-stop { grid-template-columns: 1fr 1fr; gap: calc(var(--dw) + 6vw); padding-inline: 3vw; align-items: center; }
+  .paper { padding: 1.75rem; }
+
+  .food-stop { gap: 3rem; }
+  .food-intro, .food-note { padding: 0 4vw 0 calc(var(--dl) + var(--dw) + 3.5rem); }
+  .food-turnoffs { margin-left: calc(var(--dl) + var(--dw)); gap: 2.5rem; }
+  .food-turnoffs .turnoff { min-height: 5.5rem; padding-inline: 3.5rem 4vw; }
+  .food-turnoffs .turnoff .text-xl { font-size: 2.25rem; }
+  .food-places { padding: 1rem 4vw 0 3.5rem; }
+
+  .ghat-climb { position: relative; }
+  .ghat-words { position: sticky; top: 30vh; width: 34vw; padding: 0 0 0 4vw; }
+  .ghat-road { height: 210vh; margin-top: 8rem; }
+
+  .stay-stop { padding: 0 calc(100vw - var(--dl) + 4vw) 0 4vw; }
+
+  .sakha-stop { grid-template-columns: calc(var(--dl) - 6vw) calc(var(--dw) / 2 - 4rem); gap: calc(3vw + 2.5rem); padding: 0 0 0 3vw; align-items: center; min-height: 90vh; }
+
+  .arrival-name { font-size: min(30vw, 60vh); }
+  .arrival-lanes { grid-template-columns: 1fr 1fr; padding-inline: 8vw; }
+  .arrival-go { min-height: 8rem; padding-inline: 8vw; font-size: clamp(2.5rem, 5vw, 5rem); letter-spacing: -0.03em; }
+  .front-foot { padding: 1.75rem 8vw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The car stays in Mumbai; it scrolls away with the page. */
+  .ghat-words { position: relative; top: 0; }
+}

@@ -35,7 +35,7 @@ export default function SignUpScreen() {
       title="Create your account"
       subtitle="Your phone number is your login. Next you will add your name and vehicles."
       back={{ to: '/login', label: 'Back to sign in' }}
-      step={{ current: 1, total: 3 }}
+      step={{ current: 1, total: 2 }}
       footer={
         <p>
           Already have an account?{' '}
@@ -69,7 +69,7 @@ export default function SignUpScreen() {
           })}
         </ul>
         <button type="submit" className="btn btn-primary btn-block">
-          Next: your name
+          Next: your name and vehicles
         </button>
       </form>
     </AuthLayout>
