@@ -6,39 +6,45 @@ import type { TravelMode, UserProfile, Vehicle } from '../../types';
 import { Sheet } from '../ui/Sheet';
 import { Plate } from '../ui/Plate';
 import { Notice } from '../ui/Notice';
-import { CarIcon, BikeIcon, TrainIcon, WalkIcon, EditIcon, CheckIcon, CloseIcon, ArrowLeftIcon } from '../ui/icons';
+import { Vehicle as VehicleDrawing } from '../road/Vehicle';
+import { EditIcon, CheckIcon, CloseIcon, NavigateIcon } from '../ui/icons';
+import '../../styles/drive.css';
 
-const MODES: Array<{ mode: TravelMode; label: string; icon: typeof CarIcon }> = [
-  { mode: '4W', label: 'Car', icon: CarIcon },
-  { mode: '2W', label: 'Bike', icon: BikeIcon },
-  { mode: 'train', label: 'Train', icon: TrainIcon },
-  { mode: 'walking', label: 'Walk', icon: WalkIcon },
+const MODES: Array<{ mode: TravelMode; label: string }> = [
+  { mode: '4W', label: 'Car' },
+  { mode: '2W', label: 'Bike' },
+  { mode: 'train', label: 'Train' },
+  { mode: 'walking', label: 'Walk' },
 ];
 
 /**
- * The two sheets that sit between "I want to go there" and the map:
- * pick how you are travelling, then (for cars and bikes) which vehicle and how many people.
+ * Everything between "I want to go there" and the map, on one sheet: how you are
+ * travelling, which vehicle, how many people. Filled in with the likely answers, so
+ * most trips need only the start button.
  */
 export function TripSetupSheets() {
   const { activeModal, setActiveModal } = useUI();
   const { origin, destination, startNavigation } = useNavigation();
   const { user, saveProfile } = useAuth();
 
-  const [mode, setMode] = useState<TravelMode | null>(null);
-  const [selected, setSelected] = useState<string>('other'); // vehicle id or 'other'
+  const [pickedMode, setPickedMode] = useState<TravelMode | null>(null);
+  const [pickedVehicle, setPickedVehicle] = useState<string | null>(null); // vehicle id or 'other'
   const [otherReg, setOtherReg] = useState('');
   const [travelers, setTravelers] = useState(1);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editDraft, setEditDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
 
+  const mode = pickedMode ?? (user?.twoWheelers.length && !user.fourWheelers.length ? '2W' : '4W');
+  const ownVehicle = mode === '4W' || mode === '2W';
   const listKey = mode === '2W' ? 'twoWheelers' : 'fourWheelers';
   const vehicles: Array<Vehicle> = user?.[listKey] ?? [];
+  const selected = pickedVehicle ?? vehicles[0]?.id ?? 'other';
 
   const close = () => {
     setActiveModal(null);
-    setMode(null);
-    setSelected('other');
+    setPickedMode(null);
+    setPickedVehicle(null);
     setOtherReg('');
     setTravelers(1);
     setEditingId(null);
@@ -46,19 +52,18 @@ export function TripSetupSheets() {
   };
 
   const pickMode = (next: TravelMode) => {
-    if (next === '2W' || next === '4W') {
-      const first = (next === '2W' ? user?.twoWheelers : user?.fourWheelers)?.[0];
-      setMode(next);
-      setSelected(first?.id ?? 'other');
-      setActiveModal('vehicleSelection');
-      return;
-    }
-    startNavigation({ from: origin, to: destination, mode: next, travelers: 1 });
-    close();
+    setPickedMode(next);
+    setPickedVehicle(null);
+    setEditingId(null);
+    setError(null);
   };
 
   const confirm = () => {
-    if (!mode) { return; }
+    if (!ownVehicle) {
+      startNavigation({ from: origin, to: destination, mode, travelers: 1 });
+      close();
+      return;
+    }
     const chosen = vehicles.find((v) => v.id === selected);
     const vehicleNumber = chosen ? chosen.regNumber : otherReg.trim().toUpperCase() || undefined;
     startNavigation({ from: origin, to: destination, mode, travelers, vehicleNumber });
@@ -85,37 +90,27 @@ export function TripSetupSheets() {
   };
 
   return (
-    <>
-      <Sheet
-        open={activeModal !== null}
-        onClose={close}
-        title={activeModal === 'vehicleSelection' ? (mode === '2W' ? 'Which bike?' : 'Which car?') : 'How are you travelling?'}
-        focusKey={activeModal ?? ''}
-      >
-        {activeModal === 'travelMode' ? (
-          <>
-        <p className="mb-4 text-ink-soft">
-          {origin} to {destination}
-        </p>
-        <div className="grid grid-cols-2 gap-3 pb-1">
-          {MODES.map(({ mode: value, label, icon: Icon }) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => pickMode(value)}
-              className="flex min-h-24 flex-col items-start justify-between rounded-[var(--radius-control)] border-[1.5px] border-line-strong p-4 text-left transition-colors hover:bg-raised"
-            >
-              <Icon className="size-6" aria-hidden="true" />
-              <span className="font-display text-lg font-semibold">{label}</span>
-            </button>
+    <Sheet open={activeModal !== null} onClose={close} title="Start your trip" focusKey={activeModal ?? ''}>
+      <p className="-mt-2 mb-4 text-lg break-words">
+        {origin} to {destination}
+      </p>
+      <fieldset className="tarmac on-dark setup-road">
+        <legend className="sr-only">How are you travelling?</legend>
+        <div className="setup-lanes">
+          {MODES.map(({ mode: value, label }) => (
+            <label key={value} className="setup-lane">
+              <input type="radio" name="travel-mode" className="sr-only" checked={mode === value} onChange={() => pickMode(value)} />
+              <VehicleDrawing mode={value} />
+              <span className="setup-lane-name">{label}</span>
+            </label>
           ))}
         </div>
-                </>
-        ) : (
-          <div className="space-y-5 pb-1">
-        
+      </fieldset>
+
+      {ownVehicle && (
+        <div className="space-y-4 pt-5">
           <fieldset>
-            <legend className="sr-only">Vehicle</legend>
+            <legend className="t-heading mb-1">{mode === '2W' ? 'Which bike?' : 'Which car?'}</legend>
             <div className="rows">
               {vehicles.map((v) => (
                 <div key={v.id} className="flex min-h-14 items-center gap-3 py-1">
@@ -143,7 +138,7 @@ export function TripSetupSheets() {
                           name="vehicle"
                           className="size-5 accent-[var(--accent)]"
                           checked={selected === v.id}
-                          onChange={() => setSelected(v.id)}
+                          onChange={() => setPickedVehicle(v.id)}
                         />
                         <Plate reg={v.regNumber} />
                       </label>
@@ -169,9 +164,9 @@ export function TripSetupSheets() {
                     name="vehicle"
                     className="size-5 accent-[var(--accent)]"
                     checked={selected === 'other'}
-                    onChange={() => setSelected('other')}
+                    onChange={() => setPickedVehicle('other')}
                   />
-                  <span className="font-semibold">{vehicles.length ? 'A different vehicle' : 'Vehicle number'}</span>
+                  <span className="font-semibold">{vehicles.length ? 'A different one' : 'Vehicle number, if you want it in your history'}</span>
                 </label>
                 {selected === 'other' && (
                   <input
@@ -189,11 +184,11 @@ export function TripSetupSheets() {
           {error && <Notice>{error}</Notice>}
 
           <div className="flex items-center justify-between gap-4">
-            <span className="font-semibold" id="travelers-label">Travellers</span>
+            <span className="t-heading" id="travelers-label">Travellers</span>
             <div className="flex items-center gap-1" role="group" aria-labelledby="travelers-label">
               <button
                 type="button"
-                className="btn btn-outline size-11 p-0! text-xl"
+                className="btn btn-outline size-13 p-0! text-2xl"
                 onClick={() => setTravelers((t) => Math.max(1, t - 1))}
                 disabled={travelers <= 1}
                 aria-label="Fewer travellers"
@@ -203,7 +198,7 @@ export function TripSetupSheets() {
               <output className="tnum w-10 text-center font-display text-xl font-semibold" aria-live="polite">{travelers}</output>
               <button
                 type="button"
-                className="btn btn-outline size-11 p-0! text-xl"
+                className="btn btn-outline size-13 p-0! text-2xl"
                 onClick={() => setTravelers((t) => Math.min(20, t + 1))}
                 aria-label="More travellers"
               >
@@ -211,20 +206,13 @@ export function TripSetupSheets() {
               </button>
             </div>
           </div>
-
-          <div className="flex gap-3">
-            <button type="button" className="btn btn-outline" onClick={() => setActiveModal('travelMode')}>
-              <ArrowLeftIcon className="size-4" aria-hidden="true" />
-              Back
-            </button>
-            <button type="button" className="btn btn-primary flex-1" onClick={confirm}>
-              Start navigation
-            </button>
-          </div>
         </div>
-      
-        )}
-      </Sheet>
-    </>
+      )}
+
+      <button type="button" className="start-line setup-start" onClick={confirm}>
+        Start navigation
+        <NavigateIcon className="size-7 shrink-0" aria-hidden="true" />
+      </button>
+    </Sheet>
   );
 }

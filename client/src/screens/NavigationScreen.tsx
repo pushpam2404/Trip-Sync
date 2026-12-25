@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useNavigation } from '../contexts/NavigationContext';
 import { useTrips } from '../contexts/TripContext';
@@ -7,15 +7,19 @@ import { calculateDistance, formatDistance, formatDuration, getDirections } from
 import type { RouteResult } from '../services/mapService';
 import type { LatLng, WaypointStop } from '../types';
 import { AddStopSheet } from '../components/map/AddStopSheet';
+import { DriveRoad } from '../components/map/DriveRoad';
+import { DriveSign } from '../components/map/DriveSign';
+import { StepList } from '../components/map/StepList';
+import { toDriveSteps } from '../components/map/driveSteps';
+import { placeParts } from '../components/road/placeNames';
 import { Notice } from '../components/ui/Notice';
 import { Spinner } from '../components/ui/Spinner';
 import { Plate } from '../components/ui/Plate';
 import { Sheet } from '../components/ui/Sheet';
-import { RouteLine } from '../components/ui/RouteLine';
-import { StepList, MANEUVER_ICON } from '../components/map/StepList';
-import { StraightIcon, PlusIcon, CloseIcon, LocateIcon, RouteIcon, CarIcon, BikeIcon, TrainIcon, WalkIcon, PeopleIcon } from '../components/ui/icons';
+import { PlusIcon, CloseIcon, LocateIcon, RouteIcon } from '../components/ui/icons';
+import '../styles/drive.css';
 
-const MODE_LABEL = { '4W': ['Car', CarIcon], '2W': ['Bike', BikeIcon], train: ['Train', TrainIcon], walking: ['Walk', WalkIcon] } as const;
+const MODE_LABEL = { '4W': 'Car', '2W': 'Bike', train: 'Train', walking: 'Walking' } as const;
 
 const MAP_CONTAINER_ID = 'tripsync-nav-map';
 
@@ -23,12 +27,15 @@ export default function NavigationScreen() {
   const { origin, destination, mode, travelers, vehicleNumber, endNavigation } = useNavigation();
   const { addTrip } = useTrips();
 
-  const [route, setRoute] = useState<RouteResult | null>(null);
+  // The route and the stops it goes through, which lag behind `waypoints` while a new route loads.
+  const [plan, setPlan] = useState<{ route: RouteResult; stops: Array<WaypointStop> } | null>(null);
+  const route = plan?.route ?? null;
   const [routeError, setRouteError] = useState<string | null>(null);
   const [waypoints, setWaypoints] = useState<Array<WaypointStop>>([]);
   const [position, setPosition] = useState<LatLng | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
-  const [retry, setRetry] = useState(0);
+  const [locationRetry, setLocationRetry] = useState(0);
+  const [routeRetry, setRouteRetry] = useState(0);
   const [stepIndex, setStepIndex] = useState(1);
   const [addingStop, setAddingStop] = useState(false);
   const [showSteps, setShowSteps] = useState(false);
@@ -47,7 +54,7 @@ export default function NavigationScreen() {
     void getDirections(origin, destination, waypoints).then((result) => {
       if (cancelled) { return; }
       if (result) {
-        setRoute(result);
+        setPlan({ route: result, stops: waypoints });
         setStepIndex(Math.min(1, Math.max(0, result.steps.length - 1)));
       } else {
         setRouteError('Could not find a route between these places. Check the names and try again.');
@@ -56,7 +63,7 @@ export default function NavigationScreen() {
     return () => {
       cancelled = true;
     };
-  }, [origin, destination, waypoints]);
+  }, [origin, destination, waypoints, routeRetry]);
 
   // Device position
   useEffect(() => {
@@ -66,12 +73,15 @@ export default function NavigationScreen() {
     }
     setLocationError(null);
     const id = navigator.geolocation.watchPosition(
-      (p) => setPosition({ lat: p.coords.latitude, lng: p.coords.longitude }),
+      (p) => {
+        setPosition({ lat: p.coords.latitude, lng: p.coords.longitude });
+        setLocationError(null);
+      },
       (err) => setLocationError(err.code === 1 ? 'Location access is blocked. Allow it in your browser site settings to get live guidance.' : 'Could not read your location.'),
       { enableHighAccuracy: true, maximumAge: 5000 },
     );
     return () => navigator.geolocation.clearWatch(id);
-  }, [retry]);
+  }, [locationRetry]);
 
   // Advance to the next instruction once the current turn is reached
   useEffect(() => {
@@ -98,148 +108,172 @@ export default function NavigationScreen() {
     endNavigation();
   };
 
+  const steps = useMemo(() => (plan ? toDriveSteps(plan.route, plan.stops, origin, destination) : null), [plan, origin, destination]);
+
   if (!origin || !destination) { return <Navigate to="/" replace />; }
 
-  const step = route?.steps[stepIndex];
-  const StepIcon = step ? MANEUVER_ICON[step.maneuver] : StraightIcon;
-  const [modeLabel, ModeIcon] = MODE_LABEL[mode ?? '4W'];
+  const step = steps?.[stepIndex];
   // Without a GPS fix, measure from where the route starts.
-  const toNextTurn = step && route ? formatDistance(calculateDistance(position ?? route.path[0], step.location)) : '';
-  const arriveBy = route ? new Date(Date.now() + route.duration * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : '--';
+  const metresToNext = step && route ? calculateDistance(position ?? route.path[0], step.location) : 0;
+  const arriveBy = route && new Date(Date.now() + route.duration * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  const rerouting = plan !== null && plan.stops !== waypoints && !routeError;
+  const unreachedStop = plan && routeError && waypoints.length > plan.stops.length ? waypoints.at(-1) : undefined;
+  const removeStop = (index: number) => setWaypoints((prev) => prev.filter((_, i) => i !== index));
+
+  const retryRoute = (
+    <button type="button" className="btn btn-outline" onClick={() => setRouteRetry((n) => n + 1)}>
+      Try again
+    </button>
+  );
+
+  const notices = (
+    <>
+      {rerouting && <div className="callout"><Spinner label="Updating the route" /></div>}
+      {unreachedStop && (
+        <Notice
+          action={
+            <button type="button" className="btn btn-outline" onClick={() => removeStop(waypoints.length - 1)}>
+              Remove stop
+            </button>
+          }
+        >
+          No route found through {unreachedStop.name}. The directions still show your earlier route.
+        </Notice>
+      )}
+      {routeError && !unreachedStop && (plan || !loadError) && <Notice action={retryRoute}>{routeError}</Notice>}
+      {locationError && !routeError && (
+        <Notice
+          action={
+            <button type="button" className="btn btn-outline" onClick={() => setLocationRetry((n) => n + 1)}>
+              Try again
+            </button>
+          }
+        >
+          {locationError}
+        </Notice>
+      )}
+    </>
+  );
 
   return (
-    <div className="flex h-dvh flex-col bg-bg">
-      {/* Next instruction */}
-      <div className="pt-safe z-10 shrink-0 border-b border-line bg-surface">
-        <div className="mx-auto flex min-h-20 w-full max-w-3xl items-center gap-4 px-4 py-3">
-          {route && step ? (
-            <>
-              <span className="grid size-14 shrink-0 place-items-center rounded-[var(--radius-control)] bg-ink text-bg">
-                <StepIcon className="size-8" aria-hidden="true" />
-              </span>
-              <div className="min-w-0 flex-1" aria-live="polite">
-                <p className="font-display text-2xl font-semibold leading-tight tnum">{toNextTurn}</p>
-                <p className="truncate text-ink-soft">{step.instruction.replaceAll(/<[^>]*>/g, '')}</p>
-              </div>
-            </>
-          ) : routeError ? (
-            <p className="flex items-center gap-2 text-ink-soft"><RouteIcon className="size-5 shrink-0" aria-hidden="true" />Route not available</p>
-          ) : (
-            <Spinner label="Finding the route" />
-          )}
-        </div>
-      </div>
+    <div className="drive" data-map={loadError ? 'off' : 'on'}>
+      <DriveSign
+        title={`${placeParts(origin).name} to ${placeParts(destination).name}`}
+        step={step}
+        then={steps?.[stepIndex + 1]}
+        metres={metresToNext}
+        live={position !== null}
+        waiting={<p className="drive-sign-wait" role="status">{routeError ? 'No route found' : 'Finding the route'}</p>}
+      />
 
-      {/* Map, or a directions list when the map cannot load */}
-      <div className="relative min-h-0 flex-1 bg-raised">
-        <div ref={mapEl} id={MAP_CONTAINER_ID} className={`absolute inset-0 ${mapReady ? '' : 'hidden'}`} />
-        {!mapReady && (
-          <div className="absolute inset-0 overflow-y-auto bg-bg">
-            {!loadError ? (
-              <div className="grid h-full place-items-center p-6"><Spinner label="Loading the map" /></div>
-            ) : (
-              <div className="mx-auto max-w-2xl space-y-6 px-4 py-5">
-                <Notice tone="info">
-                  {loadError.message} {route ? 'The directions below come from the route service and still work.' : 'Here is your trip summary instead.'}
-                </Notice>
-                {routeError && <Notice tone="danger">{routeError}</Notice>}
-                <section aria-labelledby="trip-summary" className="space-y-4">
-                  <h2 id="trip-summary" className="t-heading">Your trip</h2>
-                  <RouteLine from={origin} to={destination} />
-                  <p className="flex flex-wrap items-center gap-x-4 gap-y-2 text-ink-soft">
-                    <span className="inline-flex items-center gap-1.5"><ModeIcon className="size-4" aria-hidden="true" />{modeLabel}</span>
-                    <span className="inline-flex items-center gap-1.5"><PeopleIcon className="size-4" aria-hidden="true" />{travelers} traveller{travelers === 1 ? '' : 's'}</span>
-                  </p>
-                </section>
-                {route && (
-                  <section aria-labelledby="trip-steps" className="space-y-1">
-                    <h2 id="trip-steps" className="t-heading">
-                      Directions <span className="tnum font-normal text-ink-muted">{formatDistance(route.distance)}, {formatDuration(route.duration)}</span>
-                    </h2>
-                    <StepList steps={route.steps} current={stepIndex} />
-                  </section>
-                )}
+      <DriveRoad
+        steps={steps}
+        current={stepIndex}
+        metresToNext={metresToNext}
+        destination={destination}
+        mode={mode ?? '4W'}
+        here={
+          <>
+            <p className="font-display text-xl font-bold">{position ? 'You are here' : locationError ? 'Start of your route' : 'Finding where you are'}</p>
+            <p>From {placeParts(origin).name}</p>
+            <p>{MODE_LABEL[mode ?? '4W']}, {travelers} traveller{travelers === 1 ? '' : 's'}</p>
+          </>
+        }
+      >
+        {routeError ? (
+          <div className="barrier drive-closed" role={loadError ? 'alert' : undefined}>
+            {loadError && (
+              <div className="mt-4 space-y-4">
+                <p className="text-lg font-semibold">{routeError}</p>
+                {retryRoute}
               </div>
             )}
           </div>
-        )}
-        {mapReady && locationError && (
-          <div className="absolute inset-x-3 top-3 z-20">
-            <Notice
-              action={
-                <button type="button" className="btn btn-outline btn-sm" onClick={() => setRetry((n) => n + 1)}>
-                  Try again
-                </button>
-              }
-            >
-              {locationError}
-            </Notice>
+        ) : (
+          <div className="drive-waiting" aria-hidden="true">
+            <div className="skeleton bg-white/20" />
+            <div className="skeleton bg-white/20" />
+            <div className="skeleton bg-white/20" />
           </div>
         )}
+      </DriveRoad>
+
+      <div className="drive-map">
+        <div ref={mapEl} id={MAP_CONTAINER_ID} className={`absolute inset-0 ${mapReady ? '' : 'hidden'}`} />
+        {!mapReady && !loadError && <div className="grid h-full place-items-center p-6"><Spinner label="Loading the map" /></div>}
+        {!loadError && <div className="drive-notices">{notices}</div>}
         {mapReady && !followUser && position && (
-          <button type="button" onClick={recenter} className="btn btn-outline absolute bottom-4 right-4 z-10 size-12 bg-surface p-0!" aria-label="Centre the map on my location">
-            <LocateIcon className="size-5" />
+          <button type="button" onClick={recenter} className="btn btn-outline absolute bottom-4 right-4 z-10 size-16 bg-surface p-0!" aria-label="Centre the map on my location">
+            <LocateIcon className="size-7" />
           </button>
         )}
       </div>
 
-      {/* Trip panel */}
-      <div className="pb-safe shrink-0 border-t border-line bg-surface">
-        <div className="mx-auto w-full max-w-3xl space-y-4 px-4 pt-4">
-          <dl className="grid grid-cols-3 gap-3">
-            {[
-              ['Arrive by', arriveBy],
-              ['Distance', route ? formatDistance(route.distance) : '--'],
-              ['Drive time', route ? formatDuration(route.duration) : '--'],
-            ].map(([label, value]) => (
-              <div key={label}>
-                <dt className="text-sm text-ink-muted">{label}</dt>
-                <dd className="tnum font-display text-xl font-semibold leading-tight sm:text-2xl">{value}</dd>
-              </div>
-            ))}
-          </dl>
-
-          {(vehicleNumber || waypoints.length > 0) && (
-            <div className="flex flex-wrap items-center gap-2">
-              {vehicleNumber && <Plate reg={vehicleNumber} />}
-              {waypoints.map((w, i) => (
-                <span key={`${w.name}-${i}`} className="inline-flex max-w-full items-center gap-1 rounded-full border border-line-strong py-2.5 pl-4 pr-3 text-sm">
-                  <span className="truncate">{w.name}</span>
-                  <button
-                    type="button"
-                    className="-my-2 -mr-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-raised"
-                    onClick={() => setWaypoints((prev) => prev.filter((_, j) => j !== i))}
-                    aria-label={`Remove stop ${w.name}`}
-                  >
-                    <CloseIcon className="size-4" />
-                  </button>
-                </span>
-              ))}
+      <div className="drive-land">
+        {!(routeError && !route) && (
+          <dl className="drive-facts tnum">
+            <div>
+              <dt>Arrive by</dt>
+              <dd className="drive-arrive">{arriveBy ?? <span className="skeleton block h-9 w-32" />}</dd>
             </div>
-          )}
+            <div>
+              <dt>Whole trip</dt>
+              <dd>{route ? `${formatDistance(route.distance)}, ${formatDuration(route.duration)}` : <span className="skeleton block h-6 w-28" />}</dd>
+            </div>
+          </dl>
+        )}
 
-          <div className="flex gap-3">
-            {mapReady && route && (
-              <button type="button" className="btn btn-outline" onClick={() => setShowSteps(true)}>
-                <RouteIcon className="size-4" aria-hidden="true" />
-                Steps
-              </button>
-            )}
-            <button type="button" className="btn btn-outline flex-1" onClick={() => setAddingStop(true)}>
-              <PlusIcon className="size-4" aria-hidden="true" />
-              Add stop
-            </button>
-            <button type="button" className="btn btn-danger flex-1" onClick={finish}>
-              End trip
-            </button>
+        {loadError && (
+          <div className="space-y-3">
+            <Notice tone="info">
+              <details>
+                <summary className="cursor-pointer font-semibold">{route ? 'No map right now. The directions still work.' : 'No map right now.'}</summary>
+                <p className="mt-1">{loadError.message}</p>
+              </details>
+            </Notice>
+            {notices}
           </div>
+        )}
+
+        {(vehicleNumber || waypoints.length > 0) && (
+          <div className="drive-carry">
+            {vehicleNumber && <Plate reg={vehicleNumber} />}
+            {waypoints.length > 0 && (
+              <ul className="contents" aria-label="Stops">
+                {waypoints.map((w, i) => (
+                  <li key={`${w.name}-${i}`} className="flex max-w-full items-center font-semibold">
+                    <span className="truncate">{w.name}</span>
+                    <button type="button" className="icon-btn shrink-0 text-ink" onClick={() => removeStop(i)} aria-label={`Remove stop ${w.name}`}>
+                      <CloseIcon className="size-5" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        <div className="drive-actions">
+          {steps && (
+            <button type="button" className="btn btn-outline" onClick={() => setShowSteps(true)}>
+              <RouteIcon className="size-5" aria-hidden="true" />
+              Steps
+            </button>
+          )}
+          <button type="button" className="btn btn-outline" onClick={() => setAddingStop(true)}>
+            <PlusIcon className="size-5" aria-hidden="true" />
+            Add stop
+          </button>
+          <button type="button" className="btn btn-danger" onClick={finish}>
+            End trip
+          </button>
         </div>
       </div>
 
       <Sheet open={showSteps} onClose={() => setShowSteps(false)} title="Directions">
-        {route && <StepList steps={route.steps} current={stepIndex} />}
-        {route && (
-          <p className="mt-3 text-xs text-ink-soft">
+        {steps && <StepList steps={steps} current={stepIndex} />}
+        {steps && (
+          <p className="mt-4 text-sm text-ink-soft">
             Route and places from OpenStreetMap contributors, routed by OSRM.
           </p>
         )}
@@ -249,6 +283,7 @@ export default function NavigationScreen() {
         open={addingStop}
         onClose={() => setAddingStop(false)}
         around={position ?? route?.path[0] ?? null}
+        near={position ? 'you' : placeParts(origin).name}
         onAdd={(stop) => setWaypoints((prev) => [...prev, stop])}
       />
     </div>

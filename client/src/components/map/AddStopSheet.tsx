@@ -5,6 +5,7 @@ import { Sheet } from '../ui/Sheet';
 import { PlaceInput } from '../ui/PlaceInput';
 import { Spinner } from '../ui/Spinner';
 import { Notice } from '../ui/Notice';
+import '../../styles/drive.css';
 import { FuelIcon, FoodIcon, AtmIcon, ChargerIcon, ArrowLeftIcon } from '../ui/icons';
 
 const CATEGORIES = [
@@ -19,10 +20,12 @@ interface AddStopSheetProps {
   onClose: () => void;
   /** Where to search around. Null when the device location is not known yet. */
   around: LatLng | null;
+  /** What `around` is, in words: "you", or the place the route starts from. */
+  near: string;
   onAdd: (stop: WaypointStop) => void;
 }
 
-export function AddStopSheet({ open, onClose, around, onAdd }: AddStopSheetProps) {
+export function AddStopSheet({ open, onClose, around, near, onAdd }: AddStopSheetProps) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<string | null>(null);
   const [results, setResults] = useState<Array<NearbyPlace & { metres: number }> | null>(null);
@@ -69,18 +72,13 @@ export function AddStopSheet({ open, onClose, around, onAdd }: AddStopSheetProps
         <div className="space-y-5 pb-1">
           {error && <Notice>{error}</Notice>}
           <PlaceInput label="Search for a place" value={query} onChange={setQuery} onSelect={(s) => { void addFromSuggestion(s.placeId); }} placeholder="Name of a town, hotel, dhaba" />
-          <div>
-            <p className="field-label">Or look nearby</p>
-            <div className="grid grid-cols-2 gap-3">
+          <div className="side-road add-stop-road">
+            <h3 className="t-heading mb-3">Or pick what you need nearby</h3>
+            <div className="turnoffs">
               {CATEGORIES.map(({ label, keyword, icon: Icon }) => (
-                <button
-                  key={label}
-                  type="button"
-                  className="flex min-h-14 items-center gap-3 rounded-[var(--radius-control)] border-[1.5px] border-line-strong px-4 text-left font-semibold transition-colors hover:bg-raised"
-                  onClick={() => { void search(label, keyword); }}
-                >
-                  <Icon className="size-5 shrink-0" aria-hidden="true" />
-                  {label}
+                <button key={label} type="button" className="turnoff" onClick={() => { void search(label, keyword); }}>
+                  <Icon className="size-7" aria-hidden="true" />
+                  <span className="font-display text-xl font-bold">{label}</span>
                 </button>
               ))}
             </div>
@@ -90,7 +88,7 @@ export function AddStopSheet({ open, onClose, around, onAdd }: AddStopSheetProps
         <div className="pb-1">
           <button
             type="button"
-            className="btn btn-quiet btn-sm mb-2 -ml-2"
+            className="btn btn-quiet mb-2 -ml-4"
             onClick={() => {
               setCategory(null);
               setResults(null);
@@ -100,22 +98,21 @@ export function AddStopSheet({ open, onClose, around, onAdd }: AddStopSheetProps
             <ArrowLeftIcon className="size-4" aria-hidden="true" />
             All categories
           </button>
-          <h3 className="t-heading mb-1">{category} near you</h3>
+          <h3 className="t-title mb-3">{category} near {near}</h3>
           {results === null && <div className="py-8"><Spinner label="Searching" /></div>}
           {error && <Notice tone="info">{error}</Notice>}
-          <ul className="rows">
+          <ul className="road-list">
             {results?.map((place) => (
-              <li key={place.id} className="flex items-center gap-3 py-3">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-semibold">{place.name}</p>
-                  <p className="truncate text-sm text-ink-muted">
-                    <span className="tnum font-semibold text-ink-soft">{formatDistance(place.metres)}</span>
-                    {place.address ? `, ${place.address}` : ''}
-                  </p>
-                </div>
+              <li key={place.id}>
+                <span className="road-list-paint tnum">{formatDistance(place.metres)}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{place.name}</span>
+                  {place.address && <span className="block truncate text-sm text-ink-soft">{place.address}</span>}
+                </span>
                 <button
                   type="button"
-                  className="btn btn-outline btn-sm"
+                  className="btn btn-outline"
+                  aria-label={`Add ${place.name}`}
                   onClick={() => {
                     onAdd({ name: place.name, lat: place.lat, lng: place.lng });
                     onClose();
