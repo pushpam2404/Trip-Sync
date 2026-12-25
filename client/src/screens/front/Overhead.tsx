@@ -28,7 +28,7 @@ export function Overhead({ reading: { km, bend } }: { reading: Reading }) {
         <LogoMark className="size-9" />
         <span className="hidden font-display text-xl font-semibold sm:inline">TripSync</span>
       </Link>
-      <div className="overhead-board" aria-hidden="true">
+      <div className="overhead-board" data-start={km > 166} aria-hidden="true">
         {km === 0 ? (
           <span className="sign-names sign-arrived"><span className="font-deva" lang="mr">नाशिक</span><span>Nashik</span></span>
         ) : bend ? (

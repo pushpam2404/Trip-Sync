@@ -17,6 +17,7 @@ export interface Trip {
   width: number;
   height: number;
   park: number;
+  towns: Array<{ el: HTMLElement; y: number }>;
 }
 
 /** What the overhead sign needs to know. */
@@ -80,6 +81,7 @@ function survey(page: HTMLElement): Trip {
     width,
     height,
     park: (parkBox.top + parkBox.bottom) / 2,
+    towns: [...page.querySelectorAll<HTMLElement>('.town-paint')].map((el) => ({ el, y: box(el).top })),
   };
 }
 
@@ -123,6 +125,8 @@ export function useDrive() {
       const screenY = y + top - heading.x * lane;
       const turn = (Math.atan2(heading.x, -heading.y) * 180) / Math.PI;
       vehicle.style.transform = `translate3d(${x.toFixed(1)}px, ${screenY.toFixed(1)}px, 0) rotate(${turn.toFixed(2)}deg) scale(${(size / 100).toFixed(3)})`;
+
+      for (const town of trip.towns) { town.el.toggleAttribute('data-lit', reached > town.y - 220); }
 
       const km = Math.round(kmAt(trip.posts, reached));
       const next = trip.bends.find((bend) => bend.y > reached);
