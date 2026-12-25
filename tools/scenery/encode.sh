@@ -32,7 +32,7 @@ for g in green-day green-night; do webp $g 32 1200 -2x; done
 soft=60
 for s in shore-up-day:1470 treeline-day:1344 treeline-dusk:1344 treeline-night:1344; do webp ${s%:*} 44 ${s#*:}; webp ${s%:*} 38 700 -sm; webp ${s%:*} 34 "" -2x; done
 for s in shore-left-day shore-right-day; do webp $s 46 308; webp $s 36 "" -2x; done
-webp ridge-dusk 42; webp ridge-dusk 38 1400 -sm
+webp ridge-dusk 42; webp ridge-dusk 30 1400 -sm
 webp rail-bed-day 60 420; webp rail-bed-day 50 "" -2x
 webp coach-day 60 800; webp coach-day 50 "" -2x
 webp engine-day 60 902; webp engine-day 50 "" -2x
