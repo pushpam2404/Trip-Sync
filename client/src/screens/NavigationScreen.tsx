@@ -22,6 +22,9 @@ import { PlusIcon, CloseIcon, LocateIcon, RouteIcon } from '../components/ui/ico
 
 const MODE_LABEL = { '4W': 'Car', '2W': 'Bike', train: 'Train', walking: 'Walking' } as const;
 
+/** Further from the start than this, you are planning, not setting out. */
+const SETTING_OUT = 2000;
+
 const MAP_CONTAINER_ID = 'tripsync-nav-map';
 
 export default function NavigationScreen() {
@@ -88,8 +91,10 @@ export default function NavigationScreen() {
   if (!origin || !destination) { return <Navigate to="/" replace />; }
 
   const step = steps?.[stepIndex];
-  // On the route, or with no GPS, measure along the road. Off it, all that is known is how far away the turn is.
-  const offRoute = position !== null && !progress.onRoute;
+  const toStart = position && plan && progress.along === null ? calculateDistance(position, plan.route.path[0]) : 0;
+  const notThereYet = toStart > SETTING_OUT;
+  // On the route, not at its start yet, or with no GPS, measure along the road. Off it, all that is known is how far away the turn is.
+  const offRoute = position !== null && !progress.onRoute && !notThereYet;
   const roadToNext = plan ? Math.max(0, plan.track.stepAt[stepIndex] - (progress.along ?? 0)) : 0;
   const metresToNext = step && offRoute ? calculateDistance(position, step.location) : roadToNext;
   const metresLeft = steps?.slice(stepIndex).reduce((sum, s) => sum + s.distance, metresToNext) ?? 0;
@@ -142,7 +147,7 @@ export default function NavigationScreen() {
         step={step}
         then={steps?.[stepIndex + 1]}
         metres={metresToNext}
-        live={position !== null}
+        live={position !== null && !notThereYet}
         waiting={<p className="drive-sign-wait" role="status">{routeError ? 'No route found' : 'Finding the route'}</p>}
       />
 
@@ -155,8 +160,8 @@ export default function NavigationScreen() {
         mode={mode ?? '4W'}
         here={
           <>
-            <p className="font-display text-xl font-bold">{position ? 'You are here' : locationError ? 'Start of your route' : 'Finding where you are'}</p>
-            <p>From {placeParts(origin).name}</p>
+            <p className="font-display text-xl font-bold">{notThereYet || (!position && locationError) ? 'Start of your route' : position ? 'You are here' : 'Finding where you are'}</p>
+            <p>From {placeParts(origin).name}{notThereYet && `, ${formatDistance(toStart)} from you`}</p>
             <p>{MODE_LABEL[mode ?? '4W']}, {travelers} traveller{travelers === 1 ? '' : 's'}</p>
           </>
         }
