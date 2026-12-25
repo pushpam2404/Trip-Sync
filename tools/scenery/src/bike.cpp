@@ -127,7 +127,7 @@ MeshPtr makeBike() {
   auto mesh = std::make_shared<Mesh>();
   mesh->materials.resize(13);
   auto& m = mesh->materials;
-  Vec red{0.36f, 0.012f, 0.014f};
+  Vec red{0.47f, 0.016f, 0.016f};
   m[kTank] = paint::lacquer(red);
   m[kTank].shade = [](const Vertex& at, Surface& s) {
     // A pale band with a thin line beside it runs along each side of the tank.
@@ -136,27 +136,27 @@ MeshPtr makeBike() {
     if (tank && std::abs(band) < 0.009f) { s.albedo = 0.62f; }
     if (tank && std::abs(band - 0.017f) < 0.0028f) { s.albedo = 0.62f; }
   };
-  m[kSeat] = paint::plain(0.024f, 0.62f);
+  m[kSeat] = paint::plain(0.05f, 0.55f);
   m[kSeat].shade = [](const Vertex& at, Surface& s) {
     // Stitched ribs across the seat, dusty where people sit.
     float rib = std::sin(at.p.y * 2 * kPi / 0.038f);
     s.normal = normalize(s.normal + Vec{0, 0.18f * std::cos(at.p.y * 2 * kPi / 0.038f), 0});
-    s.albedo = 0.022f + 0.012f * saturate(rib) + 0.020f * fbm(at.p.x * 18 + 20, at.p.y * 18 + 20, 3);
+    s.albedo = 0.040f + 0.022f * saturate(rib) + 0.040f * fbm(at.p.x * 18 + 20, at.p.y * 18 + 20, 3);
   };
-  m[kBlack] = paint::plain(0.018f, 0.38f);
-  m[kRubber] = paint::plain(0.017f, 0.8f);
+  m[kBlack] = paint::plain(0.035f, 0.38f);
+  m[kRubber] = paint::plain(0.036f, 0.7f);
   m[kChrome] = paint::metal(0.72f, 0.16f);
   m[kAlloy] = paint::metal(0.46f, 0.38f);
   m[kEngine] = paint::plain(0.030f, 0.5f);
-  m[kMirror] = paint::plain(0.020f, 0.25f);
+  m[kMirror] = paint::plain(0.035f, 0.25f);
   m[kLens] = paint::metal(0.80f, 0.10f);
   m[kLens].base.coat = 1;
-  m[kLens].base.glow = Vec{1.0f, 0.93f, 0.78f} * 6;
+  m[kLens].base.glow = Vec{1.0f, 0.93f, 0.78f} * 3;
   m[kAmber] = paint::lacquer({0.62f, 0.17f, 0.015f});
   m[kRed] = paint::lacquer({0.42f, 0.015f, 0.012f});
-  m[kRed].base.glow = Vec{1.0f, 0.045f, 0.025f} * 2.4f;
+  m[kRed].base.glow = Vec{1.0f, 0.045f, 0.025f} * 1.5f;
   m[kDial] = paint::lacquer(0.05f);
-  m[kPanel] = paint::lacquer(0.020f);
+  m[kPanel] = paint::lacquer(0.035f);
   addTank(*mesh);
   addSeat(*mesh);
   addWheels(*mesh);

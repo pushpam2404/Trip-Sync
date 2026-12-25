@@ -7,9 +7,9 @@ namespace {
 constexpr int kThreads = 6;
 constexpr int kBounces = 7;
 constexpr float kSunRadius = 0.0065f;  // a touch wider than the real sun: haze softens shadow edges
-constexpr float kFireflyLimit = 6;
+constexpr float kFireflyLimit = 3;
 
-struct Light { Vec sun, sky, lamp; };
+struct Light { Vec sun, sky, lamp, albedo, normal; };
 
 Vec reflect(Vec d, Vec n) { return d - n * (2 * dot(d, n)); }
 float schlick(float f0, float c) { return f0 + (1 - f0) * std::pow(1 - saturate(c), 5.f); }
@@ -78,10 +78,11 @@ class Tracer {
         add(out.sky, carry * sky.radiance(ray.d), bounce);
         return true;
       }
-      subject = true;
       Surface s;
       Vec geometric;
       Vec p = scene.surfaceAt(ray, hit, s, geometric);
+      if (!subject) { out.albedo += s.albedo; out.normal += s.normal; }
+      subject = true;
       if (!scatter(p, s, geometric, ray, carry, out, rng, bounce)) { return true; }
     }
     return true;
@@ -189,7 +190,7 @@ Vec Sky::radiance(Vec d) const {
 Film render(const Scene& scene, const Sky& sky, const View& view) {
   int w = int(std::lround(view.width * view.pixelsPerMetre)), h = int(std::lround(view.height * view.pixelsPerMetre));
   size_t n = size_t(w) * h;
-  Film film{w, h, {w, h}, {w, h}, {w, h}, std::vector<float>(n), std::vector<float>(n, 1), std::vector<float>(n, 1)};
+  Film film{w, h, {w, h}, {w, h}, {w, h}, {w, h}, {w, h}, std::vector<float>(n), std::vector<float>(n, 1), std::vector<float>(n, 1)};
   Tracer tracer(scene, sky, view);
   std::atomic<int> next = 0;
   auto work = [&] {
@@ -203,7 +204,9 @@ Film render(const Scene& scene, const Sky& sky, const View& view) {
           float px = x + 0.5f + (rng() + rng() - 1) * 0.95f, py = y + 0.5f + (rng() + rng() - 1) * 0.95f;
           Ray ray{{view.left + px / view.pixelsPerMetre, view.bottom + view.height - py / view.pixelsPerMetre, 200}, {0, 0, -1}};
           Vec ground;
-          if (tracer.trace(ray, rng, sum, ground)) { cover++; continue; }
+          if (view.shadowOnly) {
+            ground = {ray.o.x, ray.o.y, 0};
+          } else if (tracer.trace(ray, rng, sum, ground)) { cover++; continue; }
           float a, b;
           tracer.groundShadow(ground, rng, a, b);
           sun += a;
@@ -212,7 +215,7 @@ Film render(const Scene& scene, const Sky& sky, const View& view) {
         size_t i = size_t(y) * w + x;
         float open = view.samples - cover;
         // Light is averaged over the covered part only, which is what straight alpha needs.
-        if (cover > 0) { film.sun.px[i] = sum.sun / cover; film.sky.px[i] = sum.sky / cover; film.lamp.px[i] = sum.lamp / cover; }
+        if (cover > 0) { film.sun.px[i] = sum.sun / cover; film.sky.px[i] = sum.sky / cover; film.lamp.px[i] = sum.lamp / cover; film.albedo.px[i] = sum.albedo / cover; film.normal.px[i] = sum.normal / cover; }
         if (open > 0) { film.sunSeen[i] = sun / open; film.skySeen[i] = skyLeft / open; }
         film.cover[i] = cover / view.samples;
       }
@@ -221,5 +224,6 @@ Film render(const Scene& scene, const Sky& sky, const View& view) {
   std::vector<std::thread> threads;
   for (int i = 0; i < kThreads; i++) { threads.emplace_back(work); }
   for (std::thread& t : threads) { t.join(); }
+  denoise(film, view);
   return film;
 }

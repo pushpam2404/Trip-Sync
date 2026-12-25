@@ -139,7 +139,7 @@ Land makeFields(Country country, float size, int seed) {
     straw.push_back(makeTuft(i + 20, 0.18f, {0.33f, 0.270f, 0.165f}));
     crop.push_back(makeBush(i + 40, 70, 0.26f, 0.30f, 0.13f, {0.115f, 0.165f, 0.028f}));
     vine.push_back(makeBush(i + 60, 260, 0.62f, 0.55f, 0.15f, {0.105f, 0.150f, 0.026f}));
-    scrub.push_back(makeBush(i + 80, 320, 0.55f, 0.65f, 0.09f, {0.090f, 0.115f, 0.030f}));
+    scrub.push_back(makeScrub(i + 80, 0.70f, 0.70f, {0.090f, 0.118f, 0.032f}));
   }
   auto pick = [](const std::vector<MeshPtr>& from, Rng& rng) { return from[size_t(rng() * from.size()) % from.size()]; };
   int whole = int(size);

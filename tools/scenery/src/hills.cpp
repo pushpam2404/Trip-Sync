@@ -51,45 +51,62 @@ Scene makeTreeline(float length, int seed) {
 }
 
 Scene makeRidge(float length, int seed) {
-  // A basalt spine: the crest wanders, gullies cut both flanks, and it dips under the ground where it ends.
+  // Seen from above: a basalt crest with spurs running down both flanks, scree in the gullies and forest climbing the foot.
+  constexpr float kFoot = 11.0f, kDeep = 17;
+  const int turns = int(std::lround(length / 17.3f));  // whole waves along the strip, so its ends meet
+  auto fold = [](float n) { return 1 - std::abs(2 * n - 1); };
+  ImagePtr boulders = loadImage("assets/aerial_rocks_02/disp.jpg", false), rubble = loadImage("assets/rocky_terrain_02/disp.jpg", false);
+  auto crest = [=](float u) { return 6.0f * (fbm(u * turns, 1.3f, 3, seed, turns) - 0.5f); };
   auto height = [=](float x, float y) {
-    float k = 3 / length;
-    float bend = 7 * (fbm(x * k, 1.3f, 2, seed, 3) - 0.5f), off = std::abs(y - bend);
-    float gully = fbm(x * k * 4, y * k * 4, 5, seed + 1, 12), ridged = 1 - std::abs(2 * fbm(x * k * 3, y * k * 1.3f, 4, seed + 2, 9) - 1);
-    float z = 8.5f - 0.78f * off + 5.0f * (ridged - 0.6f) + 5.5f * (gully - 0.5f);
-    // Flat lava flows weathered into steps.
-    float step = z / 1.7f, f = step - std::floor(step);
-    return mix(z, (std::floor(step) + smoothstep(0.35f, 0.75f, f)) * 1.7f, 0.55f) + 0.25f * fbm(x * k * 40, y * k * 40, 3, seed + 4, 120);
+    float u = x / length, off = y - crest(u), down = std::abs(off) / kFoot;
+    float lean = 1.4f * (fbm(u * turns * 3, y * 0.17f, 3, seed + 3, turns * 3) - 0.5f);
+    // Spurs start narrow at the crest and spread as they fall, each side with its own.
+    float side = off > 0 ? 0.f : 40.f;
+    float spur = fold(fbm(u * turns * 4 + lean, side + y * 0.05f, 3, seed + 1, turns * 4)), rill = fold(fbm(u * turns * 11 + lean * 2, side + y * 0.11f, 3, seed + 2, turns * 11));
+    float z = 9.5f * (1 - std::pow(std::min(down, 1.6f), 1.25f)) + smoothstep(0.02f, 0.45f, down) * (5.0f * (spur - 0.62f) + 1.5f * (rill - 0.6f));
+    z += 1.3f * (fbm(u * turns * 6, y * 0.35f, 4, seed + 5, turns * 6) - 0.5f);
+    // Old lava flows stand out as low cliffs.
+    float step = z / 2.3f + 0.5f * fbm(u * turns * 5, y * 0.3f, 2, seed + 6, turns * 5), f = step - std::floor(step);
+    z += 0.75f * (smoothstep(0.40f, 0.60f, f) - f);
+    float scan = 0.90f * boulders->sample(u * turns, y / 17.3f).x + 0.35f * rubble->sample(u * turns * 3, y / 5.77f).x;
+    return z + scan - 1.4f * smoothstep(0.85f, 1.25f, down);
   };
   auto mesh = std::make_shared<Mesh>();
-  float margin = 8, deep = 17;
-  addSheet(*mesh, int((length + 2 * margin) / 0.06f), int(2 * deep / 0.06f), 0, [&](float u, float v) {
-    float x = mix(-margin, length + margin, u), y = mix(-deep, deep, v);
+  float margin = 8;
+  addSheet(*mesh, int((length + 2 * margin) / 0.05f), int(2 * kDeep / 0.05f), 0, [&](float u, float v) {
+    float x = mix(-margin, length + margin, u), y = mix(-kDeep, kDeep, v);
     return Vec{x, y, height(x, y)};
   });
   ImagePtr rock = loadImage("assets/aerial_rocks_02/diff.jpg"), rough = loadImage("assets/rocky_terrain_02/diff.jpg"), grass = loadImage("assets/aerial_grass_rock/diff.jpg");
   float rockMean = luminance(rock->mean()), roughMean = luminance(rough->mean()), grassMean = luminance(grass->mean());
   mesh->materials.push_back(paint::plain(0.2f, 0.95f));
   mesh->materials[0].shade = [=](const Vertex& at, Surface& s) {
-    float x = at.p.x / length, y = at.p.y / length;
-    Vec stone = mix(rock->sample(x * 3, y * 3) / rockMean, rough->sample(x * 7, y * 7) / roughMean, 0.5f) * Vec{0.098f, 0.088f, 0.079f};
-    stone = mix(stone, Vec(luminance(stone)), 0.6f);
-    Vec turf = grass->sample(x * 4, y * 4) / grassMean * mix(Vec{0.135f, 0.118f, 0.082f}, Vec{0.066f, 0.082f, 0.036f}, fbm(x * 12, y * 12, 3, 74, 12));
-    s.albedo = mix(stone, turf, smoothstep(0.80f, 0.95f, at.n.z + 0.10f * (fbm(x * 60, y * 60, 3, 75, 60) - 0.5f)));
+    float u = at.p.x / length, y = at.p.y;
+    // The same scan that shaped the stone colours it.
+    Vec stone = mix(rock->sample(u * turns, y / 17.3f) / rockMean, rough->sample(u * turns * 3, y / 5.77f) / roughMean, 0.4f);
+    stone = mix(Vec(luminance(stone)), stone, 0.35f) * Vec{0.112f, 0.098f, 0.084f} * (0.75f + 0.5f * fbm(u * turns * 8, y * 0.46f, 3, 77, turns * 8));
+    float damp = fbm(u * turns * 7, y * 0.4f, 4, 74, turns * 7);
+    Vec turf = grass->sample(u * turns * 2, y / 8.65f) / grassMean * mix(Vec{0.112f, 0.108f, 0.056f}, Vec{0.060f, 0.086f, 0.034f}, smoothstep(0.30f, 0.60f, damp));
+    float level = at.n.z + 0.45f * (fbm(u * turns * 30, y * 1.73f, 5, 75, turns * 30) - 0.5f) + 0.55f * (damp - 0.55f);
+    s.albedo = mix(stone, turf, 0.85f * smoothstep(0.72f, 0.88f, level));
   };
   mesh->smoothNormals();
   mesh->build();
   Scene scene;
   scene.add(place(mesh, {}));
   std::vector<MeshPtr> scrub, trees = forestTrees();
-  for (int i = 0; i < 4; i++) { scrub.push_back(makeBush(i + 80, 320, 0.55f, 0.65f, 0.09f, {0.085f, 0.105f, 0.030f})); }
+  for (int i = 0; i < 6; i++) { scrub.push_back(makeScrub(i + 80, 0.75f, 0.8f, {0.085f, 0.110f, 0.032f})); }
   Rng rng{uint32_t(seed) + 9};
-  for (int i = 0; i < int(length * 26); i++) {
-    float x = rng() * length, y = (rng() * 2 - 1) * deep, z = height(x, y);
-    float thick = fbm(x / length * 9, y / length * 9, 3, 76, 9);
-    if (z < 0.2f || rng() > smoothstep(0.42f, 0.70f, thick)) { continue; }
-    bool tree = rng() < 0.09f;
-    Instance one = tree ? place(trees[size_t(rng() * 4) % 4], {x, y, z - 0.6f}, rng() * 6.28f, 0.22f + 0.28f * rng()) : place(scrub[size_t(rng() * 4) % 4], {x, y, z - 0.15f}, rng() * 6.28f, 0.5f + 1.1f * rng() * rng());
+  for (int i = 0; i < int(length * 90); i++) {
+    float x = rng() * length, y = (rng() * 2 - 1) * kDeep, u = x / length, z = height(x, y), down = std::abs(y - crest(u)) / kFoot;
+    float thick = fbm(u * turns * 4, y * 0.23f, 3, 76, turns * 4);
+    if (z < -1.0f || down > 1.2f) { continue; }
+    // Trees hold on in the hollows, and close up into forest at the foot.
+    bool tree = rng() < 0.40f;
+    float chance = tree ? 0.55f * smoothstep(0.55f, 1.0f, down + 0.7f * (thick - 0.5f)) + 0.04f * smoothstep(0.5f, 0.6f, thick) : 0.55f * smoothstep(0.40f, 0.62f, thick);
+    if (rng() > chance) { continue; }
+    Instance one = tree ? place(trees[size_t(rng() * 4) % 4], {x, y, z - 1.2f}, rng() * 6.28f, 0.24f + 0.40f * rng() * std::min(down, 1.f), 0.15f * rng(), rng() * 6.28f)
+                        : place(scrub[size_t(rng() * 6) % 6], {x, y, z - 0.2f}, rng() * 6.28f, 0.35f + 0.9f * rng() * rng(), 0.3f * rng(), rng() * 6.28f);
     one.tone = foliage(rng(), rng);
     addWrapped(scene, one, length, 0, 6);
   }

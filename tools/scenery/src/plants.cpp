@@ -42,6 +42,22 @@ MeshPtr makeTuft(int seed, float height, Vec albedo) {
   return finish(mesh);
 }
 
+MeshPtr makeScrub(int seed, float radius, float height, Vec albedo) {
+  auto mesh = leafy(albedo);
+  Rng rng(uint32_t(seed) * 53 + 11);
+  // A few stems, each with a crown of its own, leaning out of a common root.
+  int stems = 4 + int(rng() * 4);
+  for (int k = 0; k < stems; k++) {
+    float b = rng() * 2 * kPi, reach = radius * (k ? 0.35f + 0.35f * rng() : 0.f), r = radius * (0.30f + 0.32f * rng()), top = height * (0.55f + 0.45f * rng());
+    for (int i = 0; i < 190; i++) {
+      float a = rng() * 2 * kPi, t = std::sqrt(rng()), ragged = 1 + 0.55f * (rng() - 0.5f), leaf = radius * (0.09f + 0.09f * rng());
+      float z = top * (0.45f + 0.55f * std::sqrt(std::max(0.f, 1 - t * t))) * (0.75f + 0.35f * rng());
+      addLeaf(*mesh, {reach * std::cos(b) + r * t * ragged * std::cos(a), reach * std::sin(b) + r * t * ragged * std::sin(a), z}, rng() * 2 * kPi, 0.9f - 1.0f * t + 0.6f * (rng() - 0.5f), leaf, leaf * 0.5f, 0.25f, 3, 0.7f);
+    }
+  }
+  return finish(mesh);
+}
+
 MeshPtr makeBush(int seed, int leaves, float radius, float height, float leafSize, Vec albedo) {
   auto mesh = leafy(albedo);
   Rng rng(uint32_t(seed) * 91 + 7);

@@ -10,15 +10,19 @@
 #include "rail.h"
 #include "road.h"
 
-// Every picture the site uses, by name. Run `scenery <name> [quality]`: 1 is final, 0.1 a quick look.
+// Every picture the site uses, by name. Run `scenery <name> [quality] [size]`: 1 and 1 are final, `0.1 0.5` a quick look.
 namespace {
-float quality = 1;
+float quality = 1, size = 1;
 
 const Sky& sky() {
   static const Sky loaded("assets/sky.hdr");
   return loaded;
 }
 int samples(int wanted) { return std::max(4, int(wanted * quality)); }
+Film shoot(const Scene& scene, View view) {
+  view.pixelsPerMetre *= size;
+  return render(scene, sky(), view);
+}
 void save(const Picture& p, const std::string& name) { p.save("out/" + name + ".png"); }
 
 Scene sceneOf(Instance one) {
@@ -32,28 +36,33 @@ Scene sceneOf(Instance one) {
  * Cars and bikes come twice, driving up and driving down the page, so the sun stays put when they turn round.
  * The sun's shadow is its own picture: the page swings it back on bends.
  */
+/** Between day and dusk: the ridge stands between a daylit forest and the evening. */
+const TimeOfDay kLate{kDay.sun * 0.45f + kDusk.sun * 0.55f, kDay.sky * 0.45f + kDusk.sky * 0.55f, kDusk.lamp, 1.f};
+
 /** Night under a brighter moon, for what is too dark to make out otherwise. */
 TimeOfDay moonlit(float moon) { return {kNight.sun * moon, kNight.sky * moon, kNight.lamp, kNight.exposure}; }
 
-void vehicle(const std::string& name, MeshPtr mesh, float scale, float moon = 1) {
+void vehicle(const std::string& name, MeshPtr mesh, float scale, float moon = 1, bool turns = true) {
   const TimeOfDay night = moonlit(moon);
   Scene scene = sceneOf(place(std::move(mesh), {}, 0, scale));
   for (bool down : {false, true}) {
+    if (down && !turns) { return; }
     std::string way = name + (down ? "-down" : "-up");
     View view{-1.6f, -2.5f, 3.2f, 5.0f, 120, samples(500)};
     view.sunTurn = down ? 180.f : 0.f;
-    Film body = render(scene, sky(), view);
+    Film body = shoot(scene, view);
     save(subject(body, kDay, true, false), way + "-day");
     save(subject(body, night, true, false), way + "-night");
     view = {-3.2f, -3.9f, 6.4f, 7.8f, 60, samples(200), true, 0.1f, view.sunTurn};
-    save(sunShadow(render(scene, sky(), view), kDay), way + "-shadow");
+    view.shadowOnly = true;
+    save(sunShadow(shoot(scene, view), kDay), way + "-shadow");
   }
 }
 
 /** Trees stand in a frame 1.8 crowns wide with the trunk 36% in, which leaves room for the shadow. */
 void tree(const std::string& name, Scene scene, float crown) {
   scene.build();
-  Film film = render(scene, sky(), {-0.65f * crown, -1.15f * crown, 1.8f * crown, 1.8f * crown, 640 / (1.8f * crown), samples(220)});
+  Film film = shoot(scene, {-0.65f * crown, -1.15f * crown, 1.8f * crown, 1.8f * crown, 640 / (1.8f * crown), samples(220)});
   save(subject(film, kDay, true, true), name + "-day");
   save(subject(film, kDusk, true, true), name + "-dusk");
   save(subject(film, kNight, true, true), name + "-night");
@@ -75,12 +84,18 @@ void trees() {
 void ground(const std::string& name, const Land& land, const std::map<std::string, TimeOfDay>& times) {
   View view{0, 0, land.size, land.size, 25, samples(72)};
   view.cutOut = false;
-  Film film = render(land.scene, sky(), view);
+  view.wrapX = view.wrapY = true;
+  Film film = shoot(land.scene, view);
   for (const auto& [when, time] : times) { save(subject(film, time, false, false), name + "-" + when); }
 }
 
+View wrapped(View view, bool along) {
+  (along ? view.wrapX : view.wrapY) = true;
+  return view;
+}
+
 void strip(const std::string& name, const Scene& scene, View view, const std::map<std::string, TimeOfDay>& times) {
-  Film film = render(scene, sky(), view);
+  Film film = shoot(scene, view);
   for (const auto& [when, time] : times) { save(subject(film, time, true, true), name + "-" + when); }
 }
 
@@ -88,7 +103,8 @@ void lawn() {
   Land land = makeFields(Country::Lawn, 20, 5);
   View view{0, 0, 20, 20, 32, samples(120)};
   view.cutOut = false;
-  Film film = render(land.scene, sky(), view);
+  view.wrapX = view.wrapY = true;
+  Film film = shoot(land.scene, view);
   // A mown field by day and by night, held close to one colour: words sit on this.
   save(levelled(subject(film, kDay, false, false), {0.655f, 0.755f, 0.500f}, 0.42f), "lawn-day");
   save(levelled(subject(film, kNight, false, false), {0.027f, 0.067f, 0.055f}, 0.45f), "lawn-night");
@@ -100,24 +116,34 @@ void lawn() {
 }
 
 void railway() {
-  strip("rail-bed", sceneOf(place(makeRailBed(12), {})), {0, -7.6f, 12, 10.4f, 64, samples(200)}, {{"day", kDay}});
+  strip("rail-bed", sceneOf(place(makeRailBed(12), {})), wrapped({0, -7.6f, 12, 10.4f, 64, samples(200)}, true), {{"day", kDay}});
   for (bool engine : {false, true}) {
-    // Lowered until the rails are the ground, so its shadow lands on the deck.
-    Scene coach = sceneOf(place(makeCoach(engine), {0, 0, -6.3f}));
-    strip(engine ? "engine" : "coach", coach, {-kCoachLength / 2, -2.4f, kCoachLength, 4.8f, 64, samples(200)}, {{"day", kDay}});
+    // Lowered until the rails are the ground, so its shadow lands on the deck. Its neighbours shade it too.
+    Scene train;
+    MeshPtr coach = makeCoach(false);
+    for (float at : {-1.f, 0.f, 1.f}) {
+      if (engine && at > 0) { continue; }
+      train.add(place(engine && at == 0 ? makeCoach(true) : coach, {at * kCoachLength, 0, -6.3f}));
+    }
+    train.build();
+    View view{-kCoachLength / 2, -2.62f, kCoachLength + (engine ? 3 : 0), 5.02f, 64, samples(200)};
+    view.wrapX = !engine;
+    strip(engine ? "engine" : "coach", train, view, {{"day", kDay}});
   }
 }
 
 void shore() {
-  strip("shore-left", makeShore(28, {-1, 0, 0}, 11), {-8.6f, 0, 8.8f, 28, 35, samples(140)}, {{"day", kDay}});
-  strip("shore-right", makeShore(28, {1, 0, 0}, 23), {-0.2f, 0, 8.8f, 28, 35, samples(140)}, {{"day", kDay}});
-  strip("shore-up", makeShore(42, {0, 1, 0}, 31), {0, -0.5f, 42, 9.1f, 35, samples(140)}, {{"day", kDay}});
+  strip("shore-left", makeShore(28, {-1, 0, 0}, 11), wrapped({-8.6f, 0, 8.8f, 28, 35, samples(140)}, false), {{"day", kDay}});
+  strip("shore-right", makeShore(28, {1, 0, 0}, 23), wrapped({-0.2f, 0, 8.8f, 28, 35, samples(140)}, false), {{"day", kDay}});
+  strip("shore-up", makeShore(42, {0, 1, 0}, 31), wrapped({0, -0.5f, 42, 9.1f, 35, samples(140)}, true), {{"day", kDay}});
 }
 
 const std::map<std::string, std::function<void()>> kPictures{
     {"car", [] { vehicle("car", makeCar(), 1); }},
-    // Half again its real size: at true scale it is lost beside the words on the road.
-    {"bike", [] { vehicle("bike", makeBike(), 1.5f, 2.2f); }},
+    // Larger than life: at true scale it is lost beside the words on the road.
+    {"bike", [] { vehicle("bike", makeBike(), 1.75f, 2.6f); }},
+    {"walk", [] { vehicle("walk", makeWalker(), 2.7f, 2.2f, false); }},
+    {"train", [] { vehicle("train", makeLoco(), 0.95f, 2.f, false); }},
     {"trees", trees},
     {"green", [] { ground("green", makeFields(Country::Green, 56, 3), {{"day", kDay}, {"night", moonlit(2)}}); }},
     {"dry", [] { ground("dry", makeFields(Country::Dry, 56, 8), {{"day", kDay}, {"dusk", kDusk}}); }},
@@ -125,8 +151,8 @@ const std::map<std::string, std::function<void()>> kPictures{
     {"forest", [] { ground("forest", makeForest(56, 3), {{"day", kDay}}); }},
     {"sea", [] { ground("sea", makeSea(56, 3), {{"day", kDay}}); }},
     {"lawn", lawn},
-    {"treeline", [] { strip("treeline", makeTreeline(48, 5), {0, -9, 48, 18, 28, samples(120)}, {{"day", kDay}, {"dusk", kDusk}, {"night", kNight}}); }},
-    {"ridge", [] { strip("ridge", makeRidge(52, 4), {0, -17, 52, 32, 28, samples(100)}, {{"dusk", kDusk}}); }},
+    {"treeline", [] { strip("treeline", makeTreeline(48, 5), wrapped({0, -9, 48, 18, 28, samples(120)}, true), {{"day", kDay}, {"dusk", kDusk}, {"night", kNight}}); }},
+    {"ridge", [] { strip("ridge", makeRidge(104, 4), wrapped({0, -17, 104, 32, 28, samples(100)}, true), {{"dusk", kLate}}); }},
     {"shore", shore},
     {"railway", railway},
     {"road", [] {
@@ -149,6 +175,7 @@ const std::map<std::string, std::function<void()>> kPictures{
 
 int main(int argc, char** argv) {
   std::string name = argc > 1 ? argv[1] : "";
+  if (argc > 3) { size = float(std::atof(argv[3])); }
   if (argc > 2) { quality = float(std::atof(argv[2])); }
   std::filesystem::create_directories("out");
   auto job = kPictures.find(name);

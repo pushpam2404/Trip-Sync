@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Downloads the CC0 scans (polyhaven.com) and single-header libraries the renderer needs. Nothing here is committed."""
+"""Downloads the CC0 scans (polyhaven.com), three single-header libraries and the Open Image Denoise build the renderer needs. Nothing here is committed."""
+import io
 import json
 import pathlib
+import tarfile
 import urllib.request
 
 HERE = pathlib.Path(__file__).parent
@@ -15,6 +17,8 @@ LIBS = {
     "stb_image.h": "https://raw.githubusercontent.com/nothings/stb/master/stb_image.h",
     "stb_image_write.h": "https://raw.githubusercontent.com/nothings/stb/master/stb_image_write.h",
 }
+
+OIDN = "https://github.com/RenderKit/oidn/releases/download/v2.5.1/oidn-2.5.1.arm64.macos.tar.gz"
 
 
 def get(url):
@@ -56,6 +60,10 @@ def texture(name):
 
 for lib, url in LIBS.items():
     save(url, HERE / "lib" / lib)
+if not (HERE / "lib" / "oidn").exists():
+    with tarfile.open(fileobj=io.BytesIO(get(OIDN))) as tar:
+        tar.extractall(HERE / "lib", filter="data")
+    (HERE / "lib" / "oidn-2.5.1.arm64.macos").rename(HERE / "lib" / "oidn")
 for item in MODELS:
     model(item)
 for item in TEXTURES:

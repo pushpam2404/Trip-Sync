@@ -24,6 +24,12 @@ float foam(float x, float y, int seed, int period) {
   float a = std::abs(2 * fbm(x, y, 4, seed, period) - 1), b = std::abs(2 * fbm(x * 2, y * 2, 4, seed + 9, period * 2) - 1);
   return 1 - std::min(a * 3.2f, 1.f) * std::min(b * 2.4f + 0.25f, 1.f);
 }
+/** The scans are rusty sandstone; Mumbai's shore is grey-brown. */
+MeshPtr basalt(const std::string& name, float spread) {
+  auto mesh = std::make_shared<Mesh>(*loadPlant(name, spread));
+  for (Material& m : mesh->materials) { m.shade = [](const Vertex&, Surface& s) { s.albedo = mix(s.albedo, Vec{1.04f, 1.0f, 0.93f} * luminance(s.albedo), 0.72f); }; }
+  return mesh;
+}
 }  // namespace
 
 Land makeSea(float size, int seed) {
@@ -39,9 +45,11 @@ Land makeSea(float size, int seed) {
     // Silt in slow clouds, then foam trailing off the steeper crests.
     s.albedo = mix(Vec{0.026f, 0.060f, 0.060f}, Vec{0.062f, 0.088f, 0.070f}, smoothstep(0.3f, 0.75f, fbm(x * 5, y * 5, 4, seed + 3, 5)));
     float crest = smoothstep(0.2f, 0.7f, at.p.z), patch = smoothstep(0.50f, 0.70f, fbm(x * 9, y * 9, 3, seed + 4, 9));
-    float white = smoothstep(0.80f, 0.97f, foam(x * 34, y * 34, seed + 5, 34)) * saturate(patch + 0.20f * crest * patch);
-    s.albedo = mix(s.albedo, 0.62f, 0.75f * white);
-    s.roughness = mix(0.17f, 0.8f, white);
+    // Foam is thickest along its curls and thins to bubbles beside them.
+    float bubbles = fbm(x * 420, y * 420, 3, seed + 6, 420), lace = foam(x * 34, y * 34, seed + 5, 34) * saturate(patch + 0.20f * crest * patch);
+    float white = smoothstep(0.42f, 1.0f, lace + 0.55f * (bubbles - 0.55f));
+    s.albedo = mix(s.albedo, 0.60f, 0.80f * white);
+    s.roughness = mix(0.27f, 0.85f, white);
   };
   mesh->materials.push_back(water);
   mesh->smoothNormals();
@@ -58,28 +66,30 @@ Scene makeShore(float length, Vec seaward, int seed) {
   float sizeX = along.x * length, sizeY = along.y * length;
   auto at = [&](float s, float out, float z) { return along * s + seaward * out + Vec{0, 0, z}; };
   Rng rng{uint32_t(seed)};
-  std::vector<MeshPtr> rocks{loadPlant("namaqualand_boulder_02", 1.5f), loadPlant("namaqualand_boulder_04", 1.4f), loadPlant("namaqualand_boulder_05", 1.6f)};
+  std::vector<MeshPtr> rocks{basalt("namaqualand_boulder_02", 1.5f), basalt("namaqualand_boulder_04", 1.4f), basalt("namaqualand_boulder_05", 1.6f)};
   int n = int(length * 8);
   for (int i = 0; i < n; i++) {
     float s = rng() * length, out = 0.3f + 4.6f * std::pow(rng(), 0.85f) + 1.2f * (fbm(s / length * 6, 0.5f, 2, seed, 6) - 0.5f);
     Instance one = place(rocks[size_t(rng() * 3) % 3], at(s, out, 0.75f - 0.26f * out + 0.2f * rng()), rng() * 6.28f, 0.45f + 0.75f * rng(), 0.9f * rng(), rng() * 6.28f);
     // Wet and weedy near the water.
     float wet = smoothstep(2.6f, 4.3f, out);
-    one.tone = mix(Vec{0.42f, 0.52f, 0.68f}, Vec{0.14f, 0.18f, 0.19f}, wet) * (0.6f + 0.6f * rng());
+    one.tone = mix(Vec{0.60f, 0.58f, 0.56f}, Vec{0.20f, 0.21f, 0.19f}, wet) * (0.6f + 0.6f * rng());
     addWrapped(scene, one, sizeX, sizeY, 3);
   }
   // Surf: a sheet full of holes, thick against the rocks and torn to lace further out.
-  constexpr int kPixels = 1600;
-  auto holes = std::make_shared<Image>(kPixels, kPixels);
+  constexpr int kWide = 4096, kHigh = 1200;
+  auto holes = std::make_shared<Image>(kWide, kHigh);
   int period = int(length * 1.4f);
-  for (int j = 0; j < kPixels; j++) {
-    for (int i = 0; i < kPixels; i++) {
-      float s = float(i) / kPixels, out = 8.0f * j / kPixels;
+  int fine = int(length * 11);
+  for (int j = 0; j < kHigh; j++) {
+    for (int i = 0; i < kWide; i++) {
+      float s = float(i) / kWide, out = 8.0f * j / kHigh;
       float reach = 5.6f + 3.0f * (fbm(s * 7, 0.2f, 3, seed + 5, 7) - 0.5f);
       float dense = smoothstep(reach + 1.6f, reach - 1.6f, out);
       // Bubbles let the water show between them, so the edge of the foam is a scatter and not a line.
       float cover = smoothstep(0.42f, 0.98f, foam(s * period, out / length * period, seed + 6, period) * mix(0.25f, 1.f, dense)) * mix(0.35f, 0.92f, dense) + 0.10f * dense;
-      holes->at(i, j) = rng() < cover ? 1.f : 0.f;
+      float bubble = smoothstep(0.22f, 0.78f, fbm(s * fine, out / length * fine, 3, seed + 7, fine));
+      holes->at(i, j) = mix(bubble, rng(), 0.25f) < cover ? 1.f : 0.f;
     }
   }
   auto surf = std::make_shared<Mesh>();
