@@ -48,7 +48,7 @@
   }
 
   /* ---- The road from you to there ---- */
-  .drive-road { --lane: clamp(6rem, 27cqw, 14rem); grid-area: road; min-width: 0; min-height: 0; }
+  .drive-road { --lane: clamp(6rem, 27cqw, 14rem); grid-area: road; min-width: 0; min-height: 0; clip-path: inset(-100vh -100vw 0); }
   .drive-end { flex-shrink: 0; display: flex; justify-content: center; padding-top: 0.5rem; }
   .drive-end .paint { display: none; }
   .drive-ahead {

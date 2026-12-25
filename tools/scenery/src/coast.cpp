@@ -3,20 +3,22 @@
 #include "sow.h"
 
 namespace {
-/** Swell and chop as sums of waves that fit the tile a whole number of times. */
+/** Swell as a sum of waves that fit the tile a whole number of times, with chop from noise: crossing short waves weave a plaid. */
 float waves(float x, float y, float size, int seed) {
   Rng rng(uint32_t(seed) * 13 + 1);
   float z = 0, k = 2 * kPi / size;
   // Domain wobble keeps the crests from running dead straight.
   float bendX = 1.6f * fbm(x / size * 6, y / size * 6, 3, seed, 6), bendY = 1.6f * fbm(x / size * 6, y / size * 6, 3, seed + 7, 6);
-  for (int i = 0; i < 46; i++) {
-    float n = 4 * std::pow(1.095f, float(i)), towards = 0.55f + (rng() - 0.5f) * (0.9f + i * 0.035f);
+  for (int i = 0; i < 18; i++) {
+    float n = 4 * std::pow(1.095f, float(i)), towards = 0.55f + (rng() - 0.5f) * 1.1f;
     int kx = int(std::lround(n * std::cos(towards))), ky = int(std::lround(n * std::sin(towards)));
     float amplitude = 0.95f / std::pow(std::hypot(float(kx), float(ky)) + 1, 1.12f);
     float phase = k * (kx * (x + bendX) + ky * (y + bendY)) + rng() * 2 * kPi;
     z += amplitude * (1 - std::pow(std::abs(std::sin(phase * 0.5f)), 1.4f) * 1.6f);
   }
-  return z;
+  float u = x / size + bendX * 0.012f, v = y / size + bendY * 0.012f;
+  float chop = std::abs(2 * fbm(u * 44, v * 44, 3, seed + 11, 44) - 1), ripple = std::abs(2 * fbm(u * 130, v * 130, 2, seed + 12, 130) - 1);
+  return z - 0.22f * chop - 0.07f * ripple;
 }
 
 /** Lacy sea foam: thin curls between bubbles of open water. */
