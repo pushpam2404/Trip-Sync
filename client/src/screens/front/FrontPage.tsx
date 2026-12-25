@@ -4,6 +4,7 @@ import { ArrowRightIcon } from '../../components/ui/icons';
 import { Vehicle } from '../../components/road/Vehicle';
 import { DemoButton } from './DemoButton';
 import { Drawing } from './Drawing';
+import { Foreground, Shore } from './Foreground';
 import { Overhead } from './Overhead';
 import { Stretch } from './Stretch';
 import { FoodStop, GhatStop, RouteStop, SakhaStop, StayStop, TripSummary } from './stops';
@@ -22,11 +23,13 @@ export default function FrontPage() {
       <Overhead reading={reading} />
       <main ref={page} className="front-road">
         {trip && <Drawing trip={trip} />}
+        {trip && <Foreground trees={trip.trees} />}
         <div ref={car} className="front-car" data-night={reading.km < 50} aria-hidden="true">
           <Vehicle mode={choices.mode} />
         </div>
 
         <section data-field="dawn" className="leg">
+          <Shore />
           <Stretch road={[0.56, 0.72]} phone={[0.5, 0.94]} km={170} className="start">
             <h1 className="start-title" data-solid>Plan the road trip, then just drive.</h1>
             <div className="start-more on-tar on-dark">
@@ -39,7 +42,7 @@ export default function FrontPage() {
 
         <RouteStop choices={choices} onChoose={onChoose} />
         <FoodStop choices={choices} onChoose={onChoose} />
-        <GhatStop />
+        <GhatStop reading={reading} />
         <StayStop choices={choices} onChoose={onChoose} />
         <SakhaStop />
 

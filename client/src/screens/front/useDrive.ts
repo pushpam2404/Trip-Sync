@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { findLayers, moveLayers } from './depth';
+import { plant } from './planting';
+import type { Planted } from './planting';
 import { headingAt, kmAt, roadAt, roadPieces, yOfKm } from './roadShape';
 import type { Anchor, KmPost, Piece } from './roadShape';
 
@@ -14,6 +17,7 @@ export interface Trip {
   pieces: Array<Piece>;
   stones: Array<{ km: number; x: number; y: number }>;
   fields: Array<{ name: string; y: number }>;
+  trees: Array<Planted>;
   width: number;
   height: number;
   park: number;
@@ -24,6 +28,8 @@ export interface Trip {
 export interface Reading {
   km: number;
   bend: { turn: 'left' | 'right'; metres: number } | null;
+  /** Hairpins behind you. */
+  turned: number;
 }
 
 /** Where the car sits in the window while you scroll. */
@@ -61,7 +67,11 @@ function survey(page: HTMLElement): Trip {
   posts[0].y = carLine();
   const height = page.scrollHeight;
   const parkBox = box(page.querySelector('[data-park]') ?? page);
-  const solids = [...page.querySelectorAll('[data-solid]')].map(box);
+  const solids = [...page.querySelectorAll<HTMLElement>('[data-solid]')].map((el) => {
+    // Words that stick to the window while the page moves need their whole column kept clear.
+    const column = el.dataset.solid === 'column' && el.parentElement ? box(el.parentElement) : box(el);
+    return { ...box(el), top: column.top, bottom: column.bottom };
+  });
   const stone = wide ? { w: 88, h: 120 } : { w: 60, h: 92 };
   const stones = Array.from({ length: 16 }, (_, i) => 160 - i * 10).flatMap((km) => {
     const y = yOfKm(posts, km);
@@ -71,13 +81,17 @@ function survey(page: HTMLElement): Trip {
     return free === undefined || Math.abs(headingAt(anchors, y).x) > 0.8 ? [] : [{ km, x: free, y: y - stone.h }];
   });
 
+  const fields = [...page.querySelectorAll<HTMLElement>('[data-field]')].map((el) => ({ name: el.dataset.field ?? '', y: box(el).top }));
+  const keepClear = [...solids, ...stones.map(({ x, y }) => ({ left: x, right: x + stone.w, top: y, bottom: y + stone.h }))];
+
   return {
     anchors,
     posts,
     bends,
     stones,
+    fields,
+    trees: plant({ anchors, fields, keepClear, width, height, spare: window.innerHeight * 0.14 }),
     pieces: roadPieces(anchors, 0, height),
-    fields: [...page.querySelectorAll<HTMLElement>('[data-field]')].map((el) => ({ name: el.dataset.field ?? '', y: box(el).top })),
     width,
     height,
     park: (parkBox.top + parkBox.bottom) / 2,
@@ -90,7 +104,7 @@ export function useDrive() {
   const page = useRef<HTMLElement>(null);
   const car = useRef<HTMLDivElement>(null);
   const [trip, setTrip] = useState<Trip | null>(null);
-  const [reading, setReading] = useState<Reading>({ km: 170, bend: null });
+  const [reading, setReading] = useState<Reading>({ km: 170, bend: null, turned: 0 });
 
   useEffect(() => {
     const el = page.current;
@@ -107,10 +121,12 @@ export function useDrive() {
     const vehicle = car.current;
     if (!el || !vehicle || !trip) { return; }
     const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const layers = still.matches ? [] : findLayers(el);
     let frame = 0;
     const drive = () => {
       frame = 0;
       const top = el.getBoundingClientRect().top;
+      moveLayers(layers, top);
       const line = carLine();
       const reached = Math.min(trip.park, line - top);
       // With reduced motion the car stays parked in Mumbai and only the sign keeps count.
@@ -129,12 +145,14 @@ export function useDrive() {
       for (const town of trip.towns) { town.el.toggleAttribute('data-lit', reached > town.y - 220); }
 
       const km = Math.round(kmAt(trip.posts, reached));
-      const next = trip.bends.find((bend) => bend.y > reached);
+      const index = trip.bends.findIndex((bend) => bend.y > reached);
+      const turned = index === -1 ? trip.bends.length : index;
+      const next = trip.bends.at(index === -1 ? trip.bends.length : index);
       const near = next && reached > trip.bends[0].y - 500;
       const metres = next ? Math.max(50, Math.round((next.y - reached) / 50) * 50) : 0;
       setReading((old) => {
         const bend = near ? { turn: next.turn, metres } : null;
-        return old.km === km && old.bend?.metres === bend?.metres && old.bend?.turn === bend?.turn ? old : { km, bend };
+        return old.km === km && old.bend?.metres === bend?.metres && old.turned === turned && Boolean(old.bend) === Boolean(bend) ? old : { km, bend, turned };
       });
     };
     const request = () => { frame ||= requestAnimationFrame(drive); };

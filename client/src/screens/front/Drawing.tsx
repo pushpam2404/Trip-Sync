@@ -14,11 +14,20 @@ export const Drawing = memo(({ trip }: { trip: Trip }) => {
 
   return (
     <div className="drawing" aria-hidden="true">
-      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-        {fields.map((field, i) => {
-          const tilt = i % 2 ? slant : -slant;
-          return <path key={field.name} className={`field field-${field.name}`} d={`M0 ${i ? field.y + tilt : 0}L${width} ${i ? field.y - tilt : 0}V${height}H0Z`} />;
-        })}
+      {fields.map((field, i) => {
+        const end = fields[i + 1]?.y ?? height;
+        const [left, right] = i === 0 ? [0, 0] : i % 2 ? [2 * slant, 0] : [0, 2 * slant];
+        return (
+          <div
+            key={field.name}
+            className={`field field-${field.name}`}
+            style={{ top: field.y - (i ? slant : 0), height: end - field.y + 2 * slant, clipPath: `polygon(0 ${left}px, 100% ${right}px, 100% 100%, 0 100%)` }}
+          >
+            <div className="ground" data-depth="0.8" />
+          </div>
+        );
+      })}
+      <svg className="road-drawing" width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
         {layer('road-tar', 0)}
         {layer('road-edge', kerb)}
         {layer('road-tar', kerb + line)}

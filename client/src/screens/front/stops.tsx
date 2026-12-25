@@ -3,8 +3,10 @@ import { useState } from 'react';
 import { Plate } from '../../components/ui/Plate';
 import { RouteLine } from '../../components/ui/RouteLine';
 import { TurnOff } from '../../components/road/TurnOff';
-import { ArrowRightIcon, BikeIcon, CarIcon, CheckIcon, PlusIcon } from '../../components/ui/icons';
+import { ArrowRightIcon, BikeIcon, CarIcon, CheckIcon, PlusIcon, TurnLeftIcon, TurnRightIcon } from '../../components/ui/icons';
+import { RailBridge, Ridge } from './Foreground';
 import { Stretch, Town } from './Stretch';
+import type { Reading } from './useDrive';
 
 export interface Choices {
   mode: '4W' | '2W';
@@ -28,7 +30,7 @@ export function RouteStop({ choices, onChoose }: StopProps) {
     <section data-field="morning" className="leg" aria-labelledby="stop-route">
       <Town name="Thane" road={[0.5, 0.36]} km={145} />
       <Stretch road={[0.5, 0.36]} className="route-stop">
-        <div data-solid>
+        <div data-solid className="parcel">
           <h2 id="stop-route" className="leg-title">Two places, and how you’re getting there</h2>
           <p className="leg-text">Type where from and where to, then pick a car, bike, train or your own two feet. Your number plate is remembered for next time.</p>
         </div>
@@ -113,14 +115,29 @@ export function FoodStop({ choices, onChoose }: StopProps) {
   );
 }
 
-export function GhatStop() {
+const HAIRPINS = ['right', 'left', 'right', 'left', 'right'] as const;
+const TURN_ICONS = { left: TurnLeftIcon, right: TurnRightIcon };
+
+export function GhatStop({ reading: { bend, turned } }: { reading: Reading }) {
   return (
     <section data-field="ghat" className="leg dark ghat" aria-labelledby="stop-ghat">
       <Town name="Kasara" road={[0.5, 0.3]} km={64} />
+      <RailBridge />
       <div className="ghat-climb">
-        <div className="ghat-words" data-solid data-road-phone="0.085,0.17">
+        <div className="ghat-words parcel" data-solid="column" data-road-phone="0.085,0.17">
           <h2 id="stop-ghat" className="leg-title">In the ghat, look up</h2>
           <p className="leg-text">The next turn always sits at the top of the screen. If the map can’t load on a hillside, you still get every turn as a list.</p>
+          <ol className="hairpins">
+            {HAIRPINS.map((turn, i) => {
+              const Icon = TURN_ICONS[turn];
+              return (
+                <li key={i} data-now={bend !== null && turned === i} data-past={i < turned}>
+                  <Icon className="size-8 shrink-0" aria-hidden="true" />
+                  <span>Hairpin {turn}</span>
+                </li>
+              );
+            })}
+          </ol>
         </div>
         <div
           className="ghat-road"
@@ -130,6 +147,7 @@ export function GhatStop() {
           data-bends-phone="0.085,0.84,0.16,0.84,0.16,0.84,0.4"
         />
       </div>
+      <Ridge />
     </section>
   );
 }
@@ -141,7 +159,7 @@ export function StayStop({ choices, onChoose }: StopProps) {
     <section data-field="dusk" className="leg dark" aria-labelledby="stop-stay">
       <Town name="Igatpuri" road={[0.76, 0.4]} km={46} />
       <Stretch road={[0.76, 0.4]} className="stay-stop">
-        <div data-solid>
+        <div data-solid className="parcel">
           <h2 id="stop-stay" className="leg-title">Sun’s going. Pick a bed.</h2>
           <ul className="stay-list" aria-label="Sample stays">
             {STAYS.map((name) => (
@@ -184,7 +202,7 @@ export function SakhaStop() {
   return (
     <section data-field="night" className="leg dark" aria-labelledby="stop-sakha">
       <Stretch road={[0.6, 0.6]} className="sakha-stop">
-        <div className="sakha-words" data-solid>
+        <div className="sakha-words parcel" data-solid>
           <h2 id="stop-sakha" className="leg-title">Nobody awake to ask? Ask Sakha.</h2>
           <p className="leg-text">Sakha is the co-pilot. Say where you’re going in a sentence and the answer can start the drive.</p>
           <ul className="sakha-asks" aria-label="Ask Sakha">

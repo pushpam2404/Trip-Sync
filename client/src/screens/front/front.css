@@ -9,12 +9,18 @@
 
 /* ---- Drawing ---- */
 .drawing { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.field-dawn { fill: #b9d6d4; }
-.field-morning { fill: #a9cd98; }
-.field-noon { fill: #cbd36e; }
-.field-ghat { fill: #1d5a3b; }
-.field-dusk { fill: #8f3d1f; }
-.field-night { fill: #07110e; }
+.field { position: absolute; inset-inline: 0; overflow: hidden; }
+/* The land lies lower than the road, so it slips past slower. */
+.ground { position: absolute; inset: -28% -12%; opacity: var(--grain, 0.14); background: var(--tile) 0 0 / var(--tile-size, 900px); will-change: translate; }
+.field-dawn { background: #b9d6d4; --tile: url("../../assets/land/water.svg"); --tile-size: 480px; --grain: 0.2; }
+.field-morning { background: #a9cd98; --tile: url("../../assets/land/plots.svg"); --grain: 0.13; }
+.field-noon { background: #cbd36e; --tile: url("../../assets/land/plots.svg"); --tile-size: 1200px; --grain: 0.16; }
+.field-ghat { background: #1d5a3b; --tile: url("../../assets/land/contours.svg"); --grain: 0.42; }
+.field-dusk { background: #8f3d1f; --tile: url("../../assets/land/contours.svg"); --tile-size: 1300px; --grain: 0.3; }
+.field-night { background: #07110e; --tile: url("../../assets/land/vines.svg"); --grain: 0.75; }
+.field-morning .ground, .field-noon .ground { rotate: -9deg; }
+.field-night .ground { rotate: 7deg; }
+.road-drawing { position: absolute; inset: 0; }
 .drawing path[class^="road-"] { fill: none; stroke-linejoin: round; }
 .road-tar { stroke: #2a2f34; }
 .road-edge { stroke: #f6f7f4; }
@@ -29,6 +35,61 @@
 .front-car .vehicle { position: absolute; width: 100px; height: 179px; left: -50px; top: -89px; max-width: none; }
 .front .front-car .beam { opacity: 0; }
 .front .front-car[data-night="true"] .beam { opacity: 0.3; }
+
+/* Words on the land stand on a plain plot, clear of the pattern. */
+[data-field="morning"] { --land: #a9cd98; }
+[data-field="noon"] { --land: #cbd36e; }
+[data-field="ghat"] { --land: #1d5a3b; }
+[data-field="dusk"] { --land: #8f3d1f; }
+[data-field="night"] { --land: #07110e; }
+.parcel { background: var(--land); box-shadow: 0 0 0 var(--margin, 0.625rem) var(--land); }
+
+/* ---- Foreground: passes over the car ---- */
+.foreground { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.planted { position: absolute; }
+.shore { position: absolute; z-index: 3; inset: 0; pointer-events: none; }
+.shore .planted { margin-left: -9vw; }
+.leaf-dawn { --leaf-low: #1c6a4c; --leaf-high: #2f8f63; }
+.leaf-morning { --leaf-low: #2f7a3d; --leaf-high: #48994d; --leaf-top: #63b05f; }
+.leaf-noon { --leaf-low: #5f7d1d; --leaf-high: #7e9c2a; --leaf-top: #9bb53a; }
+.leaf-ghat { --leaf-low: #0d3a25; --leaf-high: #175034; --leaf-top: #246845; }
+.leaf-dusk { --leaf-low: #4b1f12; --leaf-high: #69301a; --leaf-top: #c0622c; }
+.leaf-night { --leaf-low: #0b2119; --leaf-high: #123024; --leaf-top: #1a4030; }
+
+.rail { position: relative; z-index: 3; height: 7.5rem; pointer-events: none; overflow-x: clip; }
+.rail > * { position: absolute; inset-inline: 0; }
+.rail-deck {
+  inset-block: 0;
+  border-block: 0.625rem solid #b9beb8;
+  background:
+    linear-gradient(#0000 26%, #d9ddd8 26% 29%, #0000 29% 71%, #d9ddd8 71% 74%, #0000 74%),
+    repeating-linear-gradient(90deg, #0000 0 0.875rem, #3a332c 0.875rem 1.375rem) center / 100% 68% no-repeat,
+    #6d665c;
+  box-shadow: 0 2.25rem 0 rgb(0 0 0 / 0.34);
+}
+.train { inset-block: 1.5rem; display: flex; justify-content: center; gap: 0.375rem; }
+.coach {
+  flex: 0 0 19vw;
+  min-width: 15rem;
+  border-block: 0.4375rem solid #a3271c;
+  border-radius: 0.25rem;
+  background:
+    linear-gradient(90deg, #0000 12%, #8d9592 12% 24%, #0000 24% 44%, #8d9592 44% 56%, #0000 56% 76%, #8d9592 76% 88%, #0000 88%) center / 100% 46% no-repeat,
+    #c5cbc7;
+  box-shadow: 0 0.75rem 0 rgb(0 0 0 / 0.3);
+}
+.loco { order: 1; border-color: #f6f7f4; border-radius: 0.25rem 1.75rem 1.75rem 0.25rem; background: linear-gradient(90deg, #a3271c 14%, #f6f7f4 14% 18%, #a3271c 18% 82%, #14181c 82% 88%, #a3271c 88%); }
+.rail-wire { top: 50%; height: 3px; background: #14181c; }
+
+.ridge { position: relative; z-index: 3; height: 150vh; margin-block: 12vh -52vh; pointer-events: none; }
+.ridge svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.ridge-shadow { fill: rgb(0 0 0 / 0.32); }
+.ridge-line { fill: none; stroke: rgb(0 0 0 / 0.2); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.ridge-1 .ridge-land { fill: #17482f; }
+.ridge-2 .ridge-land { fill: #5e4a22; }
+.ridge-3 .ridge-land { fill: #b04f22; }
+
+.hairpins { display: none; }
 
 /* ---- Overhead sign ---- */
 .overhead {
@@ -99,11 +160,11 @@
 .stretch > *, .ghat-words { z-index: 2; }
 .on-tar { background: #2a2f34; color: #f6f7f4; }
 .leg-title {
-  font-family: var(--font-display);
-  font-size: clamp(2.125rem, 1.3rem + 3vw, 4rem);
+  font-family: var(--font-paint);
+  font-stretch: 50%;
+  font-size: clamp(3.25rem, 1.6rem + 5vw, 9rem);
   font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1;
+  line-height: 0.9;
   text-wrap: balance;
 }
 .leg-text { margin-top: 1rem; max-width: 34rem; font-size: 1.125rem; font-weight: 500; }
@@ -139,14 +200,14 @@
 .start-title {
   font-family: var(--font-paint);
   font-stretch: 50%;
-  font-size: 24vw;
+  font-size: 21.5vw;
   font-weight: 800;
   letter-spacing: 0;
   line-height: 0.88;
   text-wrap: wrap;
   background: #2a2f34;
 }
-.start-more { margin-top: 1.25rem; padding-block: 0.25rem; font-weight: 500; font-size: 1.0625rem; }
+.start-more { margin-top: 0.875rem; padding-block: 0.25rem; font-weight: 500; font-size: 1.0625rem; }
 .start-demo { display: none; }
 .start-hint { margin-top: 0.75rem; font-weight: 700; }
 
@@ -171,6 +232,8 @@
 /* Shahapur: side streets */
 .food-stop { display: grid; gap: 2.5rem; }
 .food-intro, .food-note { padding: 0 1.25rem 0 calc(var(--pw) + 1.25rem); }
+.food-intro, .food-note { background: linear-gradient(var(--land) 0 0) content-box; }
+.food-places { background: var(--land); }
 .food-turnoffs { margin-left: var(--pw); gap: 2rem; }
 .food-turnoffs .turnoff { padding-left: 1.25rem; }
 .food-turnoffs .turnoff > svg { transition: transform 200ms var(--ease-out-quart); }
@@ -300,8 +363,16 @@
   .food-turnoffs .turnoff .text-xl { font-size: 2.25rem; }
   .food-places { padding: 1rem 4vw 0 3.5rem; }
 
-  .ghat-climb { position: relative; }
+  .ghat-climb { position: relative; padding-top: 6rem; }
   .ghat-words { position: sticky; top: 30vh; width: 34vw; padding: 0 0 0 4vw; }
+  .front { --margin: 1.25rem; }
+  .shore .planted { margin-left: 0; }
+  .rail { height: 11rem; }
+  .train { inset-block: 2.25rem; }
+  .hairpins { display: grid; margin-top: 1.75rem; }
+  .hairpins li { display: flex; align-items: center; gap: 1rem; padding: 0.625rem 1rem 0.625rem 0; border-top: 1px solid rgb(255 255 255 / 0.28); font-size: 1.375rem; font-weight: 700; transition: background-color 200ms, color 200ms, padding 200ms var(--ease-out-quart); }
+  .hairpins li[data-past="true"] { color: rgb(255 255 255 / 0.55); }
+  .hairpins li[data-now="true"] { padding-inline: 1rem; background: #0b6b45; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
   .ghat-road { height: 210vh; margin-top: 8rem; }
 
   .stay-stop { padding: 0 calc(100vw - var(--dl) + 4vw) 0 4vw; }
