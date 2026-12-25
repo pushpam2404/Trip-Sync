@@ -2,11 +2,11 @@
 export function LogoMark({ className = 'size-8' }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <path d="M6 29V14.5a10 10 0 0 1 20 0V29z" fill="var(--surface)" stroke="var(--ink)" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M6 14.5a10 10 0 0 1 20 0z" fill="var(--accent)" stroke="var(--ink)" strokeWidth="1.8" strokeLinejoin="round" />
-      <path d="M11.5 24.5c3.5 0 5-2.5 9-2.5" fill="none" stroke="var(--ink)" strokeWidth="1.8" strokeLinecap="round" />
-      <circle cx="11.5" cy="24.5" r="1.7" fill="var(--ink)" />
-      <circle cx="20.5" cy="22" r="1.7" fill="var(--ink)" />
+      <path d="M6 29V14.5a10 10 0 0 1 20 0V29z" fill="#fff" stroke="#14170f" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M6 14.5a10 10 0 0 1 20 0z" fill="var(--accent)" stroke="#14170f" strokeWidth="1.8" strokeLinejoin="round" />
+      <path d="M11.5 24.5c3.5 0 5-2.5 9-2.5" fill="none" stroke="#14170f" strokeWidth="1.8" strokeLinecap="round" />
+      <circle cx="11.5" cy="24.5" r="1.7" fill="#14170f" />
+      <circle cx="20.5" cy="22" r="1.7" fill="#14170f" />
     </svg>
   );
 }

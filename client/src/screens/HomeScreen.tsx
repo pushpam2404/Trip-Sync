@@ -1,10 +1,12 @@
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { useTrips } from '../contexts/TripContext';
 import { useStartTrip } from '../hooks/useStartTrip';
 import { Plate } from '../components/ui/Plate';
-import { RouteLine } from '../components/ui/RouteLine';
-import { SakhaIcon, PlannerIcon, SavedIcon, HistoryIcon, ArrowRightIcon, NavigateIcon } from '../components/ui/icons';
+import { Notice } from '../components/ui/Notice';
+import { TripRoad } from '../components/road/TripRoad';
+import { SakhaIcon, PlannerIcon, NavigateIcon, ArrowRightIcon } from '../components/ui/icons';
+import { pickHomeTrip } from './homeTrip';
 
 const today = () => new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
 
@@ -12,90 +14,122 @@ const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 export default function HomeScreen() {
   const { user } = useAuth();
-  const { trips, savedRoutes, isLoading } = useTrips();
+  const { trips, savedRoutes, isLoading, loadError, reload } = useTrips();
   const startTrip = useStartTrip();
-  const navigate = useNavigate();
 
-  const firstName = user?.name.trim().split(/\s+/)[0] ?? 'there';
-  const lastTrip = trips[0];
+  const firstName = user?.name.trim().split(/\s+/)[0];
+  const lead = pickHomeTrip(trips);
   const vehicles = [...(user?.fourWheelers ?? []), ...(user?.twoWheelers ?? [])];
-
-  const entries = [
-    { to: '/sakha', icon: SakhaIcon, title: 'Ask Sakha', text: 'Chat about a route, or type two places and go.' },
-    { to: '/planner', icon: PlannerIcon, title: 'Plan a trip', text: 'Find a stay and places to visit near your destination.' },
-    { to: '/saved', icon: SavedIcon, title: 'Saved routes', text: isLoading ? 'Loading your routes' : savedRoutes.length ? plural(savedRoutes.length, 'route') + ' ready to drive' : 'Routes you save in the planner show up here.' },
-    { to: '/history', icon: HistoryIcon, title: 'Trip history', text: isLoading ? 'Loading your trips' : trips.length ? plural(trips.length, 'trip') + ' logged' : 'Finished trips are logged here.' },
-  ];
+  const state = lead ? 'ready' : isLoading ? 'loading' : 'empty';
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-10 pt-6 sm:px-8 sm:pt-10">
-      <p className="text-lg text-ink-soft">{today()}</p>
-      <h1 className="t-display mt-1 break-words">{firstName === 'there' ? 'Your trips' : `${firstName}’s trips`}</h1>
+    <div className="mx-auto w-full max-w-5xl px-4 pb-10 pt-4 sm:px-8 sm:pt-6">
+      <header className="gantry gantry-top mx-auto">
+        <div className="gantry-face flex flex-wrap items-baseline justify-between gap-x-6">
+          <h1 className="t-title break-words">{firstName ? `${firstName}’s trips` : 'Your trips'}</h1>
+          <p className="font-semibold text-white/90">{today()}</p>
+        </div>
+      </header>
 
-      <button
-        type="button"
-        onClick={() => { void navigate('/sakha?tab=route'); }}
-        className="mt-8 flex min-h-16 w-full items-center justify-between gap-4 rounded-[var(--radius-control)] bg-accent px-5 text-left text-on-accent transition-[filter] hover:brightness-95"
-      >
-        <span>
-          <span className="block font-display text-xl font-semibold leading-tight">Where to?</span>
-          <span className="block text-sm opacity-80">Start a trip from any two places</span>
-        </span>
-        <NavigateIcon className="size-6 shrink-0" aria-hidden="true" />
-      </button>
-
-      <section className="mt-10" aria-labelledby="home-start">
-        <h2 id="home-start" className="t-heading mb-1">Jump in</h2>
-        <ul className="rows">
-          {entries.map(({ to, icon: Icon, title, text }) => (
-            <li key={to}>
-              <Link to={to} className="group flex min-h-16 items-center gap-4 py-3.5">
-                <Icon className="size-6 shrink-0 text-ink-soft group-hover:text-ink" aria-hidden="true" />
-                <span className="min-w-0 flex-1">
-                  <span className="block font-display text-lg font-semibold leading-tight">{title}</span>
-                  <span className="block text-ink-soft">{text}</span>
-                </span>
-                <ArrowRightIcon className="size-5 shrink-0 text-ink-muted transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {lastTrip && (
-        <section className="mt-10" aria-labelledby="home-last">
-          <h2 id="home-last" className="t-heading mb-3">Last trip</h2>
-          <div className="rounded-[var(--radius-control)] border border-line bg-surface p-4">
-            <RouteLine from={lastTrip.from} to={lastTrip.to} />
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-              <p className="t-meta">{lastTrip.date}{lastTrip.duration ? `, about ${lastTrip.duration}` : ''}</p>
-              <button type="button" className="btn btn-outline btn-sm" onClick={() => startTrip(lastTrip.from, lastTrip.to)}>
-                Drive it again
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="mt-10" aria-labelledby="home-vehicles">
-        <div className="mb-3 flex items-baseline justify-between gap-4">
-          <h2 id="home-vehicles" className="t-heading">Your vehicles</h2>
-          <Link to="/account" className="font-semibold text-ink-soft underline decoration-line-strong underline-offset-4 hover:text-ink">
-            {vehicles.length ? 'Manage' : 'Add one'}
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div className="space-y-4">
+          {loadError && (
+            <Notice action={<button type="button" className="btn btn-outline btn-sm" onClick={() => { void reload(); }}>Try again</button>}>{loadError}</Notice>
+          )}
+          <TripRoad
+            id="home-trip"
+            title={lead ? (lead.upcoming ? 'Next trip' : 'Last trip') : 'No trips yet'}
+            state={state}
+            from={lead?.trip.from}
+            to={lead?.trip.to}
+            meta={lead && [lead.trip.date, lead.trip.duration && `about ${lead.trip.duration}`].filter(Boolean).join(', ')}
+            action={
+              lead && (
+                <button type="button" className="btn btn-primary flex-1" onClick={() => startTrip(lead.trip.from, lead.trip.to)}>
+                  <NavigateIcon className="size-5" aria-hidden="true" />
+                  {lead.upcoming ? 'Start this trip' : 'Drive it again'}
+                </button>
+              )
+            }
+          />
+          <Link to="/sakha?tab=route" className="on-yellow flex min-h-16 items-center justify-between gap-4 rounded-[var(--radius-control)] border-2 border-[#14170f] bg-accent px-5 py-3 text-on-accent">
+            <span>
+              <span className="block font-display text-2xl font-bold leading-tight">Where to?</span>
+              <span className="block text-sm font-medium">Start a trip from any two places</span>
+            </span>
+            <ArrowRightIcon className="size-7 shrink-0" aria-hidden="true" />
           </Link>
         </div>
-        {vehicles.length ? (
-          <ul className="flex flex-wrap gap-3">
-            {vehicles.map((v) => (
-              <li key={v.id}>
-                <Plate reg={v.regNumber} />
-              </li>
-            ))}
+
+        <div className="space-y-5">
+          <section aria-labelledby="home-saved" className="overflow-hidden rounded-[var(--radius-control)] bg-surface">
+            <div className="flex items-center justify-between gap-4 px-4 pt-3">
+              <h2 id="home-saved" className="t-heading">Saved routes</h2>
+              <Link to="/saved" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                {savedRoutes.length ? `All ${plural(savedRoutes.length, 'route')}` : 'Open'}
+              </Link>
+            </div>
+            {savedRoutes.length ? (
+              <ul className="space-y-2 p-2">
+                {savedRoutes.slice(0, 3).map((route) => (
+                  <li key={route.id}>
+                    <button type="button" className="gantry block w-full text-left" onClick={() => startTrip(route.origin, route.destination)}>
+                      <span className="gantry-face flex items-center gap-3 py-2!">
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate font-display text-lg font-bold leading-tight">{route.destination}</span>
+                          <span className="block truncate text-sm text-white/85">from {route.origin}</span>
+                        </span>
+                        <ArrowRightIcon className="size-5 shrink-0" aria-hidden="true" />
+                      </span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="px-4 pb-4 text-ink-soft">{isLoading ? 'Loading your routes' : 'Routes you save in the planner show up here.'}</p>
+            )}
+          </section>
+
+          <ul className="grid grid-cols-2 gap-3">
+            <li>
+              <Link to="/sakha" className="btn btn-outline btn-block min-h-14 bg-surface">
+                <SakhaIcon className="size-5" aria-hidden="true" />
+                Ask Sakha
+              </Link>
+            </li>
+            <li>
+              <Link to="/planner" className="btn btn-outline btn-block min-h-14 bg-surface">
+                <PlannerIcon className="size-5" aria-hidden="true" />
+                Plan a trip
+              </Link>
+            </li>
           </ul>
-        ) : (
-          <p className="text-ink-soft">No vehicles yet. Add a registration number and it will be offered when you start a trip.</p>
-        )}
-      </section>
+
+          <section aria-labelledby="home-vehicles">
+            <div className="mb-2 flex items-center justify-between gap-4">
+              <h2 id="home-vehicles" className="t-heading">Your vehicles</h2>
+              <Link to="/account" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                {vehicles.length ? 'Manage' : 'Add one'}
+              </Link>
+            </div>
+            {vehicles.length ? (
+              <ul className="flex flex-wrap gap-3">
+                {vehicles.map((v) => (
+                  <li key={v.id}><Plate reg={v.regNumber} /></li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-ink-soft">No vehicles yet. Add a registration number and it will be offered when you start a trip.</p>
+            )}
+          </section>
+
+          <p className="text-ink-soft">
+            <Link to="/history" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+              {isLoading ? 'Trip history' : `Trip history, ${plural(trips.length, 'trip')}`}
+            </Link>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

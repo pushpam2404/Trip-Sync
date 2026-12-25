@@ -42,8 +42,8 @@ export function AppShell() {
       </a>
 
       {/* Desktop rail */}
-      <aside className="hidden w-60 shrink-0 flex-col border-r border-line bg-surface px-4 py-6 md:flex">
-        <Link to="/" className="mb-8 px-2" aria-label="TripSync home">
+      <aside className="on-asphalt lane-edge hidden w-60 shrink-0 flex-col bg-asphalt px-4 py-6 text-white md:flex">
+        <Link to="/" className="mb-8 self-start px-2" aria-label="TripSync home">
           <Logo />
         </Link>
         <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
@@ -53,38 +53,33 @@ export function AppShell() {
               to={to}
               end={end}
               className={({ isActive }) =>
-                `relative flex min-h-11 items-center gap-3 rounded-[var(--radius-control)] px-3 font-semibold transition-colors ${
-                  isActive ? 'bg-raised text-ink' : 'text-ink-soft hover:bg-raised hover:text-ink'
+                `flex min-h-12 items-center gap-3 rounded-[var(--radius-control)] px-3 font-display text-lg font-bold transition-colors ${
+                  isActive ? 'bg-accent text-on-accent' : 'text-white/80 hover:bg-white/10 hover:text-white'
                 }`
               }
             >
-              {({ isActive }) => (
-                <>
-                  {isActive && <span className="absolute inset-y-0 left-0 w-1 rounded-full bg-accent" aria-hidden="true" />}
-                  <Icon className="size-5" aria-hidden="true" />
-                  {label}
-                </>
-              )}
+              <Icon className="size-5" aria-hidden="true" />
+              {label}
             </NavLink>
           ))}
         </nav>
         <Link
           to="/account"
-          className="flex min-h-12 items-center gap-3 rounded-[var(--radius-control)] px-2 text-left transition-colors hover:bg-raised"
+          className="flex min-h-12 items-center gap-3 rounded-[var(--radius-control)] px-2 text-left transition-colors hover:bg-white/10"
         >
-          <span className="grid size-9 place-items-center rounded-full bg-ink font-display text-sm font-semibold text-bg" aria-hidden="true">
+          <span className="grid size-9 place-items-center rounded-full bg-white font-display text-sm font-bold text-[#14170f]" aria-hidden="true">
             {initials(user?.name)}
           </span>
           <span className="min-w-0">
             <span className="block truncate font-semibold leading-tight">{user?.name}</span>
-            <span className="block text-sm text-ink-muted leading-tight">Account</span>
+            <span className="block text-sm text-white/70 leading-tight">Account</span>
           </span>
         </Link>
       </aside>
 
       <div className="flex min-h-0 flex-1 flex-col">
         {/* Phone top bar */}
-        <header className="pt-safe flex shrink-0 items-center justify-between border-b border-line bg-surface px-4 py-2 md:hidden">
+        <header className="on-asphalt pt-safe flex shrink-0 items-center justify-between bg-asphalt px-4 py-2 text-white md:hidden">
           <Link to="/" aria-label="TripSync home">
             <Logo />
           </Link>
@@ -93,7 +88,7 @@ export function AppShell() {
             aria-label="Account"
             className="grid size-11 place-items-center"
           >
-            <span className="grid size-9 place-items-center rounded-full bg-ink font-display text-sm font-semibold text-bg">
+            <span className="grid size-9 place-items-center rounded-full bg-white font-display text-sm font-bold text-[#14170f]">
               {initials(user?.name)}
             </span>
           </Link>
@@ -117,28 +112,23 @@ export function AppShell() {
         {/* Phone tab bar */}
         <nav
           aria-label="Main"
-          className="shrink-0 border-t border-line bg-surface md:hidden"
+          className="on-asphalt shrink-0 bg-asphalt md:hidden"
           style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
         >
-          <ul className="mx-auto grid max-w-md grid-cols-5">
+          <ul className="mx-auto grid max-w-md grid-cols-5 gap-1 p-1">
             {NAV.map(({ to, label, icon: Icon, end }) => (
               <li key={to}>
                 <NavLink
                   to={to}
                   end={end}
                   className={({ isActive }) =>
-                    `relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-xs font-semibold transition-colors ${
-                      isActive ? 'text-ink' : 'text-ink-muted'
+                    `flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-[var(--radius-control)] font-display text-xs font-bold transition-colors ${
+                      isActive ? 'bg-accent text-on-accent' : 'text-white/75'
                     }`
                   }
                 >
-                  {({ isActive }) => (
-                    <>
-                      {isActive && <span className="absolute inset-x-4 top-0 h-1 rounded-b-full bg-accent" aria-hidden="true" />}
-                      <Icon className="size-5" aria-hidden="true" />
-                      {label}
-                    </>
-                  )}
+                  <Icon className="size-5" aria-hidden="true" />
+                  {label}
                 </NavLink>
               </li>
             ))}
