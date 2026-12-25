@@ -67,7 +67,7 @@ More detail in [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md).
 
 The road, the fields, the sea and the car are not photographs. [tools/scenery](tools/scenery) is a small path tracer in C++: it builds each scene, follows light from the sun and the sky through it, and saves what a drone would see from straight above. The night pictures are the same render with the sun turned down and the lamps on. To make them again, run `make all` in that folder.
 
-The tree and boulder models, the ground scans and the sky come from [Poly Haven](https://polyhaven.com) (CC0). The car, the motorcycle, the train and the palms are modelled in the code.
+The tree and boulder models, the ground scans and the sky come from [Poly Haven](https://polyhaven.com) (CC0). The car, the motorcycle, the walker, the trains and the palms are modelled in the code. [Open Image Denoise](https://www.openimagedenoise.org) (Apache 2.0) takes the grain out.
 
 ## Demo accounts
 

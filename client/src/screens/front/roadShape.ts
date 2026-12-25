@@ -136,7 +136,7 @@ export function roadPieces(anchors: Array<Anchor>, from: number, to: number): Ar
         return tightBends(points, reach).map(({ middle, legs }) => {
           const touch = (p: Point) => ({ x: middle.x + ((p.x - middle.x) / reach) * radius, y: middle.y + ((p.y - middle.y) / reach) * radius });
           const [from, to] = [touch(legs[0]), touch(legs[legs.length - 1])];
-          const sweep = middle.x < legs[0].x ? 0 : 1;
+          const sweep = middle.x < legs[legs.length >> 1].x ? 0 : 1;
           return `${join([from, ...legs, to])}A${radius.toFixed(1)} ${radius.toFixed(1)} 0 0 ${sweep} ${from.x.toFixed(1)} ${from.y.toFixed(1)}Z`;
         }).join('');
       },
