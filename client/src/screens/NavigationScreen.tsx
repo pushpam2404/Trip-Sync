@@ -3,9 +3,10 @@ import { Navigate } from 'react-router-dom';
 import { useNavigation } from '../contexts/NavigationContext';
 import { useTrips } from '../contexts/TripContext';
 import { useMap } from '../hooks/useMap';
-import { calculateDistance, formatDistance, formatDuration, getDirections } from '../services/mapService';
-import type { RouteResult } from '../services/mapService';
-import type { LatLng, WaypointStop } from '../types';
+import { useDriveRoute } from '../hooks/useDriveRoute';
+import { calculateDistance, formatDistance, formatDuration } from '../services/mapService';
+import type { WaypointStop } from '../types';
+import type { Fix } from '../components/map/progress';
 import { AddStopSheet } from '../components/map/AddStopSheet';
 import { DriveRoad } from '../components/map/DriveRoad';
 import { DriveSign } from '../components/map/DriveSign';
@@ -26,19 +27,16 @@ export default function NavigationScreen() {
   const { origin, destination, mode, travelers, vehicleNumber, endNavigation } = useNavigation();
   const { addTrip } = useTrips();
 
-  // The route and the stops it goes through, which lag behind `waypoints` while a new route loads.
-  const [plan, setPlan] = useState<{ route: RouteResult; stops: Array<WaypointStop> } | null>(null);
-  const route = plan?.route ?? null;
-  const [routeError, setRouteError] = useState<string | null>(null);
   const [waypoints, setWaypoints] = useState<Array<WaypointStop>>([]);
-  const [position, setPosition] = useState<LatLng | null>(null);
+  const [position, setPosition] = useState<Fix | null>(null);
   const [locationError, setLocationError] = useState<string | null>(null);
   const [locationRetry, setLocationRetry] = useState(0);
-  const [routeRetry, setRouteRetry] = useState(0);
-  const [stepIndex, setStepIndex] = useState(1);
   const [addingStop, setAddingStop] = useState(false);
   const [showSteps, setShowSteps] = useState(false);
   const [ending, setEnding] = useState(false);
+
+  const { plan, routeError, retry, progress, stepIndex } = useDriveRoute(origin, destination, waypoints, position);
+  const route = plan?.route ?? null;
 
   const { mapEl, mapReady, loadError, followUser, recenter } = useMap({
     containerId: MAP_CONTAINER_ID,
@@ -46,24 +44,6 @@ export default function NavigationScreen() {
     waypoints,
     position,
   });
-
-  // Route
-  useEffect(() => {
-    let cancelled = false;
-    setRouteError(null);
-    void getDirections(origin, destination, waypoints).then((result) => {
-      if (cancelled) { return; }
-      if (result) {
-        setPlan({ route: result, stops: waypoints });
-        setStepIndex(Math.min(1, Math.max(0, result.steps.length - 1)));
-      } else {
-        setRouteError('Could not find a route between these places. Check the names and try again.');
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [origin, destination, waypoints, routeRetry]);
 
   // Device position
   useEffect(() => {
@@ -74,7 +54,7 @@ export default function NavigationScreen() {
     setLocationError(null);
     const id = navigator.geolocation.watchPosition(
       (p) => {
-        setPosition({ lat: p.coords.latitude, lng: p.coords.longitude });
+        setPosition({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy });
         setLocationError(null);
       },
       (err) => setLocationError(err.code === 1 ? 'Location access is blocked. Allow it in your browser site settings to get live guidance.' : 'Could not read your location.'),
@@ -83,14 +63,8 @@ export default function NavigationScreen() {
     return () => navigator.geolocation.clearWatch(id);
   }, [locationRetry]);
 
-  // Advance to the next instruction once the current turn is reached
-  useEffect(() => {
-    if (!route || !position) { return; }
-    const step = route.steps[stepIndex];
-    if (step && stepIndex < route.steps.length - 1 && calculateDistance(position, step.location) < 40) {
-      setStepIndex((i) => i + 1);
-    }
-  }, [position, route, stepIndex]);
+  // Set out again from the road, the route is only the rest of the trip.
+  const whole = route && { distance: route.distance + (plan?.before?.distance ?? 0), duration: route.duration + (plan?.before?.duration ?? 0) };
 
   const finish = () => {
     // If the route never loaded, still log the trip as planned rather than dropping it.
@@ -101,29 +75,31 @@ export default function NavigationScreen() {
         mode: mode ?? '4W',
         travelers,
         vehicleNumber: vehicleNumber ?? undefined,
-        duration: route ? formatDuration(route.duration) : undefined,
+        duration: whole ? formatDuration(whole.duration) : undefined,
         stops: waypoints,
       });
     }
     endNavigation();
   };
 
-  const steps = useMemo(() => (plan ? toDriveSteps(plan.route, plan.stops, origin, destination) : null), [plan, origin, destination]);
+  const steps = useMemo(() => (plan ? toDriveSteps(plan.route, plan.stops, plan.before ? 'where you are' : origin, destination) : null), [plan, origin, destination]);
 
   if (!origin || !destination) { return <Navigate to="/" replace />; }
 
   const step = steps?.[stepIndex];
-  // Without a GPS fix, measure from where the route starts.
-  const metresToNext = step && route ? calculateDistance(position ?? route.path[0], step.location) : 0;
+  // On the route, or with no GPS, measure along the road. Off it, all that is known is how far away the turn is.
+  const offRoute = position !== null && !progress.onRoute;
+  const roadToNext = plan ? Math.max(0, plan.track.stepAt[stepIndex] - (progress.along ?? 0)) : 0;
+  const metresToNext = step && offRoute ? calculateDistance(position, step.location) : roadToNext;
   const metresLeft = steps?.slice(stepIndex).reduce((sum, s) => sum + s.distance, metresToNext) ?? 0;
   const secondsLeft = route ? route.duration * Math.min(1, metresLeft / Math.max(1, route.distance)) : 0;
   const arriveBy = route && new Date(Date.now() + secondsLeft * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
-  const rerouting = plan !== null && plan.stops !== waypoints && !routeError;
-  const unreachedStop = plan && routeError && waypoints.length > plan.stops.length ? waypoints.at(-1) : undefined;
+  const rerouting = plan !== null && plan.asked !== waypoints && !routeError;
+  const unreachedStop = plan && routeError && waypoints.length > plan.asked.length ? waypoints.at(-1) : undefined;
   const removeStop = (index: number) => setWaypoints((prev) => prev.filter((_, i) => i !== index));
 
   const retryRoute = (
-    <button type="button" className="btn btn-outline" onClick={() => setRouteRetry((n) => n + 1)}>
+    <button type="button" className="btn btn-outline" onClick={retry}>
       Try again
     </button>
   );
@@ -221,7 +197,7 @@ export default function NavigationScreen() {
             </div>
             <div>
               <dt>Whole trip</dt>
-              <dd>{route ? `${formatDistance(route.distance)}, ${formatDuration(route.duration)}` : <span className="skeleton block h-6 w-28" />}</dd>
+              <dd>{whole ? `${formatDistance(whole.distance)}, ${formatDuration(whole.duration)}` : <span className="skeleton block h-6 w-28" />}</dd>
             </div>
           </dl>
         )}

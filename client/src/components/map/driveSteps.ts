@@ -13,12 +13,17 @@ export interface DriveStep {
   distance: number;
 }
 
-/** Route steps in driver's words, with stops and the destination named instead of read as turns. */
-export const toDriveSteps = (route: RouteResult, stops: Array<{ name: string }>, origin: string, destination: string): Array<DriveStep> => {
+/** The step where each stop is reached, or nothing if the route's legs do not match the stops. */
+export const stopSteps = (route: RouteResult, stops: number): Array<number> => {
   // The router ends every leg with a zero-length arrival step.
   const arrivals = route.steps.flatMap((step, i) => (step.distance === 0 ? [i] : []));
+  return arrivals.length === stops + 1 ? arrivals.slice(0, stops) : [];
+};
+
+/** Route steps in driver's words, with stops and the destination named instead of read as turns. */
+export const toDriveSteps = (route: RouteResult, stops: Array<{ name: string }>, origin: string, destination: string): Array<DriveStep> => {
   const last = route.steps.length - 1;
-  const stopAt = new Map(arrivals.length === stops.length + 1 ? stops.map((stop, i) => [arrivals[i], stop.name]) : []);
+  const stopAt = new Map(stopSteps(route, stops.length).map((step, i) => [step, stops[i].name]));
 
   return route.steps.map((step, i) => {
     const base = { maneuver: step.maneuver, location: step.location, distance: step.distance };
