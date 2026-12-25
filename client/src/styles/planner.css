@@ -8,8 +8,8 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.75rem 1.75rem 1rem;
+    gap: 0.25rem;
+    padding: 0.5rem 1.75rem 0.75rem;
     background: repeating-linear-gradient(to top, var(--accent) 0 1.5rem, transparent 1.5rem 3rem) right 1.25rem top / 5px 100% no-repeat;
     font-family: var(--font-display);
     font-weight: 700;
@@ -18,13 +18,13 @@
   .plan-road > li { min-width: 0; overflow-wrap: anywhere; }
   .plan-kicker { opacity: 0.8; font-weight: 600; }
   .plan-stay { font-size: 1.25rem; }
+  /* Not chosen yet: a broken lane line beside the words, so it does not pass for a button. */
   .plan-slot {
-    width: fit-content;
-    padding: 0.25rem 0.75rem;
-    border: 2px dashed color-mix(in srgb, var(--paint) 55%, transparent);
-    border-radius: 0.25rem;
+    padding-left: 0.625rem;
+    border-left: 4px dashed color-mix(in srgb, var(--paint) 45%, transparent);
     font-size: 0.9375rem;
-    color: color-mix(in srgb, var(--paint) 85%, transparent);
+    font-weight: 600;
+    color: color-mix(in srgb, var(--paint) 75%, transparent);
   }
   [aria-current="step"] .plan-slot { border-color: var(--accent); color: var(--paint); }
   .plan-to .paint { --fit: 74cqw; padding: 0.25rem 0; }
@@ -79,6 +79,7 @@
     .plan-to .paint-name { font-size: clamp(2.5rem, calc(var(--fit) / (var(--letters) * 0.62)), min(8rem, 15vh)); }
     .plan-to .paint .stone { display: inline-flex; top: 0; }
     .plan-to .stone-place { font-size: 1.0625rem; }
+    .plan-to .stone { width: 6.25rem; }
     .plan-to .stone-latin { font-size: 0.6875rem; }
     .plan-places { align-items: flex-start; }
     .plan-places ul { flex-direction: column; align-items: flex-start; max-height: 40dvh; overflow-y: auto; }

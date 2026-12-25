@@ -109,6 +109,8 @@
   .sk-first button:hover:not(:disabled) { border-bottom-color: var(--accent); }
   .sk-first button:disabled { opacity: 0.45; }
 
+  .sk-land .turnoff:disabled { color: color-mix(in srgb, var(--paint) 45%, transparent); }
+
   .sk-composer { display: flex; align-items: center; gap: 0.5rem; padding: 0.625rem 1.25rem 0.875rem; }
   .sk-send { width: 2.875rem; height: 2.875rem; padding: 0; flex-shrink: 0; }
 

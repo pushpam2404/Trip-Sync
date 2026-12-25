@@ -9,7 +9,6 @@ import { QuickRoute } from './sakha/QuickRoute';
 import { FIRST_QUESTIONS } from './sakha/questions';
 import { useChat } from './sakha/useChat';
 import { useOnline } from './sakha/useOnline';
-import '../styles/sakha.css';
 
 export default function SakhaScreen() {
   // The tab lives in the URL, so back, forward and shared links land on the right one.
@@ -51,13 +50,13 @@ export default function SakhaScreen() {
           <QuickRoute />
         </div>
       </div>
-      {tab === 'chat' ? <FirstTurns send={chat.send} /> : <RouteStones />}
+      {tab === 'chat' ? <FirstTurns send={chat.send} busy={chat.sending} /> : <RouteStones />}
     </div>
   );
 }
 
 /** Wide screens: first questions as turnings off the road, always within reach. */
-function FirstTurns({ send }: { send: (text: string) => Promise<void> }) {
+function FirstTurns({ send, busy }: { send: (text: string) => Promise<void>; busy: boolean }) {
   const online = useOnline();
   return (
     <aside className="sk-land side-road" aria-label="Questions to ask">
@@ -65,7 +64,7 @@ function FirstTurns({ send }: { send: (text: string) => Promise<void> }) {
       <ul className="turnoffs">
         {FIRST_QUESTIONS.map(({ ask, short, detail }) => (
           <li key={ask}>
-            <TurnOff to={short} detail={detail} aria-label={ask} disabled={!online} onClick={() => { void send(ask); }} />
+            <TurnOff to={short} detail={detail} aria-label={ask} disabled={!online || busy} onClick={() => { void send(ask); }} />
           </li>
         ))}
       </ul>

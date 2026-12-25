@@ -12,7 +12,6 @@ import { CheckIcon, PlusIcon, LocateIcon } from '../../components/ui/icons';
 import { PlanRoad } from './PlanRoad';
 import { PlaceResults } from './PlaceResults';
 import { useNearby } from './useNearby';
-import '../../styles/planner.css';
 
 function Where({ step, next }: { step: number; next: string }) {
   return <p className="plan-where">Step {step} of 3. {next}</p>;
@@ -55,8 +54,11 @@ export default function PlannerScreen() {
 
   const changeDestination = (value: string) => {
     setDestination(value);
-    // A stay picked for the previous town does not belong to the new one.
-    if (value !== destination) { setSelectedStay(null); }
+    // A stay picked or typed for the previous town does not belong to the new one.
+    if (value !== destination) {
+      setSelectedStay(null);
+      setBookedStay('');
+    }
   };
 
   const nextFromDestination = async () => {
