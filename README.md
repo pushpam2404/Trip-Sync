@@ -11,7 +11,7 @@ Live: https://trip-sync-rho.vercel.app
 <p>
   <img src="docs/screenshots/home-mobile.png" alt="Home screen on a phone" width="190">
   <img src="docs/screenshots/sakha-mobile.png" alt="Sakha chat with a navigation card" width="190">
-  <img src="docs/screenshots/planner-mobile.png" alt="Trip planner, choosing a stay" width="190">
+  <img src="docs/screenshots/planner-mobile.png" alt="Trip planner, choosing a destination" width="190">
   <img src="docs/screenshots/history-mobile.png" alt="Trip history" width="190">
 </p>
 
@@ -54,9 +54,20 @@ What I have not checked: the map and turn-by-turn guidance against a live Mappls
 client/   React app (screens, components, contexts, services)
 server/   Express API (routes, controllers, middleware, models, tests)
 docs/     architecture, developer guide, product notes
+tools/    scenery, the C++ renderer behind the pictures
 ```
 
 More detail in [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md).
+
+### The pictures
+
+<p align="center">
+  <img src="docs/scenery.png" alt="The rendered hatchback and motorcycle seen from above, by day and by night" width="720">
+</p>
+
+The road, the fields, the sea and the car are not photographs. [tools/scenery](tools/scenery) is a small path tracer in C++: it builds each scene, follows light from the sun and the sky through it, and saves what a drone would see from straight above. The night pictures are the same render with the sun turned down and the lamps on. To make them again, run `make all` in that folder.
+
+The tree and boulder models, the ground scans and the sky come from [Poly Haven](https://polyhaven.com) (CC0). The car, the motorcycle, the train and the palms are modelled in the code.
 
 ## Demo accounts
 
