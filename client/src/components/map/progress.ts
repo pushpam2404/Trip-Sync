@@ -60,7 +60,7 @@ const best = (options: Array<Near>, cost: (option: Near) => number) =>
 export function measureTrack({ path, steps }: RouteResult): Track {
   const along = [0];
   for (let i = 1; i < path.length; i++) { along.push(along[i - 1] + calculateDistance(path[i - 1], path[i])); }
-  const end = along[along.length - 1];
+  const end = along.at(-1) ?? 0;
   const stepAt: Array<number> = [];
   for (const [i, step] of steps.entries()) {
     const before = stepAt[i - 1] ?? 0;

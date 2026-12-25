@@ -29,24 +29,25 @@ export function useDriveRoute(origin: string, destination: string, waypoints: Ar
 
   useEffect(() => {
     let cancelled = false;
-    const { plan: old, progress: { along }, driving, fix: here, passed } = now.current;
+    const drive = now.current;
+    const { plan: old, progress: { along }, driving, fix: here, passed } = drive;
     const stops = waypoints.filter((stop) => !passed.has(stop));
     const fromHere = driving && here !== null;
     const edited = old === null || old.asked !== waypoints;
 
     // Taking a stop you have already passed off the list changes nothing ahead.
     if (old && edited && stops.length === old.stops.filter((stop) => !passed.has(stop)).length && stops.every((stop) => old.stops.includes(stop))) {
-      now.current.plan = { ...old, asked: waypoints };
-      setPlan(now.current.plan);
+      drive.plan = { ...old, asked: waypoints };
+      setPlan(drive.plan);
       setRouteError(null);
       return;
     }
 
-    now.current.loading = true;
+    drive.loading = true;
     if (edited) { setRouteError(null); }
     void getDirections(fromHere ? here : origin, destination, stops).then((route) => {
       if (cancelled) { return; }
-      now.current.loading = false;
+      drive.loading = false;
       if (!route) {
         // A new route after a missed turn is a bonus. If it does not come, the old directions stay.
         if (edited || !fromHere) { setRouteError('Could not find a route between these places. Check the names and try again.'); }
@@ -56,15 +57,15 @@ export function useDriveRoute(origin: string, destination: string, waypoints: Ar
       const before = fromHere && old
         ? { distance: (old.before?.distance ?? 0) + old.route.distance * share, duration: (old.before?.duration ?? 0) + old.route.duration * share }
         : null;
-      now.current.plan = { route, track: measureTrack(route), stops, asked: waypoints, before };
-      now.current.progress = NOT_STARTED;
-      setPlan(now.current.plan);
+      drive.plan = { route, track: measureTrack(route), stops, asked: waypoints, before };
+      drive.progress = NOT_STARTED;
+      setPlan(drive.plan);
       setProgress(NOT_STARTED);
       setRouteError(null);
     });
     return () => {
       cancelled = true;
-      now.current.loading = false;
+      drive.loading = false;
     };
   }, [origin, destination, waypoints, request]);
 
