@@ -22,6 +22,8 @@
 .field-night .ground { rotate: 7deg; }
 .road-drawing { position: absolute; inset: 0; }
 .drawing path[class^="road-"] { fill: none; stroke-linejoin: round; }
+/* Rounded ends run under the next piece, so no land shows through the joints. */
+.road-tar, .road-edge { stroke-linecap: round; }
 .road-tar { stroke: #2a2f34; }
 .road-edge { stroke: #f6f7f4; }
 .drawing .road-tar.is-shape { fill: #2a2f34; stroke: none; }
@@ -350,7 +352,7 @@
 
   .start { padding: calc(var(--rail-h) + 5.5rem) 0 3rem calc(var(--dl) + 3.5rem); }
   .start-title { font-size: min(10.4vw, var(--title-cap)); width: calc(var(--dw) - 7rem); }
-  .start-more { margin-top: 1.5rem; width: max(27vw, 25rem); font-size: 1.1875rem; }
+  .start-more { margin-top: max(1.5rem, 3.4vh); width: max(27vw, 25rem); font-size: 1.1875rem; }
   .start-demo { display: flex; margin-top: 1.25rem; min-height: 3.75rem; width: fit-content; padding-inline: 2rem; font-size: 1.375rem; font-weight: 800; }
 
   .route-stop { grid-template-columns: 1fr 1fr; gap: calc(var(--dw) + 6vw); padding-inline: 3vw; align-items: center; }

@@ -5,10 +5,16 @@ import type { Anchor } from './roadShape';
 export interface Box { left: number; right: number; top: number; bottom: number }
 export interface Planted { x: number; y: number; size: number; depth: number; kind: TreeKind; field: string }
 
-const KINDS: Record<string, Array<TreeKind>> = { dawn: ['palm'], morning: ['round', 'palm', 'wide'], noon: ['wide', 'round'], ghat: ['round', 'wide', 'round'], dusk: ['wide', 'round'], night: ['round'] };
+const KINDS = new Map<string, Array<TreeKind>>([
+  ['dawn', ['palm']],
+  ['morning', ['round', 'palm', 'wide']],
+  ['noon', ['wide', 'round']],
+  ['ghat', ['round', 'wide', 'round']],
+  ['dusk', ['wide', 'round']],
+]);
 
 /** The same page always grows the same trees. */
-const chance = (seed: number) => { const n = Math.sin(seed * 127.1) * 43758.5453; return n - Math.floor(n); };
+const chance = (seed: number) => { const n = Math.sin(seed * 127.1) * 43_758.5453; return n - Math.floor(n); };
 
 interface Site { anchors: Array<Anchor>; fields: Array<{ name: string; y: number }>; keepClear: Array<Box>; width: number; height: number; spare: number }
 
@@ -36,6 +42,7 @@ export function plant({ anchors, fields, keepClear, width, height, spare }: Site
     const tree = { left: x - size / 2, right: x + size / 2, top: y - size / 2, bottom: y + size / 2 };
     if (tree.right < 0 || tree.left > width || !clear(tree)) { return []; }
     const field = fields.filter((f) => f.y <= y).at(-1)?.name ?? 'dawn';
-    return [{ x, y, size, depth: verge ? 1.16 + chance(i + 9) * 0.12 : 1.05, kind: KINDS[field][i % KINDS[field].length], field }];
+    const kinds = KINDS.get(field) ?? ['round'];
+    return [{ x, y, size, depth: verge ? 1.16 + chance(i + 9) * 0.12 : 1.05, kind: kinds[i % kinds.length], field }];
   });
 }
