@@ -1,6 +1,9 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ComponentProps, CSSProperties, ReactNode } from 'react';
 import { KmStone } from './KmStone';
+import { Land } from './Land';
 import { placeParts } from './placeNames';
+
+const VERGE_TREES: ComponentProps<typeof Land>['trees'] = [[58, 45, 7.5, 'wide'], [8, 54, 5, 'round'], [84, 60, 5, 'round'], [30, 98, 8, 'wide']];
 
 /**
  * A screen the road runs through. `children` sit on the tarmac under the one
@@ -9,6 +12,7 @@ import { placeParts } from './placeNames';
 export function RoadScreen({ title, meta, children, land }: { title: string; meta?: ReactNode; children: ReactNode; land?: ReactNode }) {
   return (
     <div className="road-screen">
+      <div className="road-verge"><Land trees={VERGE_TREES} /></div>
       <div className="tarmac on-dark">
         <header className="gantry">
           <div className="gantry-board">

@@ -12,6 +12,7 @@ import { DriveRoad } from '../components/map/DriveRoad';
 import { DriveSign } from '../components/map/DriveSign';
 import { StepList } from '../components/map/StepList';
 import { toDriveSteps } from '../components/map/driveSteps';
+import { Land } from '../components/road/Land';
 import { placeParts } from '../components/road/placeNames';
 import { Notice } from '../components/ui/Notice';
 import { Spinner } from '../components/ui/Spinner';
@@ -135,6 +136,7 @@ export default function NavigationScreen() {
 
   return (
     <div className="drive" data-map={loadError ? 'off' : 'on'}>
+      <div className="road-verge drive-verge"><Land trees={[[60, 52, 8, 'wide'], [12, 68, 5, 'round'], [78, 90, 6, 'round']]} /></div>
       <DriveSign
         title={`${placeParts(origin).name} to ${placeParts(destination).name}`}
         step={step}
@@ -182,7 +184,7 @@ export default function NavigationScreen() {
         {!mapReady && !loadError && <div className="grid h-full place-items-center p-6"><Spinner label="Loading the map" /></div>}
         {!loadError && <div className="drive-notices">{notices}</div>}
         {mapReady && !followUser && position && (
-          <button type="button" onClick={recenter} className="btn btn-outline absolute bottom-4 right-4 z-10 size-16 bg-surface p-0!" aria-label="Centre the map on my location">
+          <button type="button" onClick={recenter} className="drive-recentre btn btn-outline absolute bottom-4 right-4 z-10 size-16 bg-surface p-0!" aria-label="Centre the map on my location">
             <LocateIcon className="size-7" />
           </button>
         )}
@@ -231,6 +233,8 @@ export default function NavigationScreen() {
             )}
           </div>
         )}
+
+        <Land className="drive-country" />
 
         <div className="drive-actions">
           {steps && (

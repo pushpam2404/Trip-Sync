@@ -7,6 +7,7 @@ import { useTrips } from '../contexts/TripContext';
 import { useStartTrip } from '../hooks/useStartTrip';
 import { Plate } from '../components/ui/Plate';
 import { ArrowRightIcon, NavigateIcon } from '../components/ui/icons';
+import { Land } from '../components/road/Land';
 import { RoadPaint, RoadScreen } from '../components/road/Road';
 import { TurnOff } from '../components/road/TurnOff';
 import { Vehicle } from '../components/road/Vehicle';
@@ -93,14 +94,14 @@ function Directions({ first }: { first: boolean }) {
   return (
     <form className="flex flex-1 flex-col" onSubmit={submit} noValidate>
       <RoadPaint>Where to?</RoadPaint>
-      <div className="relative z-[2] mx-auto w-full max-w-lg bg-asphalt">
-        <div className="dark space-y-4 px-7 pb-6 text-paint">
+      <div className="relative z-[2] w-full bg-asphalt">
+        <div className="dark mx-auto grid max-w-lg gap-4 px-7 pb-6 text-paint lg:max-w-none lg:grid-cols-2 lg:gap-8 lg:px-10">
           <PlaceInput label="Going to" value={destination} onChange={setDestination} placeholder="Nashik, Goa, Manali" />
           <div>
             <PlaceInput label="Starting from" value={origin} onChange={setOrigin} placeholder="Town or address" suppressFor={CURRENT_LOCATION} />
             <button type="button" className="min-h-11 font-semibold underline underline-offset-4" onClick={() => setOrigin(CURRENT_LOCATION)}>Use my location</button>
           </div>
-          {error && <p role="alert" className="font-semibold text-danger">{error}</p>}
+          {error && <p role="alert" className="font-semibold text-danger lg:col-span-2">{error}</p>}
         </div>
       </div>
       <div className="lanes">
@@ -119,10 +120,11 @@ function Beside({ asking }: { asking: boolean }) {
   const { user } = useAuth();
   const { trips, savedRoutes, isLoading, loadError } = useTrips();
   const startTrip = useStartTrip();
+  const again = trips.filter((trip) => trip !== pickHomeTrip(trips)?.trip).slice(0, 2);
   const vehicles = [...(user?.fourWheelers ?? []), ...(user?.twoWheelers ?? [])];
 
   return (
-    <div className="side-road flex min-h-full flex-col justify-between gap-12 pb-8 pt-4 lg:pt-10">
+    <div className="home-beside side-road flex min-h-full flex-col justify-between gap-12 pb-8 pt-4 lg:gap-10 lg:pt-10">
       <div className="space-y-12">
         {trips.length > 0 && (
           <div className="turnoffs">
@@ -150,7 +152,21 @@ function Beside({ asking }: { asking: boolean }) {
             </p>
           )}
         </section>
+        {again.length > 0 && (
+          <section aria-labelledby="home-again" className="home-again">
+            <h2 id="home-again" className="t-title mb-5 pl-8">Drive again</h2>
+            <ul className="turnoffs">
+              {again.map((trip) => (
+                <li key={trip.id}>
+                  <TurnOff to={trip.to} detail={`from ${trip.from}, ${trip.date}`} onClick={() => startTrip(trip.from, trip.to)} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
+
+      <Land className="hidden min-h-20 flex-1 lg:block" />
 
       <div className="space-y-4 pr-4 lg:pl-8">
         <section aria-labelledby="home-vehicles">

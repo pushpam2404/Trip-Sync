@@ -135,7 +135,8 @@
   .sk-route .start-line:disabled { opacity: 0.55; }
 
   @media (min-width: 1024px) {
-    .sakha { grid-template-columns: 2rem minmax(0, 46rem) minmax(0, 1fr); padding: 0; }
+    .sakha { grid-template-columns: 7.5rem minmax(0, 1fr) minmax(20rem, 30%); padding: 0; }
+    .sakha .road-verge { grid-row: 1; }
     .sakha > .tarmac { grid-column: 2; }
     .sakha > .tarmac > .gantry { margin-inline: -2rem; }
     .sakha > .tarmac > .gantry::after { inset-inline: 2rem; }
@@ -143,10 +144,18 @@
     .sakha .gantry-board h1 { font-size: 2rem; }
     .sk-about { font-size: 0.9375rem; }
     .sk-first { display: none; }
-    .sk-land { grid-column: 3; display: block; min-height: 0; overflow-y: auto; }
-    .sk-land.side-road { align-self: center; padding: 0; }
+    .sk-land { grid-column: 3; display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
+    .sk-land.side-road { padding: 2.5rem 0 0; }
     .sk-land.side-road::before { display: none; }
-    .sk-land .turnoffs { margin-left: -0.625rem; max-width: 24rem; }
-    .sk-stones { display: flex; flex-direction: column; justify-content: space-around; align-items: flex-start; align-self: stretch; padding-left: 1.5rem; }
+    .sk-land .turnoffs { margin-left: 0; }
+    .sk-land h2 { padding-left: 2rem; }
+    .sk-land .land { flex: 1; min-height: 8rem; margin-top: 2rem; }
+    /* Two lanes: Sakha keeps left, you keep right. */
+    .sk-log { background: repeating-linear-gradient(to top, var(--accent) 0 2.25rem, transparent 2.25rem 4.25rem) center / 6px 100% no-repeat; }
+    .sk-reply { max-width: calc(50% - 2rem); font-size: 1.1875rem; }
+    .sk-you { max-width: calc(50% - 2rem); padding-right: 2.5rem; font-family: var(--font-paint); font-stretch: 62%; font-size: 2.5rem; font-weight: 800; line-height: 1; }
+    .sk-ends { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 3rem; padding: 2rem 3rem; }
+    .sk-ends > .callout { grid-column: 1 / -1; }
+    .sk-ends .field-label { font-family: var(--font-paint); font-stretch: 50%; font-size: min(9rem, 16vh); font-weight: 800; line-height: 1; }
   }
 }

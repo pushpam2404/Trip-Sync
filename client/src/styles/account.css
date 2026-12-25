@@ -78,6 +78,7 @@
   .road-art-paint {
     display: none;
   }
+  .account-land, .auth-land, .road-art-number, .auth-verge { display: none; }
   .road-art-bar {
     display: none;
   }
@@ -252,6 +253,10 @@
     border-color: var(--danger);
   }
 
+  /* ---- Your vehicles, parked ---- */
+  .bays { display: grid; gap: 0.75rem; }
+  .bay .vehicle { display: none; }
+
   /* ---- Account save bar: runs flush to the side road ---- */
   .account-savebar {
     position: sticky;
@@ -265,10 +270,12 @@
   /* ---- Desktop layout for AuthLayout ---- */
   @media (min-width: 1024px) {
     .auth-page {
-      --auth-verge: clamp(2rem, 5vw, 5.5rem);
-      --auth-road: 10.5rem;
-      grid-template-columns: var(--auth-verge) var(--auth-road) minmax(0, 1fr);
+      --auth-verge: clamp(2rem, 6vw, 10rem);
+      grid-template-columns: var(--auth-verge) minmax(12rem, 27vw) minmax(0, 1fr);
     }
+    /* Nothing beside the form: the road takes the room. */
+    .auth-page[data-side="false"] { grid-template-columns: var(--auth-verge) minmax(0, 1fr) minmax(32rem, 42vw); }
+    .auth-verge { display: grid; position: relative; z-index: 1; pointer-events: none; }
     .auth-road-col {
       grid-column: 2;
     }
@@ -278,7 +285,7 @@
     }
     .auth-main {
       grid-column: 3;
-      padding: 0 clamp(2rem, 5vw, 4.5rem) 0 0;
+      padding: 0 clamp(2rem, 4vw, 5rem) 0 0;
     }
     .auth-content-wrap {
       padding-left: clamp(2rem, 5vw, 4.5rem);
@@ -290,8 +297,7 @@
       display: grid;
       grid-template-columns: minmax(17.5rem, 1.15fr) minmax(20rem, 1fr);
       align-items: start;
-      max-width: 80rem;
-      gap: clamp(2.5rem, 5vw, 5rem);
+      gap: clamp(2.5rem, 5vw, 6rem);
     }
     .auth-turnoffs {
       gap: 2.5rem;
@@ -305,8 +311,8 @@
     }
     .auth-turnoff {
       width: 100%;
-      min-height: 4.5rem;
-      padding: 0.75rem 1.25rem 0.75rem 1.75rem;
+      min-height: 6.5rem;
+      padding: 0.75rem 1.75rem 0.75rem 1.75rem;
       box-shadow: -0.875rem 0 0 var(--asphalt);
     }
     .auth-turnoff::before {
@@ -319,6 +325,22 @@
       height: 1.5rem;
       background: radial-gradient(circle at 100% 100%, transparent 1.49rem, var(--asphalt) 1.5rem);
     }
+
+    .account-grid { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(20rem, 1fr); gap: 3rem clamp(2rem, 4vw, 5rem); align-items: start; }
+    .bays { grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 0; padding: 0 0.5rem 0.5rem; background: var(--asphalt); color: var(--paint); border-top: 0.75rem solid #87938d; }
+    .bay { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1.25rem; min-height: 19rem; padding: 1.5rem 1rem 1rem; border-inline: 3px solid var(--paint); }
+    .garage { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+    .garage > * { margin: 0; }
+    .bay .plate-input > input { padding-inline: 0.625rem; letter-spacing: 0.03em; }
+    .account-land { display: block; flex: 1; min-height: 10rem; margin-left: -1.25rem; }
+    .auth-land { display: block; flex: 1; min-height: 6rem; margin: 2rem calc(-1 * clamp(2rem, 4vw, 5rem)) 2rem 0; }
+    .bay + .bay { margin-left: -3px; }
+    .bay .vehicle { display: block; width: 6rem; }
+    .bay .beam { display: none; }
+    .bay > div { width: 100%; }
+    .bay .icon-btn, .bay .field-error { color: var(--paint); }
+    .bay:hover .vehicle-body, .bay:focus-within .vehicle-body { transform: translateY(-0.5rem); }
+    .bay-empty { justify-content: center; font-weight: 600; }
 
     /* Full road art markings on desktop */
     .road-art {
@@ -333,18 +355,33 @@
       justify-content: center;
       position: absolute;
       left: 50%;
-      width: 4.75rem;
+      width: clamp(6rem, 8vw, 11rem);
       transform: translate(-50%, 50%);
       transition: bottom 420ms var(--ease-drive);
     }
     .road-art-vehicle .vehicle {
-      width: 4.25rem;
+      width: 100%;
     }
     .road-art-stop {
       width: 1rem;
       height: 1rem;
       border-width: 3px;
     }
+    .auth-page[data-side="false"] .road-art-vehicle { left: 27%; }
+    .road-art-number {
+      display: block;
+      position: absolute;
+      left: 73%;
+      transform: translate(-50%, 50%);
+      font-family: var(--font-paint);
+      font-stretch: 50%;
+      font-weight: 800;
+      font-size: min(30vw, 46vh);
+      line-height: 0.8;
+      color: color-mix(in srgb, var(--paint) 26%, transparent);
+      transition: color 300ms var(--ease-out-quart);
+    }
+    .road-art-step[data-state="current"] .road-art-number { color: var(--paint); }
     .road-art-bar {
       display: block;
       position: absolute;
@@ -358,11 +395,11 @@
       position: absolute;
       left: 50%;
       transform: translateX(-50%);
-      font-family: var(--font-display);
+      font-family: var(--font-paint);
+      font-stretch: 50%;
       font-weight: 800;
-      font-size: 1.25rem;
-      letter-spacing: 0.08em;
-      padding-block: 0.75rem;
+      font-size: min(11vw, 22vh);
+      line-height: 0.9;
       background: var(--asphalt);
       color: var(--paint);
       white-space: nowrap;

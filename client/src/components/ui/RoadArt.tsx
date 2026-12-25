@@ -25,23 +25,21 @@ export function RoadArt({ className = '', stage, totalStages, vehicleMode = '4W'
       })
     : [];
 
-  const vehicleBottom = isFlow ? stops[clamped - 1].position - 10 : 12;
+  const vehicleBottom = isFlow ? stops[clamped - 1].position - 6 : 17;
 
   return (
     <div className={`road-art ${className}`} aria-hidden="true">
       {isFlow ? (
         stops.map((stop) => (
-          <span
-            key={stop.stepNum}
-            className="road-art-stop"
-            data-state={stop.state}
-            style={{ bottom: `${stop.position}%` }}
-          />
+          <span key={stop.stepNum} data-state={stop.state} className="road-art-step">
+            <span className="road-art-stop" data-state={stop.state} style={{ bottom: `${stop.position}%` }} />
+            <span className="road-art-number" style={{ bottom: `${stop.position}%` }}>{stop.stepNum}</span>
+          </span>
         ))
       ) : (
         <>
-          <span className="road-art-bar" style={{ bottom: '32%' }} />
-          <span className="road-art-paint" style={{ bottom: '25%' }}>START</span>
+          <span className="road-art-bar" style={{ bottom: '58%' }} />
+          <span className="road-art-paint" style={{ bottom: '36%' }}>START</span>
         </>
       )}
       <div className="road-art-vehicle" style={{ bottom: `${vehicleBottom}%` }}>

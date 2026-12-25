@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useNavigation } from '../contexts/NavigationContext';
+import { useTrips } from '../contexts/TripContext';
+import { useStartTrip } from '../hooks/useStartTrip';
 import { getSakhaStatus } from '../services/aiService';
-import { KmStone } from '../components/road/KmStone';
+import { Land } from '../components/road/Land';
 import { TurnOff } from '../components/road/TurnOff';
 import { Chat } from './sakha/Chat';
 import { QuickRoute } from './sakha/QuickRoute';
@@ -24,6 +25,7 @@ export default function SakhaScreen() {
 
   return (
     <div className="sakha">
+      <div className="road-verge"><Land /></div>
       <div className="tarmac on-dark">
         <header className="gantry">
           <div className="gantry-board">
@@ -50,7 +52,7 @@ export default function SakhaScreen() {
           <QuickRoute />
         </div>
       </div>
-      {tab === 'chat' ? <FirstTurns send={chat.send} busy={chat.sending} /> : <RouteStones />}
+      {tab === 'chat' ? <FirstTurns send={chat.send} busy={chat.sending} /> : <SavedTurns />}
     </div>
   );
 }
@@ -60,7 +62,7 @@ function FirstTurns({ send, busy }: { send: (text: string) => Promise<void>; bus
   const online = useOnline();
   return (
     <aside className="sk-land side-road" aria-label="Questions to ask">
-      <h2 className="t-heading mb-4 pl-3">Try asking</h2>
+      <h2 className="t-heading mb-4">Try asking</h2>
       <ul className="turnoffs">
         {FIRST_QUESTIONS.map(({ ask, short, detail }) => (
           <li key={ask}>
@@ -68,16 +70,30 @@ function FirstTurns({ send, busy }: { send: (text: string) => Promise<void>; bus
           </li>
         ))}
       </ul>
+      <Land />
     </aside>
   );
 }
 
-function RouteStones() {
-  const { origin, destination } = useNavigation();
+/** Wide screens: routes you have kept, beside the form that asks for a new one. */
+function SavedTurns() {
+  const { savedRoutes } = useTrips();
+  const startTrip = useStartTrip();
   return (
-    <div className="sk-land sk-stones" aria-hidden="true">
-      <span>{origin.trim() && <KmStone place={origin} />}</span>
-      <span>{destination.trim() && <KmStone place={destination} />}</span>
-    </div>
+    <aside className="sk-land side-road" aria-label="Saved routes">
+      {savedRoutes.length > 0 && (
+        <>
+          <h2 className="t-heading mb-4">Or drive a saved route</h2>
+          <ul className="turnoffs">
+            {savedRoutes.slice(0, 5).map((route) => (
+              <li key={route.id}>
+                <TurnOff to={route.destination} detail={`from ${route.origin}`} onClick={() => startTrip(route.origin, route.destination)} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      <Land />
+    </aside>
   );
 }

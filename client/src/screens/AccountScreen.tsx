@@ -1,3 +1,5 @@
+import { Land } from '../components/road/Land';
+import { Vehicle as VehicleArt } from '../components/road/Vehicle';
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link } from 'react-router-dom';
@@ -79,7 +81,7 @@ export default function AccountScreen() {
 
   return (
     <div className="side-road flex min-h-dvh flex-col bg-bg">
-      <div className="mx-auto w-full max-w-2xl flex-1 px-4 pb-12 pt-4 pt-safe sm:px-8 lg:pl-12">
+      <div className="w-full flex-1 px-4 pb-12 pt-4 pt-safe sm:px-8 lg:px-12">
         <Link
           to="/"
           className="mb-2 inline-flex min-h-11 items-center gap-2 font-semibold text-ink-soft hover:text-ink"
@@ -90,11 +92,11 @@ export default function AccountScreen() {
 
         <PageHeader title="Account" />
 
-        <div className="space-y-9 pt-1">
+        <div className="account-grid space-y-9 pt-1 lg:space-y-0">
           <section aria-labelledby="acc-vehicles" className="space-y-6">
             <h2 id="acc-vehicles" className="t-title">Vehicles</h2>
 
-            <div className="space-y-6">
+            <div className="garage space-y-6">
               {KINDS.map(({ key, label, icon: Icon }) => (
                 <div key={key}>
                   <h3 className="mb-3 flex items-center gap-2 font-display text-lg font-semibold text-ink">
@@ -103,13 +105,14 @@ export default function AccountScreen() {
                     <span className="tnum text-sm font-semibold text-ink-muted">({draft[key].length})</span>
                   </h3>
                   {draft[key].length === 0 ? (
-                    <p className="text-ink-muted">None added.</p>
+                    <div className="bays"><p className="bay bay-empty">None added.</p></div>
                   ) : (
-                    <ul className="space-y-3">
+                    <ul className="bays">
                       {draft[key].map((v) => {
                         const invalid = attempted && !v.regNumber.trim();
                         return (
-                          <li key={v.id}>
+                          <li key={v.id} className="bay">
+                            <VehicleArt mode={key === 'twoWheelers' ? '2W' : '4W'} />
                             <div className="flex items-center gap-2">
                               <div className="plate-input flex-1" data-invalid={invalid ? 'true' : undefined}>
                                 <input
@@ -146,7 +149,7 @@ export default function AccountScreen() {
                 <button type="button" aria-pressed={newKind === 'fourWheelers'} onClick={() => setNewKind('fourWheelers')}>Car</button>
                 <button type="button" aria-pressed={newKind === 'twoWheelers'} onClick={() => setNewKind('twoWheelers')}>Bike</button>
               </div>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
+              <div className="flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-stretch">
                 <div className="plate-input flex-1">
                   <input
                     value={newReg}
@@ -164,53 +167,57 @@ export default function AccountScreen() {
             </form>
           </section>
 
-          <section aria-labelledby="acc-profile" className="space-y-4 border-t border-line-strong/40 pt-8">
-            <h2 id="acc-profile" className="t-title">Profile</h2>
-            <div className="max-w-md">
-              <label htmlFor="acc-name" className="field-label">Full name</label>
-              <input
-                id="acc-name"
-                className="input"
-                value={draft.name}
-                onChange={(e) => edit({ name: e.target.value })}
-                autoComplete="name"
-                maxLength={50}
-                aria-invalid={attempted && !!nameError}
-                aria-describedby={attempted && nameError ? 'acc-name-error' : undefined}
-              />
-              <FieldError id="acc-name-error">{attempted && nameError}</FieldError>
-            </div>
-            <div>
-              <p className="field-label">Phone</p>
-              <p className="tnum font-display text-lg font-semibold text-ink">{user.phone}</p>
-              <p className="field-hint">Your phone number is your login, so it cannot be changed here.</p>
-            </div>
-          </section>
+          <div className="space-y-9">
+            <section aria-labelledby="acc-profile" className="space-y-4 border-t border-line-strong/40 pt-8 lg:border-0 lg:pt-0">
+              <h2 id="acc-profile" className="t-title">Profile</h2>
+              <div className="max-w-md">
+                <label htmlFor="acc-name" className="field-label">Full name</label>
+                <input
+                  id="acc-name"
+                  className="input"
+                  value={draft.name}
+                  onChange={(e) => edit({ name: e.target.value })}
+                  autoComplete="name"
+                  maxLength={50}
+                  aria-invalid={attempted && !!nameError}
+                  aria-describedby={attempted && nameError ? 'acc-name-error' : undefined}
+                />
+                <FieldError id="acc-name-error">{attempted && nameError}</FieldError>
+              </div>
+              <div>
+                <p className="field-label">Phone</p>
+                <p className="tnum font-display text-lg font-semibold text-ink">{user.phone}</p>
+                <p className="field-hint">Your phone number is your login, so it cannot be changed here.</p>
+              </div>
+            </section>
 
-          <section aria-labelledby="acc-theme" className="space-y-3 border-t border-line-strong/40 pt-8">
-            <h2 id="acc-theme" className="t-title">Appearance</h2>
-            <div className="segmented max-w-xs">
-              <button type="button" aria-pressed={theme === 'light'} onClick={() => setTheme('light')}>
-                <span className="inline-flex items-center justify-center gap-2"><SunIcon className="size-4" aria-hidden="true" />Light</span>
-              </button>
-              <button type="button" aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>
-                <span className="inline-flex items-center justify-center gap-2"><MoonIcon className="size-4" aria-hidden="true" />Dark</span>
-              </button>
-            </div>
-          </section>
+            <section aria-labelledby="acc-theme" className="space-y-3 border-t border-line-strong/40 pt-8">
+              <h2 id="acc-theme" className="t-title">Appearance</h2>
+              <div className="segmented max-w-xs">
+                <button type="button" aria-pressed={theme === 'light'} onClick={() => setTheme('light')}>
+                  <span className="inline-flex items-center justify-center gap-2"><SunIcon className="size-4" aria-hidden="true" />Light</span>
+                </button>
+                <button type="button" aria-pressed={theme === 'dark'} onClick={() => setTheme('dark')}>
+                  <span className="inline-flex items-center justify-center gap-2"><MoonIcon className="size-4" aria-hidden="true" />Dark</span>
+                </button>
+              </div>
+            </section>
 
-          <section aria-labelledby="acc-session" className="border-t border-line-strong/40 pt-8">
-            <h2 id="acc-session" className="t-title mb-3">Session</h2>
-            <button type="button" className="btn btn-danger" onClick={handleLogout}>
-              <LogoutIcon className="size-4" aria-hidden="true" />
-              Sign out
-            </button>
-          </section>
+            <section aria-labelledby="acc-session" className="border-t border-line-strong/40 pt-8">
+              <h2 id="acc-session" className="t-title mb-3">Session</h2>
+              <button type="button" className="btn btn-danger" onClick={handleLogout}>
+                <LogoutIcon className="size-4" aria-hidden="true" />
+                Sign out
+              </button>
+            </section>
+          </div>
         </div>
       </div>
 
+      <Land className="account-land" trees={[[8, 50, 9, 'wide'], [22, 30, 6, 'round'], [37, 70, 8, 'round'], [55, 40, 10, 'wide'], [74, 68, 7, 'round'], [90, 36, 10, 'wide']]} />
+
       <div className="account-savebar pb-safe">
-        <div className="mx-auto flex w-full max-w-2xl flex-wrap items-center gap-3 px-4 pt-3 sm:flex-nowrap sm:gap-4 sm:px-8 lg:pl-12">
+        <div className="flex w-full flex-wrap items-center gap-3 px-4 pt-3 sm:flex-nowrap sm:gap-4 sm:px-8 lg:px-12">
           <p className={`min-w-0 flex-1 text-sm font-medium ${status && !status.ok ? 'text-danger' : 'text-ink-muted'}`} role="status">
             {status ? status.text : dirty ? 'Unsaved changes.' : 'All changes saved.'}
           </p>

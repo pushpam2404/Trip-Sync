@@ -28,7 +28,7 @@
   }
   [aria-current="step"] .plan-slot { border-color: var(--accent); color: var(--paint); }
   .plan-to .paint { --fit: 74cqw; padding: 0.25rem 0; }
-  .plan-to .paint-name { font-size: clamp(1.75rem, calc(var(--fit) / (var(--letters) * 0.62)), min(5rem, 9vh)); }
+  .plan-to .paint-name { font-size: clamp(2.5rem, calc(var(--fit) / (var(--letters) * 0.35)), min(6rem, 11vh)); }
   .plan-to .paint .stone { display: none; }
   .plan-to .paint-rest { display: none; }
   .plan-unset .paint-name { opacity: 0.45; }
@@ -65,6 +65,12 @@
     border-top: 2px solid var(--line-strong);
   }
 
+  .plan-land, .plan-car { display: none; }
+  .plan-known { margin-top: 2rem; }
+  .plan-known button { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 3.25rem; font-weight: 700; text-align: left; }
+  .plan-known svg { transition: transform 150ms var(--ease-out-quart); }
+  .plan-known button:hover svg { transform: translateX(0.375rem); }
+
   .result { display: flex; align-items: center; gap: 0.75rem; padding-block: 0.75rem; }
   .results > * + * { border-color: color-mix(in srgb, var(--line-strong) 45%, transparent); }
   .result-far { flex-shrink: 0; width: 4.25rem; font-family: var(--font-display); font-weight: 800; font-size: 1.0625rem; }
@@ -76,7 +82,7 @@
     .plan-road { justify-content: flex-start; gap: 3rem; min-height: 0; padding: 1.5rem 2.5rem 2rem; }
     .plan-stay { font-size: 1.75rem; }
     .plan-to .paint { --fit: 80cqw; }
-    .plan-to .paint-name { font-size: clamp(2.5rem, calc(var(--fit) / (var(--letters) * 0.62)), min(8rem, 15vh)); }
+    .plan-to .paint-name { font-size: clamp(3rem, calc(var(--fit) / (var(--letters) * 0.35)), min(13rem, 22vh)); }
     .plan-to .paint .stone { display: inline-flex; top: 0; }
     .plan-to .stone-place { font-size: 1.0625rem; }
     .plan-to .stone { width: 6.25rem; }
@@ -84,9 +90,21 @@
     .plan-places { align-items: flex-start; }
     .plan-places ul { flex-direction: column; align-items: flex-start; max-height: 40dvh; overflow-y: auto; }
     .plan-places li { max-width: 100%; font-size: 1.125rem; }
-    .plan-panel { padding: 2rem 2.5rem 0; max-width: 46rem; }
+    .plan-panel { display: flex; flex-direction: column; min-height: 100dvh; padding: 2rem 2.5rem 0; }
+    .plan-land { display: block; flex: 1; min-height: 8rem; margin-inline: -2.5rem; }
+    .plan-car { display: flex; justify-content: center; padding-bottom: 2.5rem; }
+    .plan-car .vehicle { width: 8rem; }
+    .plan-first { display: grid; gap: 2.5rem; padding-bottom: 2rem; }
+    .plan-first .plan-actions { position: static; margin: 0; padding: 0; border: 0; }
+    .plan-known button { min-height: 4rem; font-size: 1.375rem; }
     .plan-actions { margin-inline: -2.5rem; padding-inline: 2.5rem; }
     .result { gap: 1.25rem; }
     .result-far { width: 5rem; font-size: 1.25rem; }
+    .plan-known { margin-top: 0; }
+  }
+  @media (min-width: 1536px) {
+    .plan-first { grid-template-columns: 1fr 1fr; gap: 4rem; padding-bottom: 3rem; }
+    .results { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; }
+    .results > :nth-child(2) { border-top-width: 0; }
   }
 }

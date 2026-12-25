@@ -152,11 +152,12 @@
 @layer components {
   /* Type roles */
   .t-display {
-    font-family: var(--font-display);
+    font-family: var(--font-paint);
+    font-stretch: 50%;
     font-weight: 800;
-    font-size: clamp(2.25rem, 8vw, 3.5rem);
-    letter-spacing: -0.02em;
-    line-height: 1;
+    font-size: clamp(3.25rem, 2.25rem + 3.6vw, 7rem);
+    letter-spacing: 0;
+    line-height: 0.9;
   }
   .t-title {
     font-family: var(--font-display);

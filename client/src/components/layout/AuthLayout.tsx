@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { Land } from '../road/Land';
 import { Logo } from '../ui/Logo';
 import { RoadArt } from '../ui/RoadArt';
 import { ArrowLeftIcon } from '../ui/icons';
@@ -21,6 +22,8 @@ interface AuthLayoutProps {
   vehicleMode?: '4W' | '2W';
 }
 
+const VERGE_TREES: ComponentProps<typeof Land>['trees'] = [[60, 14, 9, 'wide'], [10, 30, 6, 'round'], [80, 52, 7, 'round'], [35, 86, 11, 'wide']];
+
 const DEFAULT_STEP_LABELS = ['Phone and password', 'Name and vehicles'];
 
 /** Full-land starting-road layout: asphalt runs up the left, content sits directly on the land. */
@@ -38,7 +41,8 @@ export function AuthLayout({
   const hasSide = !!side;
 
   return (
-    <div className="auth-page">
+    <div className="auth-page" data-side={hasSide}>
+      <div className="auth-verge"><Land trees={VERGE_TREES} /></div>
       <div className="auth-road-col on-dark" aria-hidden="true">
         <RoadArt stage={step?.current} totalStages={step?.total} vehicleMode={vehicleMode} />
       </div>
@@ -57,7 +61,7 @@ export function AuthLayout({
             )}
           </div>
 
-          <div className={`my-auto py-8 lg:py-12 ${hasSide ? 'auth-grid flex flex-col gap-8 lg:grid' : 'max-w-[30rem]'}`}>
+          <div className={`my-auto py-8 lg:py-12 ${hasSide ? 'auth-grid lg:my-0 flex flex-col gap-8 lg:grid' : 'max-w-[30rem] lg:max-w-[34rem]'}`}>
             {hasSide && (
               <div className="lg:order-1">
                 {side}
@@ -101,6 +105,7 @@ export function AuthLayout({
             </div>
           </div>
 
+          {hasSide && <Land className="auth-land" />}
           <p className={`text-sm text-ink-muted ${hasSide ? 'lg:pl-10' : ''}`}>
             Maps by Mappls. Built as a student project.
           </p>

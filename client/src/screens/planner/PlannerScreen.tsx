@@ -6,9 +6,11 @@ import { getCurrentAddress, CURRENT_LOCATION } from '../../services/location';
 import { m } from '../../components/ui/motion';
 import { PlaceInput } from '../../components/ui/PlaceInput';
 import { Notice } from '../../components/ui/Notice';
+import { Land } from '../../components/road/Land';
+import { Vehicle } from '../../components/road/Vehicle';
 import { RoadScreen } from '../../components/road/Road';
 import { placeParts } from '../../components/road/placeNames';
-import { CheckIcon, PlusIcon, LocateIcon } from '../../components/ui/icons';
+import { ArrowRightIcon, CheckIcon, PlusIcon, LocateIcon } from '../../components/ui/icons';
 import { PlanRoad } from './PlanRoad';
 import { PlaceResults } from './PlaceResults';
 import { useNearby } from './useNearby';
@@ -19,7 +21,7 @@ function Where({ step, next }: { step: number; next: string }) {
 
 export default function PlannerScreen() {
   const navigate = useNavigate();
-  const { savedRoutes, saveRoute, removeRoute } = useTrips();
+  const { trips, savedRoutes, saveRoute, removeRoute } = useTrips();
   const [params, setParams] = useSearchParams();
 
   const [destination, setDestination] = useState('');
@@ -106,35 +108,54 @@ export default function PlannerScreen() {
 
   const savedHere = stayName ? savedRoutes.filter((r) => r.origin === stayName).map((r) => r.destination) : [];
 
+  const known = [...new Set([...trips.map((trip) => trip.to), ...savedRoutes.map((route) => route.destination)])].slice(0, 6);
+
   const panel = (
     <div className="plan-panel">
       {step === 1 && (
-        <form
-          className="plan-step"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void nextFromDestination();
-          }}
-        >
-          <div>
-            <h2 ref={heading} tabIndex={-1} className="t-title">Choose a destination</h2>
-            <Where step={1} next="Next, your stay." />
-          </div>
-          {error && <Notice>{error}</Notice>}
-          <div>
-            <PlaceInput label="Where are you going?" value={destination} onChange={changeDestination} onSelect={() => setStep(2)} placeholder="Lonavala, Goa, Manali" suppressFor={CURRENT_LOCATION} />
-            <button type="button" className="btn btn-quiet btn-sm mt-1 -ml-2" onClick={() => changeDestination(CURRENT_LOCATION)}>
-              <LocateIcon className="size-4" aria-hidden="true" />
-              Use my location
-            </button>
-          </div>
-          <div className="plan-actions">
-            <button type="submit" className="btn btn-primary btn-block" disabled={!destination.trim() || locating}>
-              {locating && <span className="spinner" aria-hidden="true" />}
-              {locating ? 'Finding your location' : 'Next: choose a stay'}
-            </button>
-          </div>
-        </form>
+        <div className="plan-first">
+          <form
+            className="plan-step"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void nextFromDestination();
+            }}
+          >
+            <div>
+              <h2 ref={heading} tabIndex={-1} className="t-title">Choose a destination</h2>
+              <Where step={1} next="Next, your stay." />
+            </div>
+            {error && <Notice>{error}</Notice>}
+            <div>
+              <PlaceInput label="Where are you going?" value={destination} onChange={changeDestination} onSelect={() => setStep(2)} placeholder="Lonavala, Goa, Manali" suppressFor={CURRENT_LOCATION} />
+              <button type="button" className="btn btn-quiet btn-sm mt-1 -ml-2" onClick={() => changeDestination(CURRENT_LOCATION)}>
+                <LocateIcon className="size-4" aria-hidden="true" />
+                Use my location
+              </button>
+            </div>
+            <div className="plan-actions">
+              <button type="submit" className="btn btn-primary btn-block" disabled={!destination.trim() || locating}>
+                {locating && <span className="spinner" aria-hidden="true" />}
+                {locating ? 'Finding your location' : 'Next: choose a stay'}
+              </button>
+            </div>
+          </form>
+          {known.length > 0 && (
+            <section aria-labelledby="plan-known" className="plan-known">
+              <h2 id="plan-known" className="t-heading">From your trips and saved routes</h2>
+              <ul className="rows">
+                {known.map((place) => (
+                  <li key={place}>
+                    <button type="button" onClick={() => { changeDestination(place); setStep(2); }}>
+                      {place}
+                      <ArrowRightIcon className="size-5 shrink-0" aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
       )}
 
       {step === 2 && (
@@ -235,6 +256,7 @@ export default function PlannerScreen() {
           </div>
         </div>
       )}
+      <Land className="plan-land" />
     </div>
   );
 
@@ -242,6 +264,7 @@ export default function PlannerScreen() {
     <div className="planner h-full">
       <RoadScreen title="Plan a trip" land={panel}>
         <PlanRoad step={step} destination={destination === CURRENT_LOCATION ? 'Your location' : destination.trim()} stay={stayName} places={savedHere} />
+        <div className="plan-car" aria-hidden="true"><Vehicle mode="4W" /></div>
       </RoadScreen>
     </div>
   );

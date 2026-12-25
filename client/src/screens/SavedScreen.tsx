@@ -7,7 +7,7 @@ import { Notice } from '../components/ui/Notice';
 import { useStartTrip } from '../hooks/useStartTrip';
 import { PageHeader } from '../components/ui/PageHeader';
 import { EmptyState } from '../components/ui/EmptyState';
-import { ROUTE_EXIT, RouteTurnoff } from './RouteTurnoff';
+import { ROUTE_EXIT, RoadOn, RouteTurnoff } from './RouteTurnoff';
 import { SavedIcon, SwapIcon, TrashIcon, HotelIcon } from '../components/ui/icons';
 
 export default function SavedScreen() {
@@ -22,7 +22,7 @@ export default function SavedScreen() {
   }, [query, savedRoutes]);
 
   return (
-    <div className="routes-screen mx-auto w-full max-w-5xl px-4 pb-10 pt-4 sm:px-8 sm:pt-8">
+    <div className="routes-screen px-4 pt-4 sm:px-8 sm:pt-8">
       <PageHeader title="Saved routes">
         {savedRoutes.length > 0 ? 'Tap a route to start it.' : 'Routes you want to drive again.'}
       </PageHeader>
@@ -103,6 +103,7 @@ export default function SavedScreen() {
           )}
         </>
       )}
+      <RoadOn />
     </div>
   );
 }

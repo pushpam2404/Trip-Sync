@@ -107,7 +107,7 @@ export function AppShell() {
             }
           >
             {MY_TRIPS.some(({ to }) => to === pathname) && (
-              <nav aria-label="My trips" className="mx-auto flex w-full max-w-5xl gap-6 px-4 pt-3 sm:px-8 sm:pt-6">
+              <nav aria-label="My trips" className="flex gap-6 px-4 pt-3 sm:px-8 sm:pt-6">
                 {MY_TRIPS.map(({ to, label }) => (
                   <NavLink
                     key={to}

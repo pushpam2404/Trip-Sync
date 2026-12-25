@@ -1,7 +1,9 @@
 @layer components {
   .routes-screen {
     min-width: 0;
-    padding-bottom: max(2.5rem, env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100% - 4.25rem);
   }
 
   .routes-screen > header {
@@ -16,6 +18,18 @@
     padding-top: 0.75rem;
     padding-bottom: 1.5rem;
   }
+
+  /* The road goes on under the list, to the bottom of the screen and out to both edges. */
+  .road-on { position: relative; flex: 1; display: grid; min-height: 9rem; margin-inline: -1rem; }
+  .road-on::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0 auto 0 1rem;
+    width: 3.25rem;
+    background: repeating-linear-gradient(to top, var(--accent) 0 1.25rem, transparent 1.25rem 2.5rem) center / 4px 100% no-repeat, var(--asphalt);
+  }
+  .road-on .land-tree { z-index: 2; }
 
   .route-search-wrap {
     display: grid;
@@ -298,5 +312,44 @@
     .history-detail { display: contents; }
     .history-facts { grid-column: 1; padding: 0.625rem 0 0 2rem; }
     .history-detail .routes-actions { grid-column: 2; grid-row: 2; margin-left: 0; }
+  }
+
+  @media (min-width: 640px) {
+    .road-on { margin-inline: -2rem; }
+    .road-on::before { left: 2rem; }
+  }
+
+  /* Wide: one road down the middle of the window, a street off each side of it. */
+  @media (min-width: 1280px) {
+    .routes-screen { --road: 6.5rem; }
+    .routes-screen .side-road.routes-list { grid-template-columns: 1fr 1fr; gap: 3rem var(--road); align-items: start; padding-left: 0; }
+    .routes-screen .side-road::before, .road-on::before {
+      left: calc(50% - var(--road) / 2);
+      width: var(--road);
+      background: repeating-linear-gradient(to top, var(--accent) 0 2rem, transparent 2rem 3.75rem) center / 5px 100% no-repeat, linear-gradient(90deg, transparent 0.5rem, var(--paint) 0.5rem 0.75rem, transparent 0.75rem calc(100% - 0.75rem), var(--paint) calc(100% - 0.75rem) calc(100% - 0.5rem), transparent 0), var(--asphalt);
+    }
+    .routes-list .routes-turnoff { min-height: 6rem; }
+    .routes-turnoff-name { font-size: 2rem; }
+    .routes-turnoff-origin, .routes-turnoff-action, .history-facts, .routes-stay { font-size: 1rem; }
+    /* The streets cover the road's edge line, so each junction is open. */
+    .routes-list .routes-turnoff { box-shadow: -0.875rem 0 0 var(--asphalt); }
+    .routes-entry:nth-child(odd) { grid-template-columns: auto minmax(0, 1fr); }
+    .routes-entry:nth-child(odd) > * { grid-column: 2; }
+    .routes-entry:nth-child(odd) .history-facts { grid-column: 2; }
+    .routes-entry:nth-child(odd) .routes-entry-detail, .routes-entry:nth-child(odd) .history-detail .routes-actions { grid-column: 1; }
+    .routes-entry:nth-child(odd) .routes-entry-detail { grid-row: 1; flex-direction: row-reverse; }
+    .routes-entry:nth-child(odd) .routes-turnoff { box-shadow: 0.875rem 0 0 var(--asphalt); }
+    .routes-entry:nth-child(odd) .routes-turnoff::before, .routes-entry:nth-child(odd) .routes-turnoff::after { left: auto; right: 0; scale: -1 1; }
+    /* Nothing listed: the words take one side, the road runs past them. */
+    .routes-screen .side-road.routes-state, .routes-screen > .side-road:not(.routes-list) { padding: 2rem calc(50% + var(--road) / 2 + 2.5rem) 2rem 0; }
+    .route-search-wrap { margin-left: 0; max-width: calc(50% - var(--road) / 2); }
+  }
+
+  /* Not wide enough for a long name and its tools on one line: the tools go under the street. */
+  @media (min-width: 1280px) and (max-width: 1699px) {
+    .routes-screen .routes-entry:not(.history-entry) { grid-template-columns: minmax(0, 1fr); row-gap: 0.625rem; }
+    .routes-screen .routes-entry:not(.history-entry) > * { grid-column: 1; grid-row: auto; }
+    .routes-entry:nth-child(even) .routes-entry-detail { padding-left: 1.75rem; }
+    .routes-turnoff-name { font-size: 1.75rem; }
   }
 }

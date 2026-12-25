@@ -9,7 +9,7 @@ import type { Trip } from '../types';
 import { PageHeader } from '../components/ui/PageHeader';
 import { EmptyState } from '../components/ui/EmptyState';
 import { Sheet } from '../components/ui/Sheet';
-import { ROUTE_EXIT, RouteTurnoff } from './RouteTurnoff';
+import { ROUTE_EXIT, RoadOn, RouteTurnoff } from './RouteTurnoff';
 import { Plate } from '../components/ui/Plate';
 import { HistoryIcon, TrashIcon, PeopleIcon, PinIcon, CarIcon, BikeIcon, TrainIcon, WalkIcon } from '../components/ui/icons';
 
@@ -64,7 +64,7 @@ export default function HistoryScreen() {
     .map(({ trip }) => trip), [trips]);
 
   return (
-    <div className="routes-screen mx-auto w-full max-w-5xl px-4 pb-10 pt-4 sm:px-8 sm:pt-8">
+    <div className="routes-screen px-4 pt-4 sm:px-8 sm:pt-8">
       <PageHeader
         title="Past trips"
         action={
@@ -101,6 +101,8 @@ export default function HistoryScreen() {
           </AnimatePresence>
         </ul>
       )}
+
+      <RoadOn />
 
       <Sheet open={confirmOpen} onClose={() => setConfirmOpen(false)} title="Delete all past trips?">
         <p className="mb-5 text-ink-soft">This deletes all {trips.length} past trips. It cannot be undone.</p>
