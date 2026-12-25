@@ -34,7 +34,7 @@ export function RoadPaint({ children: text, stone = false }: { children: string;
   const longestWord = Math.max(...name.split(/\s+/).map((word) => word.length));
   // Short names fill the road on one line; long ones are sized to sit on two.
   const letters = Math.max(longestWord, name.length > 14 ? Math.ceil(name.length * 0.6) : name.length, 5);
-  const size: CSSProperties & Record<'--letters' | '--lines', number> = { '--letters': letters, '--lines': Math.ceil(name.length / letters) };
+  const size: CSSProperties & Record<'--letters', number> = { '--letters': letters };
   return (
     <div className="paint">
       <p>

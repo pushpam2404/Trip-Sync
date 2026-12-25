@@ -26,7 +26,7 @@ export function Overhead({ reading: { km, bend } }: { reading: Reading }) {
     <header className="overhead on-dark">
       <Link to="/" className="overhead-logo" aria-label="TripSync">
         <LogoMark className="size-9" />
-        <span className="hidden font-display text-xl font-semibold sm:inline">TripSync</span>
+        <span className="hidden font-display text-xl font-extrabold sm:inline">TripSync</span>
       </Link>
       <div className="overhead-board" data-start={km > 166} aria-hidden="true">
         {km === 0 ? (

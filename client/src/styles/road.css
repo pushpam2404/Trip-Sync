@@ -74,7 +74,7 @@
   }
   .gantry-board h1 { font-size: 1.5rem; font-weight: 700; }
 
-  /* ---- Road paint: place names lettered on the tarmac, stretched as real ones are ---- */
+  /* ---- Road paint: place names lettered on the tarmac, narrow and tall as real ones are ---- */
   .paint {
     --fit: 66cqw;
     z-index: 1;
@@ -82,16 +82,12 @@
   }
   .paint-name {
     display: block;
-    font-family: var(--font-display);
+    font-family: var(--font-paint);
+    font-stretch: 50%;
     font-weight: 800;
-    font-size: clamp(1.75rem, calc(var(--fit) / (var(--letters) * 0.62)), min(9rem, 16vh));
-    letter-spacing: -0.03em;
-    line-height: 0.95;
+    font-size: clamp(2.5rem, calc(var(--fit) / (var(--letters) * 0.35)), min(15rem, 24vh));
+    line-height: 0.92;
     overflow-wrap: anywhere;
-    transform: scaleY(1.35);
-    transform-origin: top;
-    /* The stretch is drawn, not laid out, so leave room for it. */
-    margin-bottom: calc(var(--lines) * 0.36em);
   }
   .paint-rest { display: block; font-weight: 600; color: color-mix(in srgb, var(--paint) 80%, transparent); }
   .paint .stone { position: absolute; right: -0.75rem; bottom: 1.25rem; }
@@ -127,9 +123,11 @@
     padding: 0.75rem 1.25rem;
     background: var(--accent);
     color: var(--on-accent);
-    font-family: var(--font-display);
-    font-size: 1.5rem;
+    font-family: var(--font-paint);
+    font-stretch: 62%;
+    font-size: 1.875rem;
     font-weight: 800;
+    line-height: 1;
     text-align: left;
     transition: background-color 150ms var(--ease-out-quart);
   }
@@ -243,7 +241,7 @@
     .tarmac > .gantry { margin-inline: -2.25rem; }
     .gantry-board { margin-inline: 3rem; padding: 0.875rem 1.375rem 1rem; }
     .gantry-board h1 { font-size: 2rem; }
-    .start-line { min-height: 5rem; padding-inline: 1.875rem; font-size: 1.875rem; }
+    .start-line { min-height: 5rem; padding-inline: 1.875rem; font-size: 2.5rem; }
     /* The slim road is not needed when the wide one is alongside. */
     .road-land > .side-road { padding-left: 0; }
     .road-land > .side-road::before { display: none; }

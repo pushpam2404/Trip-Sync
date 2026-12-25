@@ -12,9 +12,9 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource-variable/anek-devanagari": "^5.3.1",
-    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
-    "@fontsource-variable/instrument-sans": "^5.3.0",
+    "@fontsource-variable/noto-sans-devanagari": "^5.3.2",
+    "@fontsource-variable/overpass": "^5.3.1",
+    "@fontsource-variable/saira": "^5.3.1",
     "@mapbox/polyline": "^1.2.1",
     "axios": "^1.13.2",
     "lucide-react": "^1.61.0",

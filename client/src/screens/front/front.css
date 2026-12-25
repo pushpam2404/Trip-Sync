@@ -102,7 +102,7 @@
   font-family: var(--font-display);
   font-size: clamp(2.125rem, 1.3rem + 3vw, 4rem);
   font-weight: 800;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   line-height: 1;
   text-wrap: balance;
 }
@@ -125,30 +125,28 @@
   display: block;
   font-family: var(--font-deva);
   font-weight: 800;
-  font-size: calc(var(--pw) * 0.25);
-  line-height: 1.1;
-  transform: scaleY(1.35);
-  transform-origin: bottom;
-  padding-top: 0.4em;
+  font-stretch: 62.5%;
+  font-size: calc(var(--pw) * 0.33);
+  line-height: 1.3;
 }
 /* The road needs room to pull back before there is something to read. */
 .town + .stretch, .town + .ghat-climb { margin-top: 30vh; }
-.town-latin { display: block; font-family: var(--font-display); font-weight: 700; font-size: calc(var(--pw) * 0.085); }
+.town-latin { display: block; font-family: var(--font-paint); font-stretch: 50%; font-weight: 800; line-height: 1; font-size: calc(var(--pw) * 0.16); }
 
 /* Mumbai, dawn */
 .leg:first-of-type { padding-top: 0; }
 .start { min-height: 100svh; padding: calc(var(--rail-h) + 2.75rem) 2.25rem 5rem; color: #f6f7f4; display: flex; flex-direction: column; }
 .start-title {
-  font-size: 17.5vw;
+  font-family: var(--font-paint);
+  font-stretch: 50%;
+  font-size: 24vw;
   font-weight: 800;
-  letter-spacing: -0.045em;
-  line-height: 0.98;
+  letter-spacing: 0;
+  line-height: 0.88;
   text-wrap: wrap;
-  transform: scaleY(1.2);
-  transform-origin: top;
   background: #2a2f34;
 }
-.start-more { margin-top: calc(17.5vw * 0.98 * 4 * 0.2 + 1rem); padding-block: 0.25rem; font-weight: 500; font-size: 1.0625rem; }
+.start-more { margin-top: 1.25rem; padding-block: 0.25rem; font-weight: 500; font-size: 1.0625rem; }
 .start-demo { display: none; }
 .start-hint { margin-top: 0.75rem; font-weight: 700; }
 
@@ -200,7 +198,7 @@
   font-size: clamp(1.5rem, 3.4vw, 3rem);
   font-weight: 700;
   line-height: 1.05;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   text-align: left;
   transition: padding 200ms var(--ease-out-quart), background-color 200ms var(--ease-out-quart);
 }
@@ -235,12 +233,10 @@
 .arrival-name {
   font-family: var(--font-deva);
   font-weight: 800;
-  font-size: 31vw;
-  line-height: 1;
+  font-stretch: 62.5%;
+  font-size: 40vw;
+  line-height: 1.25;
   text-align: center;
-  transform: scaleY(1.3);
-  transform-origin: top;
-  margin-bottom: 0.2em;
 }
 .arrival-lanes { display: grid; grid-template-columns: 1fr 9.5rem; gap: 1.25rem; padding-inline: 1.25rem; }
 .arrival-park { height: 16rem; }
@@ -265,7 +261,7 @@
 .front-foot a { min-height: 2.75rem; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
 @media (min-width: 1024px) {
-  .front { --rail-h: 4rem; --title-cap: 15vh; }
+  .front { --rail-h: 4rem; --title-cap: 21vh; }
   .overhead { grid-template-columns: 1fr auto 1fr; padding-inline: 2rem; }
   .overhead-board { height: 4.5rem; min-width: 24rem; margin-bottom: -1.75rem; padding-inline: 1.5rem; gap: 2.5rem; }
   /* Full size while you are parked in Mumbai, then up into the header. */
@@ -286,12 +282,12 @@
   .town + .stretch, .town + .ghat-climb { margin-top: 0; }
   .town { min-height: 70vh; }
   .town-paint { margin-left: calc(var(--dl) + 2.5rem); width: calc(var(--dw) - 5rem); }
-  .town-deva { font-size: calc(var(--dw) * 0.24); }
-  .town-latin { font-size: calc(var(--dw) * 0.08); }
+  .town-deva { font-size: calc(var(--dw) * 0.32); }
+  .town-latin { font-size: calc(var(--dw) * 0.155); }
 
   .start { padding: calc(var(--rail-h) + 5.5rem) 0 3rem calc(var(--dl) + 3.5rem); }
-  .start-title { font-size: min(9.4vw, var(--title-cap)); width: calc(var(--dw) - 7rem); }
-  .start-more { margin-top: calc(min(9.4vw, var(--title-cap)) * 0.98 * 3 * 0.2 + 1.5rem); width: max(27vw, 25rem); font-size: 1.1875rem; }
+  .start-title { font-size: min(10.4vw, var(--title-cap)); width: calc(var(--dw) - 7rem); }
+  .start-more { margin-top: 1.5rem; width: max(27vw, 25rem); font-size: 1.1875rem; }
   .start-demo { display: flex; margin-top: 1.25rem; min-height: 3.75rem; width: fit-content; padding-inline: 2rem; font-size: 1.375rem; font-weight: 800; }
 
   .route-stop { grid-template-columns: 1fr 1fr; gap: calc(var(--dw) + 6vw); padding-inline: 3vw; align-items: center; }
@@ -312,9 +308,9 @@
 
   .sakha-stop { grid-template-columns: calc(var(--dl) - 6vw) calc(var(--dw) / 2 - 4rem); gap: calc(3vw + 2.5rem); padding: 0 0 0 3vw; align-items: center; min-height: 90vh; }
 
-  .arrival-name { font-size: min(30vw, 60vh); }
+  .arrival-name { font-size: min(38vw, 74vh); }
   .arrival-lanes { grid-template-columns: 1fr 1fr; padding-inline: 8vw; }
-  .arrival-go { min-height: 8rem; padding-inline: 8vw; font-size: clamp(2.5rem, 5vw, 5rem); letter-spacing: -0.03em; }
+  .arrival-go { min-height: 8rem; padding-inline: 8vw; font-size: clamp(3rem, 7vw, 8rem); }
   .front-foot { padding: 1.75rem 8vw; }
 }
 
@@ -325,6 +321,6 @@
 
 /* Laptops: keep the demo button above the fold. */
 @media (min-width: 1024px) and (max-height: 800px) {
-  .front { --title-cap: 12.5vh; }
+  .front { --title-cap: 17vh; }
   .start { padding-top: calc(var(--rail-h) + 4.5rem); }
 }
