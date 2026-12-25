@@ -62,7 +62,7 @@ More detail in [docs/SYSTEM_ARCHITECTURE.md](docs/SYSTEM_ARCHITECTURE.md).
 ### The pictures
 
 <p align="center">
-  <img src="docs/scenery.png" alt="The rendered hatchback and motorcycle seen from above, by day and by night" width="720">
+  <img src="docs/scenery.png" alt="The rendered hatchback, motorcycle, hill-railway engine and walker seen from above, by day and by night" width="720">
 </p>
 
 The road, the fields, the sea and the car are not photographs. [tools/scenery](tools/scenery) is a small path tracer in C++: it builds each scene, follows light from the sun and the sky through it, and saves what a drone would see from straight above. The night pictures are the same render with the sun turned down and the lamps on. To make them again, run `make all` in that folder.
