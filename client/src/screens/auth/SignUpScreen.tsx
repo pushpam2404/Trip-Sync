@@ -33,7 +33,7 @@ export default function SignUpScreen() {
   return (
     <AuthLayout
       title="Create your account"
-      subtitle="You’ll sign in with your phone number. Your name and vehicles come next."
+      subtitle="You’ll sign in with your phone number."
       back={{ to: '/login', label: 'Back to sign in' }}
       step={{ current: 1, total: 2 }}
       footer={

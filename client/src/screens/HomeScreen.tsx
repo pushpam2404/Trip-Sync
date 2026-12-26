@@ -130,7 +130,7 @@ function Beside({ asking }: { asking: boolean }) {
           <div className="turnoffs">
             {asking
               ? <TurnOff to="Back to my trip" onClick={() => { void navigate('/'); }} />
-              : <TurnOff to="Drive somewhere else" detail="Get directions to any place" onClick={() => { void navigate(DIRECTIONS); }} />}
+              : <TurnOff to="Drive somewhere else" onClick={() => { void navigate(DIRECTIONS); }} />}
           </div>
         )}
         <section aria-labelledby="home-saved">

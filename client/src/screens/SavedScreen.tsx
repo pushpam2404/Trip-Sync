@@ -23,9 +23,7 @@ export default function SavedScreen() {
 
   return (
     <div className="routes-screen px-4 pt-4 sm:px-8 sm:pt-8">
-      <PageHeader title="Saved routes">
-        {savedRoutes.length > 0 ? 'Tap a route to start it.' : undefined}
-      </PageHeader>
+      <PageHeader title="Saved routes" />
 
       {isLoading && savedRoutes.length === 0 ? (
         <div className="side-road routes-state"><ListSkeleton rows={2} label="Loading saved routes" /></div>

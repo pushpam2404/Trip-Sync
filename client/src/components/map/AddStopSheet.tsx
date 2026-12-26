@@ -51,7 +51,7 @@ export function AddStopSheet({ open, onClose, around, near, onAdd }: AddStopShee
     const sorted = places
       .map((p) => ({ ...p, metres: calculateDistance(around, p) }))
       .sort((a, b) => a.metres - b.metres);
-    if (sorted.length === 0) { setError(`No ${label.toLowerCase()} places found nearby.`); }
+    if (sorted.length === 0) { setError(`Nothing found nearby for ${label}.`); }
     setResults(sorted);
   };
 

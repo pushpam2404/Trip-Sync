@@ -58,10 +58,7 @@ export default function LoginScreen() {
               className="auth-turnoff"
             >
               <span className="min-w-0 flex-1">
-                <span className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-display text-lg font-bold leading-tight lg:text-3xl">{a.name}</span>
-                  <span className="text-sm font-semibold text-accent">Demo</span>
-                </span>
+                <span className="block font-display text-lg font-bold leading-tight lg:text-3xl">{a.name}</span>
                 <span className="block truncate text-sm opacity-85">{a.rides}</span>
               </span>
               <ArrowRightIcon className="auth-turnoff-arrow size-5 lg:size-6" aria-hidden="true" />

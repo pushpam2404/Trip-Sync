@@ -143,7 +143,7 @@ export function GhatStop() {
       <RailBridge />
       <div className="ghat-climb">
         <div className="ghat-words parcel" data-solid="column" data-road-phone="0.085,0.17">
-          <h2 id="stop-ghat" className="leg-title">Directions turn by turn</h2>
+          <h2 id="stop-ghat" className="leg-title"><span className="whitespace-nowrap">Turn-by-turn</span> directions</h2>
           <p className="leg-text">If the map doesn’t load, you still get all the turns as a list.</p>
           <Hairpins />
         </div>
