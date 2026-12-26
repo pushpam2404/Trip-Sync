@@ -35,12 +35,13 @@ export function glide(onMove: () => void) {
     const { scrollHeight, clientHeight } = document.documentElement;
     const unit = [1, LINE, clientHeight][event.deltaMode];
     if (!frame) {
-      at = window.scrollY;
-      to = at;
+      // Carries on from the exact place the last glide ended, or a slow finger's part pixels would be rounded away.
+      if (Math.abs(window.scrollY - to) > 1) { to = window.scrollY; }
+      at = to;
       last = performance.now();
       frame = requestAnimationFrame(step);
     }
-    to = Math.round(Math.min(scrollHeight - clientHeight, Math.max(0, to + event.deltaY * unit)));
+    to = Math.min(scrollHeight - clientHeight, Math.max(0, to + event.deltaY * unit));
   };
   window.addEventListener('wheel', wheel, { passive: false });
   window.addEventListener('keydown', letGo);
