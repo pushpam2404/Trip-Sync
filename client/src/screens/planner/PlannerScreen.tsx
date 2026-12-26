@@ -15,8 +15,8 @@ import { PlanRoad } from './PlanRoad';
 import { PlaceResults } from './PlaceResults';
 import { useNearby } from './useNearby';
 
-function Where({ step, next }: { step: number; next: string }) {
-  return <p className="plan-where">Step {step} of 3. {next}</p>;
+function Where({ step }: { step: number }) {
+  return <p className="plan-where">Step {step} of 3</p>;
 }
 
 export default function PlannerScreen() {
@@ -123,7 +123,7 @@ export default function PlannerScreen() {
           >
             <div>
               <h2 ref={heading} tabIndex={-1} className="t-title">Choose a destination</h2>
-              <Where step={1} next="Next, your stay." />
+              <Where step={1} />
             </div>
             {error && <Notice>{error}</Notice>}
             <div>
@@ -162,10 +162,10 @@ export default function PlannerScreen() {
         <div className="plan-step">
           <div>
             <h2 ref={heading} tabIndex={-1} id="stays-heading" className="t-title">{hasBookedStay ? 'Your stay' : `Stays near ${town}`}</h2>
-            <Where step={2} next="Next, places to see." />
+            <Where step={2} />
           </div>
           <div className="flex items-center justify-between gap-4">
-            <label id="booked-label" className="font-semibold">I have already booked a stay</label>
+            <label id="booked-label" className="font-semibold">I’ve already booked a stay</label>
             <button type="button" role="switch" aria-checked={hasBookedStay} aria-labelledby="booked-label" className="switch" onClick={() => setHasBookedStay((v) => !v)} />
           </div>
 
@@ -177,7 +177,7 @@ export default function PlannerScreen() {
                 search={stays}
                 town={town}
                 loadingLabel="Looking for stays"
-                emptyText="No stays found nearby. Try again, or turn on the switch above and type your stay."
+                emptyText="No stays found nearby. If you’ve already booked one, turn on the switch above and type its name."
                 action={(place) => {
                   const picked = selectedStay?.id === place.id;
                   return (
@@ -198,7 +198,7 @@ export default function PlannerScreen() {
             {stayName || hasBookedStay ? (
               <button type="button" className="btn btn-primary flex-1" disabled={!stayName} onClick={() => setStep(3)}>Next: find places</button>
             ) : (
-              <p className="t-meta self-center">Pick a stay to go on.</p>
+              <p className="t-meta self-center">Pick a stay first</p>
             )}
           </div>
         </div>
@@ -208,8 +208,8 @@ export default function PlannerScreen() {
         <div className="plan-step">
           <section aria-labelledby="places-heading">
             <h2 ref={heading} tabIndex={-1} id="places-heading" className="t-title">Places near {town}</h2>
-            <Where step={3} next="Last step." />
-            <p className="mb-3 mt-2 text-ink-soft">Add the ones you like. Each becomes a saved route starting from {stayName}.</p>
+            <Where step={3} />
+            <p className="mb-3 mt-2 text-ink-soft">Add the ones you like. They’re saved as routes from {stayName}.</p>
             <PlaceResults
               search={attractions}
               town={town}

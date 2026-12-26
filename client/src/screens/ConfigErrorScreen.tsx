@@ -9,8 +9,8 @@ export default function ConfigErrorScreen({ missing }: { missing: Array<string> 
         <Logo />
         <div className="barrier px-0!" role="alert">
           <div className="mt-5">
-            <PageHeader title="TripSync is not configured">
-              This build is missing {missing.length === 1 ? 'a required setting' : 'required settings'}, so it cannot reach its server.
+            <PageHeader title="TripSync isn’t set up yet">
+              This build is missing {missing.length === 1 ? 'a required setting' : 'required settings'}, so it can’t reach its server.
             </PageHeader>
           </div>
         </div>

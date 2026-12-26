@@ -33,10 +33,10 @@ interface ProfileBody {
 export const registerUser = async (req: AuthRequest<RegisterBody>, res: Response) => {
     const { name, password, twoWheelers, fourWheelers } = req.body;
     const phone = normalizePhone(req.body.phone);
-    if (!phone) { throw new HttpError(400, 'Please enter a valid 10-digit Indian mobile number'); }
+    if (!phone) { throw new HttpError(400, 'Enter a valid 10-digit Indian mobile number'); }
 
     if (await User.exists({ phone })) {
-        throw new HttpError(409, 'An account with this phone number already exists');
+        throw new HttpError(409, 'There’s already an account with this phone number');
     }
 
     const user = await User.create({
@@ -57,7 +57,7 @@ export const loginUser = async (req: AuthRequest<{ phone?: unknown; password?: u
     const password = typeof req.body.password === 'string' ? req.body.password : '';
 
     if (!user || !password || !(await user.matchPassword(password))) {
-        throw new HttpError(401, 'Invalid phone or password');
+        throw new HttpError(401, 'Wrong phone number or password');
     }
 
     res.json({ ...publicUser(user), token: signToken(user._id.toString()) });

@@ -75,7 +75,7 @@ export default function HistoryScreen() {
           ) : undefined
         }
       >
-        {trips.length > 0 ? 'Newest first. The time is what the drive was expected to take.' : undefined}
+        {trips.length > 0 ? 'The times are estimates from the map.' : undefined}
       </PageHeader>
 
       {isLoading && trips.length === 0 ? (
@@ -90,7 +90,7 @@ export default function HistoryScreen() {
           title="No past trips yet"
           action={<Link to="/?to=new" className="btn btn-primary">Start a trip</Link>}
         >
-          When you end a trip on the map screen, it appears here with its route, vehicle and travellers.
+          Trips show up here after you end them on the map screen.
         </EmptyState>
       ) : (
         <ul className="side-road turnoffs routes-list history-list">
@@ -105,7 +105,7 @@ export default function HistoryScreen() {
       <RoadOn />
 
       <Sheet open={confirmOpen} onClose={() => setConfirmOpen(false)} title="Delete all past trips?">
-        <p className="mb-5 text-ink-soft">This deletes all {trips.length} past trips. It cannot be undone.</p>
+        <p className="mb-5 text-ink-soft">This deletes all {trips.length} past trips. You can’t undo it.</p>
         <div className="flex gap-3 pb-1">
           <button type="button" className="btn btn-outline flex-1" onClick={() => setConfirmOpen(false)}>Keep them</button>
           <button

@@ -33,7 +33,7 @@ export default function SignUpScreen() {
   return (
     <AuthLayout
       title="Create your account"
-      subtitle="Your phone number is your login. Next you will add your name and vehicles."
+      subtitle="You’ll sign in with your phone number. Your name and vehicles come next."
       back={{ to: '/login', label: 'Back to sign in' }}
       step={{ current: 1, total: 2 }}
       footer={
@@ -54,7 +54,7 @@ export default function SignUpScreen() {
           autoComplete="new-password"
           placeholder="Create a password"
           describedBy="password-rules"
-          error={attempted && !allMet ? 'Meet every password requirement below.' : null}
+          error={attempted && !allMet ? 'Your password is missing something from the list below.' : null}
         />
         <ul id="password-rules" className="grid gap-1.5 sm:grid-cols-2" aria-label="Password requirements">
           {RULES.map((rule) => {

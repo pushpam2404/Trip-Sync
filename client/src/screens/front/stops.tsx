@@ -31,12 +31,12 @@ export function RouteStop({ choices, onChoose }: StopProps) {
       <Town name="Thane" road={[0.5, 0.36]} km={145} />
       <Stretch road={[0.5, 0.36]} className="route-stop">
         <div data-solid className="parcel">
-          <h2 id="stop-route" className="leg-title">Two places, and how you’re getting there</h2>
-          <p className="leg-text">Type where from and where to, then pick a car, bike, train or your own two feet. Your number plate is remembered for next time.</p>
+          <h2 id="stop-route" className="leg-title">Enter your route and vehicle</h2>
+          <p className="leg-text">You can also pick train or walking. Your number plate is saved for next time.</p>
         </div>
         <div data-solid className="paper">
           <RouteLine from="Mumbai" to="Nashik" />
-          <div className="mt-5 grid grid-cols-2 gap-3" role="group" aria-label="Drive this page in a">
+          <div className="mt-5 grid grid-cols-2 gap-3" role="group" aria-label="Vehicle on this page">
             {MODES.map(({ mode, label, icon: Icon }) => (
               <button key={mode} type="button" className="mode-tile" aria-pressed={choices.mode === mode} onClick={() => onChoose({ mode })}>
                 <Icon className="size-7" aria-hidden="true" />
@@ -53,7 +53,7 @@ export function RouteStop({ choices, onChoose }: StopProps) {
             autoComplete="off"
             onChange={(event) => onChoose({ plate: event.target.value.toUpperCase() })}
           />
-          <p className="field-hint">Try it. The rest of this drive is in your vehicle. Nothing here is saved.</p>
+          <p className="field-hint">Nothing you change on this page is saved.</p>
         </div>
       </Stretch>
     </section>
@@ -74,8 +74,8 @@ export function FoodStop({ choices, onChoose }: StopProps) {
       <Town name="Shahapur" road={[0.2, 0.34]} km={95} />
       <Stretch road={[0.2, 0.34]} className="food-stop">
         <div data-solid className="food-intro">
-          <h2 id="stop-food" className="leg-title">Low on petrol. Or on chai.</h2>
-          <p className="leg-text">Add a stop without leaving the route. TripSync looks around where you are and lists the nearest first.</p>
+          <h2 id="stop-food" className="leg-title">Find petrol, food or an ATM nearby</h2>
+          <p className="leg-text">Tap Add stop during a trip to see the closest ones.</p>
         </div>
         <ul className="turnoffs food-turnoffs" data-solid>
           {NEARBY.map(({ kind, places }) => (
@@ -109,7 +109,7 @@ export function FoodStop({ choices, onChoose }: StopProps) {
             </li>
           ))}
         </ul>
-        <p className="leg-note food-note">Sample places. The app searches OpenStreetMap.</p>
+        <p className="leg-note food-note">These are sample places.</p>
       </Stretch>
     </section>
   );
@@ -143,8 +143,8 @@ export function GhatStop() {
       <RailBridge />
       <div className="ghat-climb">
         <div className="ghat-words parcel" data-solid="column" data-road-phone="0.085,0.17">
-          <h2 id="stop-ghat" className="leg-title">In the ghat, look up</h2>
-          <p className="leg-text">The next turn always sits at the top of the screen. If the map can’t load on a hillside, you still get every turn as a list.</p>
+          <h2 id="stop-ghat" className="leg-title">Directions turn by turn</h2>
+          <p className="leg-text">If the map doesn’t load, you still get all the turns as a list.</p>
           <Hairpins />
         </div>
         <div
@@ -168,7 +168,7 @@ export function StayStop({ choices, onChoose }: StopProps) {
       <Town name="Igatpuri" road={[0.76, 0.4]} km={46} />
       <Stretch road={[0.76, 0.4]} className="stay-stop">
         <div data-solid className="parcel">
-          <h2 id="stop-stay" className="leg-title">Sun’s going. Pick a bed.</h2>
+          <h2 id="stop-stay" className="leg-title">Find a place to stay</h2>
           <ul className="stay-list" aria-label="Sample stays">
             {STAYS.map((name) => (
               <li key={name}>
@@ -179,7 +179,7 @@ export function StayStop({ choices, onChoose }: StopProps) {
               </li>
             ))}
           </ul>
-          <p className="leg-text">The planner finds stays near where you’re headed, then places to see from there. The ones you keep become saved routes. These three names are made up.</p>
+          <p className="leg-text">These three are made up. The planner finds real ones near your destination, and places to visit from there.</p>
         </div>
       </Stretch>
     </section>
@@ -190,17 +190,17 @@ export function StayStop({ choices, onChoose }: StopProps) {
 const CHATS = [
   {
     ask: 'From Nashik to Sula Vineyards',
-    reply: 'Here is a route from Nashik to Sula Vineyards. I am running in demo mode, so I cannot give distance, time or stops from live data. Tap Start navigation and TripSync will work them out from the map.',
+    reply: 'Here’s a route from Nashik to Sula Vineyards. I’m in demo mode, so I can’t tell you the distance, time or stops. Tap Start navigation and TripSync will work them out from the map.',
     route: true,
   },
   {
     ask: 'Any good dhaba for dinner?',
-    reply: 'I cannot look up live restaurant listings in demo mode. While navigating, tap Add stop and choose Food to see places near you, nearest first. A good habit on Indian highways is to stop where trucks are parked, since those dhabas turn over food quickly.',
+    reply: 'I can’t look up restaurants in demo mode. While you’re navigating, tap Add stop and choose Food to see what’s close. Dhabas with trucks parked outside are usually a good bet, because the food doesn’t sit around for long.',
     route: false,
   },
   {
     ask: 'Will there be fog?',
-    reply: 'Demo mode has no weather feed. Check the IMD forecast or your phone weather app before you leave. In the monsoon, leave early and keep extra time for ghat roads, and in winter expect fog on the north Indian plains before 9 am.',
+    reply: 'I don’t have weather data in demo mode. Check the IMD forecast or your phone’s weather app before you leave. In the monsoon, start early because ghat roads take longer. In winter, expect fog on the north Indian plains before 9 am.',
     route: false,
   },
 ];
@@ -211,8 +211,8 @@ export function SakhaStop() {
     <section data-field="night" className="leg dark" aria-labelledby="stop-sakha">
       <Stretch road={[0.6, 0.6]} className="sakha-stop">
         <div className="sakha-words parcel" data-solid>
-          <h2 id="stop-sakha" className="leg-title">Nobody awake to ask? Ask Sakha.</h2>
-          <p className="leg-text">Sakha is the co-pilot. Say where you’re going in a sentence and the answer can start the drive.</p>
+          <h2 id="stop-sakha" className="leg-title">Ask Sakha, the chat assistant</h2>
+          <p className="leg-text">Tell it where you’re going and it sets up the route.</p>
           <ul className="sakha-asks" aria-label="Ask Sakha">
             {CHATS.map((c) => (
               <li key={c.ask}>
@@ -223,7 +223,7 @@ export function SakhaStop() {
               </li>
             ))}
           </ul>
-          <p className="leg-note">On the live site Sakha runs on built-in rules, not a language model. These are its actual replies.</p>
+          <p className="leg-note">On the live site Sakha runs on fixed rules, without an AI model. These are its real replies.</p>
         </div>
         <div className="sakha-chat" data-solid aria-live="polite">
           <p className="bubble bubble-you">{chat.ask}</p>

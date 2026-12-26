@@ -50,7 +50,7 @@ export function useDriveRoute(origin: string, destination: string, waypoints: Ar
       drive.loading = false;
       if (!route) {
         // A new route after a missed turn is a bonus. If it does not come, the old directions stay.
-        if (edited || !fromHere) { setRouteError('Could not find a route between these places. Check the names and try again.'); }
+        if (edited || !fromHere) { setRouteError('Couldn’t find a route between these places. Check the names and try again.'); }
         return;
       }
       const share = old && along !== null ? along / Math.max(1, old.track.along.at(-1) ?? 1) : 0;

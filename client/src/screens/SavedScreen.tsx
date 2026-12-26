@@ -24,7 +24,7 @@ export default function SavedScreen() {
   return (
     <div className="routes-screen px-4 pt-4 sm:px-8 sm:pt-8">
       <PageHeader title="Saved routes">
-        {savedRoutes.length > 0 ? 'Tap a route to start it.' : 'Routes you want to drive again.'}
+        {savedRoutes.length > 0 ? 'Tap a route to start it.' : undefined}
       </PageHeader>
 
       {isLoading && savedRoutes.length === 0 ? (
@@ -36,10 +36,10 @@ export default function SavedScreen() {
       ) : savedRoutes.length === 0 ? (
         <EmptyState
           icon={SavedIcon}
-          title="Nothing saved yet"
+          title="No saved routes yet"
           action={<Link to="/planner" className="btn btn-primary">Open the planner</Link>}
         >
-          Keep a stay in the planner and its route is saved here, ready to start.
+          Pick a stay in the planner, add places near it, and those routes are saved here.
         </EmptyState>
       ) : (
         <>

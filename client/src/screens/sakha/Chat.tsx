@@ -70,7 +70,7 @@ export function Chat({ chat }: { chat: ReturnType<typeof useChat> }) {
       </div>
 
       {!online && (
-        <p className="sk-offline" role="status">You are offline. Sakha needs a connection; what you type stays here.</p>
+        <p className="sk-offline" role="status">You’re offline, so Sakha can’t reply. Your message will stay here.</p>
       )}
       <form onSubmit={onSubmit} className="sk-composer">
         <label htmlFor="sakha-input" className="sr-only">Message Sakha</label>

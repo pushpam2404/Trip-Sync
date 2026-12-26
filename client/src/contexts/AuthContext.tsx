@@ -97,7 +97,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         void navigate('/');
         return { success: true };
       } catch (error) {
-        return { success: false, message: errorMessage(error, 'Login failed. Please try again.') };
+        return { success: false, message: errorMessage(error, 'Couldn’t sign you in. Try again.') };
       } finally {
         setIsLoading(false);
       }
@@ -120,7 +120,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const credentials = pendingCredentials.current;
       if (!credentials) {
         void navigate('/signup', { replace: true });
-        return { success: false, message: 'Your sign-up session expired. Start again from the beginning.' };
+        return { success: false, message: 'Your sign-up timed out. Please start again.' };
       }
 
       const stamp = Date.now();
@@ -142,7 +142,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         void navigate('/');
         return { success: true };
       } catch (error) {
-        return { success: false, message: errorMessage(error, 'Could not create your account. Please try again.') };
+        return { success: false, message: errorMessage(error, 'Couldn’t create your account. Try again.') };
       } finally {
         setIsLoading(false);
       }
@@ -170,7 +170,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { success: true };
       } catch (error) {
         setUser(previous);
-        return { success: false, message: errorMessage(error, 'Could not save your changes. Nothing was changed.') };
+        return { success: false, message: errorMessage(error, 'Couldn’t save your changes.') };
       }
     },
     [],

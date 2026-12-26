@@ -43,31 +43,31 @@ export const extractRoute = (message: string): { origin: string; destination: st
 const TOPICS: Array<{ test: RegExp; text: string }> = [
     {
         test: /\b(petrol|fuel|diesel|gas station|pump)s?\b/i,
-        text: 'I cannot search live petrol pump listings in demo mode. Once you are navigating, tap Add stop, choose Petrol, and TripSync lists the nearest pumps with distances. On long highways, fill up when the tank is at half, not at the last quarter, because pumps thin out on ghat sections.',
+        text: 'I can’t search petrol pumps in demo mode. Once you’re navigating, tap Add stop and choose Petrol to see the nearest ones. On long highways, fill up when you’re at half a tank, because there are fewer pumps on ghat sections.',
     },
     {
         test: /\b(food|restaurant|eat|dhaba|chai|breakfast|lunch|dinner|cafe)s?\b/i,
-        text: 'I cannot look up live restaurant listings in demo mode. While navigating, tap Add stop and choose Food to see places near you, nearest first. A good habit on Indian highways is to stop where trucks are parked, since those dhabas turn over food quickly.',
+        text: 'I can’t look up restaurants in demo mode. While you’re navigating, tap Add stop and choose Food to see what’s close. Dhabas with trucks parked outside are usually a good bet, because the food doesn’t sit around for long.',
     },
     {
         test: /\b(atm|cash|bank)s?\b/i,
-        text: 'ATM search needs live data, which demo mode does not have. During navigation, Add stop then ATM lists the closest ones. Carry some cash for tolls and small towns, and top up before entering hill sections.',
+        text: 'I can’t search ATMs in demo mode. While you’re navigating, tap Add stop and choose ATM for the closest ones. Keep some cash for tolls and small towns, and take it out before you reach the hills.',
     },
     {
         test: /\b(ev|charging|charger|electric)\b/i,
-        text: 'I cannot see live charger availability in demo mode. During navigation, Add stop then EV charging shows chargers nearby. Plan to charge before your battery drops under 20 percent and check the station is open before you detour.',
+        text: 'I can’t tell which chargers are free in demo mode. While you’re navigating, tap Add stop and choose EV charging to see what’s nearby. Try to charge before you drop under 20 percent, and check the station is open before you take a detour.',
     },
     {
         test: /\b(weather|rain|monsoon|forecast|temperature|fog)\b/i,
-        text: 'Demo mode has no weather feed. Check the IMD forecast or your phone weather app before you leave. In the monsoon, leave early and keep extra time for ghat roads, and in winter expect fog on the north Indian plains before 9 am.',
+        text: 'I don’t have weather data in demo mode. Check the IMD forecast or your phone’s weather app before you leave. In the monsoon, start early because ghat roads take longer. In winter, expect fog on the north Indian plains before 9 am.',
     },
     {
         test: /\b(toll|fastag)\b/i,
-        text: 'I cannot calculate tolls in demo mode. Keep your FASTag balance topped up, and note that toll plazas on expressways can differ from the old highway the map may suggest.',
+        text: 'I can’t work out tolls in demo mode. Keep your FASTag topped up. The map may suggest the old highway, and its tolls can be different from the expressway.',
     },
     {
         test: /\b(hotel|stay|resort|homestay|lodge)s?\b/i,
-        text: 'For stays, open the Planner: enter a destination, then pick from hotels near it, or type one you have already booked. Places you add afterwards become saved routes from that stay.',
+        text: 'For stays, open Plan and enter a destination. You can pick a hotel near it or type one you’ve already booked. Any places you add after that are saved as routes from your stay.',
     },
 ];
 
@@ -79,7 +79,7 @@ export const demoReply = (rawMessage: string): SakhaReply => {
     const route = extractRoute(message);
     if (route) {
         return {
-            text: `Here is a route from ${route.origin} to ${route.destination}. I am running in demo mode, so I cannot give distance, time or stops from live data. Tap Start navigation and TripSync will work them out from the map.`,
+            text: `Here’s a route from ${route.origin} to ${route.destination}. I’m in demo mode, so I can’t tell you the distance, time or stops. Tap Start navigation and TripSync will work them out from the map.`,
             navigationIntent: route,
         };
     }
@@ -89,20 +89,20 @@ export const demoReply = (rawMessage: string): SakhaReply => {
 
     if (/\b(take me|navigate|directions?|route)\b/i.test(message)) {
         return {
-            text: 'Where are you starting from and where do you want to go? Say it like "take me from Pune to Mahabaleshwar" and I will set up the route.',
+            text: 'Where are you starting from, and where do you want to go? Type it like "take me from Pune to Mahabaleshwar" and I’ll set up the route.',
             navigationIntent: null,
         };
     }
 
     if (GREETING.test(message)) {
         return {
-            text: 'Namaste. I am the demo version of Sakha. Try "take me from Mumbai to Lonavala", ask about petrol, food, ATMs, EV charging, stays or weather, and I will point you to the right part of the app.',
+            text: 'Namaste. I’m the demo version of Sakha. Try "take me from Mumbai to Lonavala", or ask about petrol, food, ATMs, EV charging, stays or weather.',
             navigationIntent: null,
         };
     }
 
     return {
-        text: 'I am in demo mode, so I only understand a few kinds of request. Try "take me from Pune to Goa", or ask about petrol pumps, food stops, ATMs, EV charging, stays, tolls or weather.',
+        text: 'I’m in demo mode, so I only understand a few things. Try "take me from Pune to Goa", or ask about petrol pumps, food stops, ATMs, EV charging, stays, tolls or weather.',
         navigationIntent: null,
     };
 };

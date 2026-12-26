@@ -41,7 +41,7 @@ export function AddStopSheet({ open, onClose, around, near, onAdd }: AddStopShee
 
   const search = async (label: string, keyword: string) => {
     if (!around) {
-      setError('Your location is not available yet, so there is nothing to search around.');
+      setError('We don’t have your location yet. Nearby places will show up once we do.');
       return;
     }
     setError(null);
@@ -58,7 +58,7 @@ export function AddStopSheet({ open, onClose, around, near, onAdd }: AddStopShee
   const addFromSuggestion = async (placeId: string) => {
     const details = await getPlaceDetails(placeId);
     if (!details) {
-      setError('Could not load that place. Pick another one.');
+      setError('Couldn’t load that place. Try another one.');
       return;
     }
     onAdd({ name: details.name, lat: details.lat, lng: details.lng });

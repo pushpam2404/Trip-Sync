@@ -63,20 +63,20 @@ export default function AccountScreen() {
 
   const nameError =
     draft.name.trim().length < 2 || !/^[a-zA-Z\s]+$/.test(draft.name.trim())
-      ? 'Use at least 2 letters. Numbers and symbols are not allowed.'
+      ? 'Use at least 2 letters, without numbers or symbols.'
       : null;
   const hasEmptyReg = [...draft.twoWheelers, ...draft.fourWheelers].some((v) => !v.regNumber.trim());
 
   const save = async () => {
     setAttempted(true);
     if (nameError || hasEmptyReg) {
-      setStatus({ ok: false, text: 'Fix the highlighted fields and save again.' });
+      setStatus({ ok: false, text: 'Fix the fields marked in red and save again.' });
       return;
     }
     setSaving(true);
     const result = await saveProfile({ ...draft, name: draft.name.trim() });
     setSaving(false);
-    setStatus(result.success ? { ok: true, text: 'Saved.' } : { ok: false, text: result.message ?? 'Could not save your changes.' });
+    setStatus(result.success ? { ok: true, text: 'Saved' } : { ok: false, text: result.message ?? 'Couldn’t save your changes.' });
   };
 
   return (
@@ -187,7 +187,7 @@ export default function AccountScreen() {
               <div>
                 <p className="field-label">Phone</p>
                 <p className="tnum font-display text-lg font-semibold text-ink">{user.phone}</p>
-                <p className="field-hint">Your phone number is your login, so it cannot be changed here.</p>
+                <p className="field-hint">You sign in with this number, so you can’t change it here.</p>
               </div>
             </section>
 
@@ -219,7 +219,7 @@ export default function AccountScreen() {
       <div className="account-savebar pb-safe">
         <div className="flex w-full flex-wrap items-center gap-3 px-4 pt-3 sm:flex-nowrap sm:gap-4 sm:px-8 lg:px-12">
           <p className={`min-w-0 flex-1 text-sm font-medium ${status && !status.ok ? 'text-danger' : 'text-ink-muted'}`} role="status">
-            {status ? status.text : dirty ? 'Unsaved changes.' : 'All changes saved.'}
+            {status ? status.text : dirty ? 'Unsaved changes' : 'All changes saved'}
           </p>
           <div className="flex shrink-0 items-center gap-2">
             {dirty && (

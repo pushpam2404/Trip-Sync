@@ -107,7 +107,7 @@ export function AuthLayout({
 
           {hasSide && <Land className="auth-land" />}
           <p className={`text-sm text-ink-muted ${hasSide ? 'lg:pl-10' : ''}`}>
-            Maps by Mappls. Built as a student project.
+            A student project. Maps by Mappls.
           </p>
         </div>
       </main>

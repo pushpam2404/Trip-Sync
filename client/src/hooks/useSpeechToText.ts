@@ -16,7 +16,7 @@ export function useSpeechToText(onResult: (text: string) => void) {
     setError(null);
     const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!Recognition) {
-      setError('Speech recognition is not supported in this browser.');
+      setError('Voice input doesn’t work in this browser.');
       return;
     }
 
@@ -25,7 +25,7 @@ export function useSpeechToText(onResult: (text: string) => void) {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       stream.getTracks().forEach((track) => track.stop());
     } catch {
-      setError('Microphone permission denied.');
+      setError('The microphone is blocked. Allow it in your browser’s site settings.');
       return;
     }
 

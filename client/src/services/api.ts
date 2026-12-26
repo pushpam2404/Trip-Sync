@@ -33,7 +33,7 @@ export const errorMessage = (error: unknown, fallback: string): string => {
   if (axios.isAxiosError<{ message?: unknown }>(error)) {
     const serverMessage = error.response?.data?.message;
     if (typeof serverMessage === 'string' && serverMessage) { return serverMessage; }
-    if (!error.response) { return 'Cannot reach the server. Check your connection and try again.'; }
+    if (!error.response) { return 'Can’t reach the server. Check your connection and try again.'; }
   }
   return fallback;
 };

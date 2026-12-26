@@ -30,7 +30,7 @@ export default function HomeScreen() {
   const title = () => {
     if (asking) { return 'Get directions'; }
     if (lead) { return lead.upcoming ? 'Next trip' : 'Last trip'; }
-    if (loadError) { return 'Road closed'; }
+    if (loadError) { return 'Your trips'; }
     return isLoading ? 'Your trips' : 'No trips yet';
   };
 
@@ -148,7 +148,7 @@ function Beside({ asking }: { asking: boolean }) {
             </ul>
           ) : (
             <p className="max-w-sm pr-4 text-ink-soft lg:pl-8">
-              {isLoading ? 'Loading your routes' : loadError ? 'Could not load your routes.' : <>None yet. Routes you save in the <Link to="/planner" className="font-semibold underline underline-offset-4">planner</Link> turn off the road here.</>}
+              {isLoading ? 'Loading your routes' : loadError ? 'Couldn’t load your routes.' : <>None yet. Save one in the <Link to="/planner" className="font-semibold underline underline-offset-4">planner</Link> and it’ll show up here.</>}
             </p>
           )}
         </section>

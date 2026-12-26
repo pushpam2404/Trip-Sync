@@ -52,7 +52,7 @@ export function useMap({ containerId, route, waypoints, position }: UseMapOption
       else if (typeof instance.on === 'function') { instance.on('dragstart', () => setFollowUser(false)); }
     } catch (error) {
       console.error('Mappls map failed to start', error);
-      setMapError(new Error('The map could not start.'));
+      setMapError(new Error('The map couldn’t start.'));
       return;
     }
     map.current = instance;

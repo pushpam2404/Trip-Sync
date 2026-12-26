@@ -84,7 +84,7 @@ export function TripSetupSheets() {
       setEditingId(null);
       setError(null);
     } else {
-      setError(result.message ?? 'Could not save the vehicle.');
+      setError(result.message ?? 'Couldn’t save the vehicle.');
     }
   };
 

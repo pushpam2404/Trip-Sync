@@ -16,7 +16,7 @@ const sakhaLimiter = rateLimit({
     standardHeaders: true,
     legacyHeaders: false,
     keyGenerator: (req) => (req as AuthRequest).user?._id.toString() ?? ipKeyGenerator(req.ip ?? ''),
-    message: { success: false, message: 'Slow down a little, Sakha needs a moment between messages.' },
+    message: { success: false, message: 'Too many messages. Wait a minute and try again.' },
 });
 
 const sakhaValidation = [

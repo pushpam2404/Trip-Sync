@@ -15,7 +15,7 @@ export function useRouteForm() {
     setError(null);
     const places = [origin.trim(), destination.trim()];
     if (places.includes('')) {
-      setError('Enter both a starting point and a destination.');
+      setError('Enter a starting point and a destination.');
       return;
     }
     setBusy(true);

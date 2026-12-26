@@ -130,7 +130,7 @@ export function PlaceInput({
                 e.preventDefault();
                 choose(s);
               }}
-              className={`cursor-pointer border-l-4 py-2.5 pl-3 pr-3.5 ${i === active ? 'border-accent bg-raised' : 'border-transparent hover:border-accent hover:bg-raised'}`}
+              className={`cursor-pointer px-3.5 py-2.5 ${i === active ? 'bg-raised' : 'hover:bg-raised'}`}
             >
               <div className="font-semibold leading-snug">{s.name}</div>
               {s.address && <div className="text-sm text-ink-muted leading-snug">{s.address}</div>}

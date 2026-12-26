@@ -33,11 +33,10 @@ export default function FrontPage() {
         <section data-field="dawn" className="leg">
           <Shore />
           <Stretch road={[0.56, 0.72]} phone={[0.5, 0.94]} km={170} className="start">
-            <h1 className="start-title" data-solid>Plan the road trip, then just drive.</h1>
+            <h1 className="start-title" data-solid>A road trip planner for India</h1>
             <div data-solid className="start-more on-dark">
-              <p>TripSync is a trip planner for Indian roads. It works out the route, finds petrol, food and a place to stay, and guides you there.</p>
+              <p>TripSync finds your route, petrol, food and a place to stay, then gives you directions while you drive.</p>
               <DemoButton className="btn btn-primary start-demo" />
-              <p className="start-hint">Scroll to see how, on a drive to Nashik.</p>
             </div>
           </Stretch>
         </section>
@@ -53,13 +52,13 @@ export default function FrontPage() {
             <p className="arrival-name" lang="mr">नाशिक</p>
             <div className="arrival-lanes">
               <div>
-                <h2 id="stop-end" className="leg-title">You’re in Nashik. That was the easy one.</h2>
+                <h2 id="stop-end" className="leg-title">Your trip to Nashik</h2>
                 <TripSummary choices={choices} />
               </div>
               <div data-park data-km="0" data-road="0.5,1.1" data-road-phone="0.5,1.1" className="arrival-park" />
             </div>
             <Link to="/signup" className="start-line arrival-go">
-              Start your own trip
+              Create an account
               <ArrowRightIcon className="size-9 shrink-0" aria-hidden="true" />
             </Link>
           </Stretch>
@@ -67,7 +66,7 @@ export default function FrontPage() {
       </main>
 
       <footer className="front-foot dark on-dark">
-        <p>A student project. Maps by Mappls, search and routes from OpenStreetMap contributors and OSRM. Distances on this page are approximate.</p>
+        <p>A student project. Maps by Mappls, places and routes from OpenStreetMap contributors and OSRM. Distances are approximate.</p>
         <a href="https://github.com/pushpam2404/Trip-Sync">Source on GitHub</a>
       </footer>
       <DemoButton className="phone-demo" quiet={arrived} />

@@ -57,11 +57,11 @@ export const chatWithSakha = async (req: AuthRequest<SakhaBody>, res: Response) 
         replyText = response.text || '';
     } catch (error) {
         console.error('Gemini request failed:', error);
-        throw new HttpError(502, 'Sakha could not reach the AI service. Try again in a moment.');
+        throw new HttpError(502, 'Sakha couldn’t reach the AI service. Try again in a minute.');
     }
 
     if (!replyText) {
-        throw new HttpError(502, 'Sakha did not return a reply. Try rephrasing your message.');
+        throw new HttpError(502, 'Sakha didn’t send a reply. Try asking another way.');
     }
 
     const match = replyText.match(NAV_TAG);

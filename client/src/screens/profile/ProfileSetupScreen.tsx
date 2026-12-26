@@ -35,13 +35,13 @@ export default function ProfileSetupScreen() {
     if (nameMissing || isLoading) { return; }
     setError('');
     const result = await completeProfileSetup({ name, fourWheelers: plates('car'), twoWheelers: plates('bike') });
-    if (!result.success) { setError(result.message ?? 'Could not create your account.'); }
+    if (!result.success) { setError(result.message ?? 'Couldn’t create your account.'); }
   };
 
   return (
     <AuthLayout
       title="Your name"
-      subtitle="Vehicles are optional. You can add them any time in Account."
+      subtitle="You can skip vehicles and add them later in Account."
       back={{ to: '/signup', label: 'Back' }}
       step={{ current: 2, total: 2 }}
       vehicleMode={rows[0]?.kind === 'bike' ? '2W' : '4W'}

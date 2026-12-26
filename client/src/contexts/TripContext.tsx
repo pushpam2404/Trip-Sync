@@ -75,8 +75,8 @@ export function TripProvider({ children }: { children: ReactNode }) {
       setTrips(cachedTrips);
       setSavedRoutes(cachedRoutes);
       loaded.current = cachedTrips.length + cachedRoutes.length > 0;
-      if (!loaded.current) { setLoadError('Could not load your trips. Check your connection and try again.'); }
-      else { notify('You are offline, showing the last saved copy.'); }
+      if (!loaded.current) { setLoadError('Couldn’t load your trips. Check your connection and try again.'); }
+      else { notify('You’re offline. These are the trips from last time.'); }
     } finally {
       setIsLoading(false);
     }
@@ -108,7 +108,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         console.error('Could not save the trip:', error);
         setTrips((current) => current.filter((t) => t.id !== optimistic.id));
-        notify('The trip could not be saved to your account, so it is not in your history.', 'error');
+        notify('Couldn’t save this trip, so it won’t be in your past trips.', 'error');
       }
     },
     [isAuthenticated, notify],
@@ -124,7 +124,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         console.error('Could not delete the trip:', error);
         setTrips(previous);
-        notify('Could not delete the trip. It has been put back.', 'error');
+        notify('Couldn’t delete the trip. It’s still in your list.', 'error');
       }
     },
     [isAuthenticated, notify],
@@ -139,7 +139,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
     } catch (error) {
       console.error('Could not clear trips:', error);
       setTrips(previous);
-      notify('Could not clear your history. Your trips are back.', 'error');
+      notify('Couldn’t delete your past trips. They’re all still there.', 'error');
     }
   }, [isAuthenticated, notify]);
 
@@ -155,7 +155,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         console.error('Could not save the route:', error);
         setSavedRoutes((current) => current.filter((r) => r.id !== optimistic.id));
-        notify(`Could not save the route to ${destination}.`, 'error');
+        notify(`Couldn’t save the route to ${destination}.`, 'error');
       }
     },
     [isAuthenticated, notify],
@@ -171,7 +171,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         console.error('Could not delete the route:', error);
         setSavedRoutes(previous);
-        notify('Could not delete the route. It has been put back.', 'error');
+        notify('Couldn’t delete the route. It’s still in your list.', 'error');
       }
     },
     [isAuthenticated, notify],
@@ -193,7 +193,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
       } catch (error) {
         console.error('Could not reverse the route:', error);
         setSavedRoutes(previous);
-        notify('Could not reverse the route. It is unchanged.', 'error');
+        notify('Couldn’t reverse the route.', 'error');
         void reload();
       }
     },

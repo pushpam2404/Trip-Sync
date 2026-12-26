@@ -222,7 +222,6 @@
 }
 .start-more { margin-top: 0.875rem; padding-block: 0.25rem; font-weight: 500; font-size: 1.0625rem; }
 .start-demo { display: none; }
-.start-hint { margin-top: 0.75rem; font-weight: 700; }
 
 /* Thane: words one side of the road, the app on the other */
 .route-stop { display: grid; gap: 2rem; padding: 0 1.25rem 0 calc(var(--pw) + 1.25rem); }

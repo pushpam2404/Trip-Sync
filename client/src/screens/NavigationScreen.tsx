@@ -52,7 +52,7 @@ export default function NavigationScreen() {
   // Device position
   useEffect(() => {
     if (!navigator.geolocation) {
-      setLocationError('This browser cannot share your location, so live guidance is off.');
+      setLocationError('This browser can’t share your location, so directions won’t follow you.');
       return;
     }
     setLocationError(null);
@@ -61,7 +61,7 @@ export default function NavigationScreen() {
         setPosition({ lat: p.coords.latitude, lng: p.coords.longitude, accuracy: p.coords.accuracy });
         setLocationError(null);
       },
-      (err) => setLocationError(err.code === 1 ? 'Location access is blocked. Allow it in your browser site settings to get live guidance.' : 'Could not read your location.'),
+      (err) => setLocationError(err.code === 1 ? 'Location is blocked. Allow it in your browser’s site settings so directions can follow you.' : 'Couldn’t get your location.'),
       { enableHighAccuracy: true, maximumAge: 5000 },
     );
     return () => navigator.geolocation.clearWatch(id);
@@ -121,7 +121,7 @@ export default function NavigationScreen() {
             </button>
           }
         >
-          No route found through {unreachedStop.name}. The directions still show your earlier route.
+          No route found through {unreachedStop.name}. You’re still seeing the earlier route.
         </Notice>
       )}
       {routeError && !unreachedStop && (plan || !loadError) && <Notice action={retryRoute}>{routeError}</Notice>}
@@ -268,7 +268,7 @@ export default function NavigationScreen() {
       </Sheet>
 
       <Sheet open={ending} onClose={() => setEnding(false)} title="End this trip?">
-        <p className="mb-5 text-ink-soft">Directions stop and the trip is saved in Past trips.</p>
+        <p className="mb-5 text-ink-soft">The trip will be saved in Past trips.</p>
         <div className="flex gap-3 pb-1">
           <button type="button" className="btn btn-outline flex-1" onClick={() => setEnding(false)}>Keep driving</button>
           <button type="button" className="btn btn-danger flex-1" onClick={finish}>End trip</button>

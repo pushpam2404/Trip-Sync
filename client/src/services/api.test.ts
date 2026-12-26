@@ -18,7 +18,7 @@ describe('errorMessage', () => {
 
   it('explains a network failure that never got a response', () => {
     const offline = new AxiosError('Network Error', 'ERR_NETWORK');
-    expect(errorMessage(offline, 'fallback')).toMatch(/cannot reach the server/i);
+    expect(errorMessage(offline, 'fallback')).toMatch(/can’t reach the server/i);
   });
 
   it('falls back for errors that are not from axios', () => {

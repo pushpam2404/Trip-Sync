@@ -6,7 +6,7 @@ import type { ChatMessage } from '../../types';
 const WELCOME: ChatMessage = {
   id: 'welcome',
   role: 'model',
-  text: 'Namaste, I am Sakha. Ask me about a route, a good place to stop for chai, or what to see on the way. If you tell me where you are headed, I can start the navigation for you.',
+  text: 'Namaste, I’m Sakha. Tell me where you’re starting and where you’re going, and I’ll set up the route. You can also ask about petrol, food or the weather.',
 };
 
 // The conversation survives moving to another screen and back, but not closing the tab.

@@ -1,7 +1,7 @@
 {
   "name": "TripSync",
   "short_name": "TripSync",
-  "description": "Plan road trips across India: routes, stays, stops and the Sakha assistant.",
+  "description": "Plan a road trip in India: find a route, petrol, food and a place to stay.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

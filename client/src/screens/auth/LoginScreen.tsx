@@ -27,7 +27,7 @@ export default function LoginScreen() {
   const tryDemo = async (demoPhone: string) => {
     setError('');
     const result = await handleLogin(demoPhone, DEMO_PASSWORD);
-    if (!result.success) { setError(result.message ?? 'The demo account could not sign in. Please try again.'); }
+    if (!result.success) { setError(result.message ?? 'Couldn’t sign in to the demo account. Try again.'); }
   };
 
   const canSubmit = phone.length === 10 && password.length > 0 && !isLoading;
@@ -39,14 +39,14 @@ export default function LoginScreen() {
     if (!canSubmit) { return; }
     setError('');
     const result = await handleLogin(phone, password);
-    if (!result.success) { setError(result.message ?? 'Login failed. Please try again.'); }
+    if (!result.success) { setError(result.message ?? 'Couldn’t sign you in. Try again.'); }
   };
 
   const demoTurnOffs = (
     <section aria-labelledby="demo-heading" className="on-dark">
       <div className="mb-4 lg:pl-8">
         <h2 id="demo-heading" className="t-title text-ink">Try a demo account</h2>
-        <p className="mt-1 text-sm text-ink-soft">One tap signs you in, no password needed. Demo trips and vehicles are made up.</p>
+        <p className="mt-1 text-sm text-ink-soft">You don’t need a password. The trips and vehicles in these accounts are made up.</p>
       </div>
       <ul className="auth-turnoffs">
         {DEMO_ACCOUNTS.map((a) => (
@@ -75,7 +75,6 @@ export default function LoginScreen() {
   return (
     <AuthLayout
       title="Sign in"
-      subtitle="See your trips, saved routes and vehicles."
       side={demoTurnOffs}
       footer={
         <p>
