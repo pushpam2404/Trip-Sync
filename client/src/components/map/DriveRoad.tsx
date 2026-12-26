@@ -27,8 +27,12 @@ interface DriveRoadProps {
  * the map it shows arrows and distances; given the whole width it spells them out.
  */
 export function DriveRoad({ steps, current, metresToNext, metresLeft, destination, mode, here, children }: DriveRoadProps) {
-  const ahead = steps?.slice(current) ?? [];
-  const metresTo = (index: number) => ahead.slice(0, index).reduce((sum, step) => sum + step.distance, metresToNext);
+  let metres = metresToNext;
+  const ahead = (steps?.slice(current) ?? []).map((step) => {
+    const away = metres;
+    metres += step.distance;
+    return { step, away };
+  });
 
   return (
     <section className="tarmac on-dark drive-road" aria-label="The road ahead">
@@ -41,7 +45,7 @@ export function DriveRoad({ steps, current, metresToNext, metresLeft, destinatio
       {steps ? (
         // Keyed by turn, so the road moves up one step when a turn is behind you.
         <ol key={current} className="drive-ahead">
-          {ahead.map((step, i) => (
+          {ahead.map(({ step, away }, i) => (
             <li key={i} aria-current={i === 0 ? 'step' : undefined}>
               <span className="drive-arrow">
                 {step.kind === 'stop' && step.place
@@ -49,7 +53,7 @@ export function DriveRoad({ steps, current, metresToNext, metresLeft, destinatio
                   : <StepIcon step={step} strokeWidth={3} />}
               </span>
               <span className="min-w-0">
-                <span className="drive-distance tnum">{formatDistance(metresTo(i))}</span>
+                <span className="drive-distance tnum">{formatDistance(away)}</span>
                 <span className="drive-wide leading-snug break-words">{step.text}</span>
               </span>
             </li>
