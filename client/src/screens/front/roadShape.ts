@@ -176,20 +176,18 @@ export function centreDashes(anchors: Array<Anchor>, spans: Array<Span>, dash: n
   const at = (y: number): Point => ({ x: roadAt(anchors, y).x, y });
   return spans.flatMap(({ top, bottom }) => {
     const dashes: Array<Span & { d: string }> = [];
-    let points = [at(top)];
+    let last = at(top);
+    let points = [last];
     let gone = 0;
     // Even steps along the road, not down the page, or the dashes would stretch in the hairpins.
     for (let y = top; y <= bottom; y += 3 * headingAt(anchors, y).y) {
       const p = at(y);
-      const last = points[points.length - 1];
       gone += Math.hypot(p.x - last.x, p.y - last.y);
-      if (gone > dash + gap) { points = [p]; gone = 0; continue; }
-      if (gone > dash) {
-        if (points.length > 1) { dashes.push({ top: points[0].y, bottom: last.y, d: join(points) }); }
-        points = [p];
-        continue;
-      }
-      points.push(p);
+      if (gone > dash && points.length > 1) { dashes.push({ top: points[0].y, bottom: last.y, d: join(points) }); }
+      if (gone > dash) { points = []; }
+      if (gone > dash + gap) { gone = 0; }
+      if (gone <= dash) { points.push(p); }
+      last = p;
     }
     return dashes;
   });

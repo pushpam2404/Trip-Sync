@@ -22,17 +22,22 @@ interface DriveRoadProps {
   children: ReactNode;
 }
 
+/** Each step with how far away it is, when the first is `metres` ahead. */
+function withDistances(steps: Array<DriveStep>, metres: number) {
+  let away = metres;
+  return steps.map((step) => {
+    const here = { step, away };
+    away += step.distance;
+    return here;
+  });
+}
+
 /**
  * The road from where you are (bottom) to where you are going (top). Slim beside
  * the map it shows arrows and distances; given the whole width it spells them out.
  */
 export function DriveRoad({ steps, current, metresToNext, metresLeft, destination, mode, here, children }: DriveRoadProps) {
-  let metres = metresToNext;
-  const ahead = (steps?.slice(current) ?? []).map((step) => {
-    const away = metres;
-    metres += step.distance;
-    return { step, away };
-  });
+  const ahead = withDistances(steps?.slice(current) ?? [], metresToNext);
 
   return (
     <section className="tarmac on-dark drive-road" aria-label="The road ahead">
