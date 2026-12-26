@@ -42,8 +42,10 @@ const TimeOfDay kLate{kDay.sun * 0.45f + kDusk.sun * 0.55f, kDay.sky * 0.45f + k
 /** Night under a brighter moon, for what is too dark to make out otherwise. */
 TimeOfDay moonlit(float moon) { return {kNight.sun * moon, kNight.sky * moon, kNight.lamp, kNight.exposure}; }
 
-void vehicle(const std::string& name, MeshPtr mesh, float scale, float moon = 1, bool turns = true) {
-  const TimeOfDay night = moonlit(moon);
+/** What you drive has to come out of the ghat the colour it went in: plain light, under half the day's, with its lamps on. */
+const TimeOfDay kLamplit{{0.400f, 0.400f, 0.410f}, {0.128f, 0.130f, 0.140f}, 1.f, 1.f};
+
+void vehicle(const std::string& name, MeshPtr mesh, float scale, bool turns = true) {
   Scene scene = sceneOf(place(std::move(mesh), {}, 0, scale));
   for (bool down : {false, true}) {
     if (down && !turns) { return; }
@@ -52,7 +54,7 @@ void vehicle(const std::string& name, MeshPtr mesh, float scale, float moon = 1,
     view.sunTurn = down ? 180.f : 0.f;
     Film body = shoot(scene, view);
     save(subject(body, kDay, true, false), way + "-day");
-    save(subject(body, night, true, false), way + "-night");
+    save(subject(body, kLamplit, true, false), way + "-night");
     view = {-3.2f, -3.9f, 6.4f, 7.8f, 60, samples(200), true, 0.1f, view.sunTurn};
     view.shadowOnly = true;
     save(sunShadow(shoot(scene, view), kDay), way + "-shadow");
@@ -141,9 +143,9 @@ void shore() {
 const std::map<std::string, std::function<void()>> kPictures{
     {"car", [] { vehicle("car", makeCar(), 1); }},
     // Larger than life: at true scale it is lost beside the words on the road.
-    {"bike", [] { vehicle("bike", makeBike(), 1.75f, 2.6f); }},
-    {"walk", [] { vehicle("walk", makeWalker(), 2.7f, 2.2f, false); }},
-    {"train", [] { vehicle("train", makeLoco(), 0.95f, 2.f, false); }},
+    {"bike", [] { vehicle("bike", makeBike(), 1.75f); }},
+    {"walk", [] { vehicle("walk", makeWalker(), 2.7f, false); }},
+    {"train", [] { vehicle("train", makeLoco(), 0.95f, false); }},
     {"trees", trees},
     {"green", [] { ground("green", makeFields(Country::Green, 56, 3), {{"day", kDay}, {"night", moonlit(2)}}); }},
     {"dry", [] { ground("dry", makeFields(Country::Dry, 56, 8), {{"day", kDay}, {"dusk", kDusk}}); }},
