@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { findLayers, rest, wakeLayers } from './depth';
+import { glide } from './glide';
 import { plant } from './planting';
 import type { Planted } from './planting';
 import { setReading, START } from './reading';
@@ -185,7 +186,9 @@ export function useDrive() {
     const request = () => { frame ||= requestAnimationFrame(drive); };
     drive();
     window.addEventListener('scroll', request, { passive: true });
+    const stopGliding = still ? () => undefined : glide(drive);
     return () => {
+      stopGliding();
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', request);
       for (const { stop } of ride) { stop(); }

@@ -259,7 +259,7 @@
 /* The bridge's shadow reaches this far; the words start below it. */
 .ghat-climb { padding-top: 7.5rem; }
 /* Beside the road, not over it: the plot's own background would hide the tar. */
-.ghat-words { margin-left: calc(17vw + 0.625rem); padding: 0 1.25rem 3rem 0; }
+.ghat-words { margin: 0 0.625rem 2.5rem calc(17vw + 0.625rem); padding-bottom: 0.5rem; }
 .ghat-road { height: 120vh; }
 
 /* Igatpuri: big names on the hillside */
@@ -381,7 +381,7 @@
   .food-places { padding: 1rem 4vw 0 3.5rem; }
 
   .ghat-climb { position: relative; padding-top: 11.5rem; }
-  .ghat-words { position: sticky; top: 30vh; width: 34vw; margin-left: calc(-1 * var(--margin)); padding: 0 0 0 4vw; }
+  .ghat-words { position: sticky; top: 30vh; width: 34vw; margin: calc(-1 * var(--margin)); padding: 0 0 0 4vw; }
   .front { --margin: 1.25rem; }
   .shore .planted { margin-left: 0; }
   .rail { --m: calc(11rem / 5.24); height: 11rem; }
