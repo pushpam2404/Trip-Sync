@@ -11,13 +11,20 @@ export interface KmPost {
   km: number;
 }
 
-/** One piece of road: a stroke through the hairpins, an outline everywhere else. */
-export interface Piece {
-  line: string;
+export interface Span { top: number; bottom: number }
+
+/**
+ * One piece of road: a stroke through the hairpins, an outline everywhere else. Each path can be cut down to the
+ * part that shows in a span of the page, since a browser goes over the whole of a path for every tile it paints.
+ */
+export interface Piece extends Span {
   width: number | null;
-  outline: (inset: number) => string;
+  line: (span?: Span) => string;
+  outline: (inset: number, span?: Span) => string;
+  /** Two bands along the edges, between one inset and another. */
+  bands: (from: number, to: number, span?: Span) => string;
   /** Rounds off the inside of every hairpin, where the edge of a stroke comes to a needle point. */
-  corners: (inset: number, round: number) => string;
+  corners: (inset: number, round: number, span?: Span) => string;
 }
 
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -61,6 +68,9 @@ export function yOfKm(posts: Array<KmPost>, km: number): number {
 }
 
 const STEP = 8;
+const ALL: Span = { top: -Infinity, bottom: Infinity };
+const inside = <P extends { y: number }>(points: Array<P>, { top, bottom }: Span, spare: number) => points.filter(({ y }) => y >= top - spare && y <= bottom + spare);
+
 /** Pieces overlap by this much so no land shows through the seams. */
 const OVERLAP = 1;
 
@@ -123,24 +133,64 @@ export function roadPieces(anchors: Array<Anchor>, from: number, to: number): Ar
       return { y, ...roadAt(anchors, y), heading: headingAt(anchors, y) };
     });
     // Measured straight across the page: square to the road, the inside of a tight bend would fold over itself.
-    const side = (inset: number, sign: number) =>
-      points.map((p) => ({ x: p.x + sign * (p.w / 2 - inset / p.heading.y), y: p.y }));
+    const side = (shown: typeof points, inset: number, sign: number) =>
+      shown.map((p) => ({ x: p.x + sign * (p.w / 2 - inset / p.heading.y), y: p.y }));
     const width = steady && points.some((p) => p.heading.y < HAIRPIN) ? points[0].w : null;
+    const bends = new Map<number, ReturnType<typeof tightBends>>();
+    const bendsAt = (reach: number) => {
+      const found = bends.get(reach) ?? tightBends(points, reach);
+      bends.set(reach, found);
+      return found;
+    };
     return {
-      line: join(points),
+      top: start,
+      bottom: end,
       width,
-      corners: (inset, round) => {
+      // Cut a road's width outside the span, so the rounded ends stay out of it.
+      line: (span = ALL) => join(inside(points, span, points[0].w * 2)),
+      corners: (inset, round, span = ALL) => {
         if (width === null) { return ''; }
         const reach = width / 2 + round;
         const radius = round + inset;
-        return tightBends(points, reach).map(({ middle, legs }) => {
+        return bendsAt(reach).filter(({ legs }) => inside(legs, span, reach).length > 0).map(({ middle, legs }) => {
           const touch = (p: Point) => ({ x: middle.x + ((p.x - middle.x) / reach) * radius, y: middle.y + ((p.y - middle.y) / reach) * radius });
           const [from, to] = [touch(legs[0]), touch(legs[legs.length - 1])];
           const sweep = middle.x < legs[legs.length >> 1].x ? 0 : 1;
           return `${join([from, ...legs, to])}A${radius.toFixed(1)} ${radius.toFixed(1)} 0 0 ${sweep} ${from.x.toFixed(1)} ${from.y.toFixed(1)}Z`;
         }).join('');
       },
-      outline: (inset) => `${join([...side(inset, 1), ...side(inset, -1).reverse()])}Z`,
+      bands: (from, to, span = ALL) => {
+        const shown = inside(points, span, STEP * 2);
+        return [1, -1].map((sign) => `${join([...side(shown, from, sign), ...side(shown, to, sign).reverse()])}Z`).join('');
+      },
+      outline: (inset, span = ALL) => {
+        const shown = inside(points, span, STEP * 2);
+        return `${join([...side(shown, inset, 1), ...side(shown, inset, -1).reverse()])}Z`;
+      },
     };
+  });
+}
+
+/** The centre line as separate dashes, each `dash` px long: one dashed stroke down the whole page is slow to paint. */
+export function centreDashes(anchors: Array<Anchor>, spans: Array<Span>, dash: number, gap: number): Array<Span & { d: string }> {
+  const at = (y: number): Point => ({ x: roadAt(anchors, y).x, y });
+  return spans.flatMap(({ top, bottom }) => {
+    const dashes: Array<Span & { d: string }> = [];
+    let points = [at(top)];
+    let gone = 0;
+    // Even steps along the road, not down the page, or the dashes would stretch in the hairpins.
+    for (let y = top; y <= bottom; y += 3 * headingAt(anchors, y).y) {
+      const p = at(y);
+      const last = points[points.length - 1];
+      gone += Math.hypot(p.x - last.x, p.y - last.y);
+      if (gone > dash + gap) { points = [p]; gone = 0; continue; }
+      if (gone > dash) {
+        if (points.length > 1) { dashes.push({ top: points[0].y, bottom: last.y, d: join(points) }); }
+        points = [p];
+        continue;
+      }
+      points.push(p);
+    }
+    return dashes;
   });
 }

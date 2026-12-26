@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { findLayers, moveLayers } from './depth';
+import { findLayers, rest, wakeLayers } from './depth';
 import { plant } from './planting';
 import type { Planted } from './planting';
+import { setReading, START } from './reading';
+import { carTransform, poseAt, rideFrames, shadowTransform } from './ride';
+import { playByScroll } from './scrollPlay';
 import { headingAt, kmAt, roadAt, roadPieces, yOfKm } from './roadShape';
 import type { Anchor, KmPost, Piece } from './roadShape';
 
@@ -26,24 +29,18 @@ export interface Trip {
   towns: Array<{ el: HTMLElement; y: number }>;
 }
 
-/** What the overhead sign needs to know. */
-export interface Reading {
-  km: number;
-  bend: { turn: 'left' | 'right'; metres: number } | null;
-  /** Hairpins behind you. */
-  turned: number;
-}
-
+const isWide = () => matchMedia('(min-width: 1024px)').matches;
+/** The window without counting on a phone's address bar, which comes and goes as you scroll. */
+const viewport = () => ({ width: document.documentElement.clientWidth, height: document.documentElement.clientHeight });
 /** Where the car sits in the window while you scroll. */
-const carLine = () => window.innerHeight * (window.innerWidth >= 1024 ? 0.66 : 0.73);
-const LANE = 0.24;
+const carLine = () => viewport().height * (isWide() ? 0.66 : 0.73);
 const PICTURED = '.field, .seam, .sea-wall, .planted, .rail, .ridge';
 
 const numbers = (value: string | undefined) => (value ?? '').split(',').map(Number);
 
 function survey(page: HTMLElement): Trip {
   const width = page.clientWidth;
-  const wide = width >= 1024;
+  const wide = isWide();
   const origin = page.getBoundingClientRect().top;
   const box = (el: Element) => {
     const rect = el.getBoundingClientRect();
@@ -99,7 +96,7 @@ function survey(page: HTMLElement): Trip {
     stones,
     dashed,
     fields,
-    trees: plant({ anchors, fields, keepClear, width, height, spare: window.innerHeight * 0.14 }),
+    trees: plant({ anchors, fields, keepClear, width, height, spare: viewport().height * 0.14 }),
     pieces: roadPieces(anchors, 0, height),
     width,
     height,
@@ -108,12 +105,11 @@ function survey(page: HTMLElement): Trip {
   };
 }
 
-/** Lays the road past everything marked data-road, then moves the car along it as the page scrolls. */
+/** Lays the road past everything marked data-road, then sets the car driving along it as the page scrolls. */
 export function useDrive() {
   const page = useRef<HTMLElement>(null);
   const car = useRef<HTMLDivElement>(null);
   const [trip, setTrip] = useState<Trip | null>(null);
-  const [reading, setReading] = useState<Reading>({ km: 170, bend: null, turned: 0 });
 
   useEffect(() => {
     const el = page.current;
@@ -122,78 +118,80 @@ export function useDrive() {
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     void document.fonts.ready.then(measure);
-    return () => observer.disconnect();
+    return () => { observer.disconnect(); setReading(START); };
   }, []);
 
-  // Pictures download as you come near them: only the first screen at first, then well ahead once you scroll.
+  // The first screen's pictures come first. The rest follow once it is up, so none is still on its way when you reach it.
   useEffect(() => {
     const el = page.current;
-    if (!el || !trip) { return; }
-    const watch = (margin: string) => {
-      const near = new IntersectionObserver((entries) => {
-        for (const { target, isIntersecting } of entries) {
-          if (isIntersecting) { target.toggleAttribute('data-near', true); near.unobserve(target); }
-        }
-      }, { rootMargin: margin });
-      for (const pictured of el.querySelectorAll(PICTURED)) { near.observe(pictured); }
-      return near;
+    if (!el || !trip || el.dataset.awake) { return; }
+    const first = new IntersectionObserver((entries) => {
+      for (const { target, isIntersecting } of entries) { if (isIntersecting) { target.toggleAttribute('data-near', true); } }
+    });
+    for (const pictured of el.querySelectorAll(PICTURED)) { first.observe(pictured); }
+    const wake = () => { el.dataset.awake = 'true'; first.disconnect(); };
+    let timer = 0;
+    const settle = () => { timer = window.setTimeout(wake, 800); };
+    if (document.readyState === 'complete') { settle(); } else { window.addEventListener('load', settle, { once: true }); }
+    window.addEventListener('scroll', wake, { once: true, passive: true });
+    return () => {
+      first.disconnect();
+      clearTimeout(timer);
+      window.removeEventListener('load', settle);
+      window.removeEventListener('scroll', wake);
     };
-    let near = watch('0px');
-    const lookAhead = () => { near.disconnect(); near = watch('100% 0px'); };
-    window.addEventListener('scroll', lookAhead, { once: true, passive: true });
-    return () => { near.disconnect(); window.removeEventListener('scroll', lookAhead); };
   }, [trip]);
 
   useEffect(() => {
     const el = page.current;
     const vehicle = car.current;
-    if (!el || !vehicle || !trip) { return; }
-    const still = matchMedia('(prefers-reduced-motion: reduce)');
-    const layers = still.matches ? [] : findLayers(el);
+    const shadow = vehicle?.querySelector<HTMLElement>('.vehicle-shadow');
+    if (!el || !vehicle || !shadow || !trip) { return; }
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const view = viewport();
+    const line = carLine();
+    const end = Math.max(1, document.documentElement.scrollHeight - view.height);
+
+    // With reduced motion the car stays parked in Mumbai and only the sign keeps count.
+    const pose = poseAt(trip, line, still ? 0 : window.scrollY);
+    vehicle.style.position = still ? 'absolute' : '';
+    vehicle.style.transform = carTransform(pose);
+    shadow.style.transform = shadowTransform(pose);
+    const frames = still ? null : rideFrames(trip, line, end);
+    const ride = frames ? [playByScroll(vehicle, frames.car, end), playByScroll(shadow, frames.shadow, end)] : [];
+    const layers = still ? [] : findLayers(el);
+
     let frame = 0;
     const drive = () => {
       frame = 0;
-      const top = el.getBoundingClientRect().top;
-      moveLayers(layers, top);
-      const line = carLine();
-      const reached = Math.min(trip.park, line - top);
-      // With reduced motion the car stays parked in Mumbai and only the sign keeps count.
-      const y = still.matches ? Math.min(line, trip.park) : Math.max(line * 0.5, reached);
-      const road = roadAt(trip.anchors, y);
-      const heading = headingAt(trip.anchors, y);
-      // A wide road is measured straight across the page, so it is narrower on the slant; the hairpins keep their width.
-      const slant = road.w > window.innerWidth * 0.18 ? heading.y : 1;
-      const size = Math.min(150, Math.max(22, road.w * 0.17 * slant));
-      const lane = road.w * LANE * slant * slant;
-      const x = road.x + heading.y * lane;
-      const screenY = y + top - heading.x * lane;
-      const turn = (Math.atan2(heading.x, -heading.y) * 180) / Math.PI;
-      vehicle.style.setProperty('--bend', `${(((turn + 360) % 360) - 180).toFixed(1)}deg`);
-      vehicle.style.transform = `translate3d(${x.toFixed(1)}px, ${screenY.toFixed(1)}px, 0) rotate(${turn.toFixed(2)}deg) scale(${(size / 100).toFixed(3)})`;
+      const scroll = window.scrollY;
+      wakeLayers(layers, scroll, end, view);
+      for (const { seek } of ride) { seek(scroll); }
+      for (const { playing } of layers) { playing?.seek(scroll); }
 
+      const reached = Math.min(trip.park, line + scroll);
       for (const town of trip.towns) { town.el.toggleAttribute('data-lit', reached > town.y - 220); }
-
       const km = Math.round(kmAt(trip.posts, reached));
+      vehicle.toggleAttribute('data-night', km < 50);
       const index = trip.bends.findIndex((bend) => bend.y > reached);
-      const turned = index === -1 ? trip.bends.length : index;
-      const next = trip.bends.at(index === -1 ? trip.bends.length : index);
-      const near = next && reached > trip.bends[0].y - 500;
-      const metres = next ? Math.max(50, Math.round((next.y - reached) / 50) * 50) : 0;
-      setReading((old) => {
-        const bend = near ? { turn: next.turn, metres } : null;
-        return old.km === km && old.bend?.metres === bend?.metres && old.turned === turned && Boolean(old.bend) === Boolean(bend) ? old : { km, bend, turned };
+      const next = trip.bends.at(index);
+      const near = index !== -1 && next && reached > trip.bends[0].y - 500;
+      setReading({
+        km,
+        bend: near ? { turn: next.turn, metres: Math.max(50, Math.round((next.y - reached) / 50) * 50) } : null,
+        turned: index === -1 ? trip.bends.length : index,
       });
     };
     const request = () => { frame ||= requestAnimationFrame(drive); };
     drive();
     window.addEventListener('scroll', request, { passive: true });
-    window.addEventListener('resize', request);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener('scroll', request);
-      window.removeEventListener('resize', request);
+      for (const { stop } of ride) { stop(); }
+      for (const layer of layers) { rest(layer); }
     };
   }, [trip]);
 
-  return { page, car, trip, reading };
+  return { page, car, trip };
 }

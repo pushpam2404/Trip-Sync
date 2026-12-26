@@ -6,7 +6,7 @@ import { TurnOff } from '../../components/road/TurnOff';
 import { ArrowRightIcon, BikeIcon, CarIcon, CheckIcon, PlusIcon, TurnLeftIcon, TurnRightIcon } from '../../components/ui/icons';
 import { RailBridge, Ridge } from './Foreground';
 import { Stretch, Town } from './Stretch';
-import type { Reading } from './useDrive';
+import { useReading } from './reading';
 
 export interface Choices {
   mode: '4W' | '2W';
@@ -118,7 +118,25 @@ export function FoodStop({ choices, onChoose }: StopProps) {
 const HAIRPINS = ['right', 'left', 'right', 'left', 'right'] as const;
 const TURN_ICONS = { left: TurnLeftIcon, right: TurnRightIcon };
 
-export function GhatStop({ reading: { bend, turned } }: { reading: Reading }) {
+function Hairpins() {
+  const turned = useReading((reading) => reading.turned);
+  const turning = useReading(({ bend }) => bend !== null);
+  return (
+    <ol className="hairpins">
+      {HAIRPINS.map((turn, i) => {
+        const Icon = TURN_ICONS[turn];
+        return (
+          <li key={i} data-now={turning && turned === i} data-past={i < turned}>
+            <Icon className="size-8 shrink-0" aria-hidden="true" />
+            <span>Hairpin {turn}</span>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+export function GhatStop() {
   return (
     <section data-field="ghat" className="leg dark ghat" aria-labelledby="stop-ghat">
       <Town name="Kasara" road={[0.5, 0.3]} km={64} />
@@ -127,17 +145,7 @@ export function GhatStop({ reading: { bend, turned } }: { reading: Reading }) {
         <div className="ghat-words parcel" data-solid="column" data-road-phone="0.085,0.17">
           <h2 id="stop-ghat" className="leg-title">In the ghat, look up</h2>
           <p className="leg-text">The next turn always sits at the top of the screen. If the map can’t load on a hillside, you still get every turn as a list.</p>
-          <ol className="hairpins">
-            {HAIRPINS.map((turn, i) => {
-              const Icon = TURN_ICONS[turn];
-              return (
-                <li key={i} data-now={bend !== null && turned === i} data-past={i < turned}>
-                  <Icon className="size-8 shrink-0" aria-hidden="true" />
-                  <span>Hairpin {turn}</span>
-                </li>
-              );
-            })}
-          </ol>
+          <Hairpins />
         </div>
         <div
           className="ghat-road"

@@ -4,7 +4,7 @@ import { TurnLeftIcon, TurnRightIcon } from '../../components/ui/icons';
 import { devanagari } from '../../components/road/placeNames';
 import { TOWNS } from './towns';
 import { DemoButton } from './DemoButton';
-import type { Reading } from './useDrive';
+import { useReading } from './reading';
 
 function Place({ name, km }: { name: string; km: number }) {
   return (
@@ -19,7 +19,8 @@ function Place({ name, km }: { name: string; km: number }) {
 }
 
 /** The one overhead sign. It hangs over the whole drive and says what is ahead. */
-export function Overhead({ reading: { km, bend } }: { reading: Reading }) {
+export function Overhead() {
+  const { km, bend } = useReading((reading) => reading);
   const next = TOWNS.find((town) => town.km < km && town.km > 0);
   const Turn = bend?.turn === 'left' ? TurnLeftIcon : TurnRightIcon;
   return (

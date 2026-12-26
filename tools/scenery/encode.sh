@@ -1,5 +1,5 @@
 #!/bin/sh
-# encode.sh [from] : turns the renders into the WebP files the site ships. `-2x` files are for dense screens, `-sm` for phones.
+# encode.sh [from] : turns the renders into the WebP files the site ships. `-2x` files are for dense screens, `-sm` for small screens, `-phone` for phones.
 cd "$(dirname "$0")"
 from=${1:-out}; to=../../client/src/assets/scenery; mkdir -p $to
 webp() { # name quality [width] [suffix]
@@ -39,4 +39,15 @@ webp engine-day 60 902; webp engine-day 50 "" -2x
 for q in lawn-day lawn-night plot-noon plot-ghat plot-dusk; do webp $q 66; done
 for r in tar-day tar-night; do webp $r 80 640; webp $r 62 "" -2x; done
 for r in shoulder-day shoulder-night shoulder-right-day shoulder-right-night gravel-thin gravel-thick worn-white worn-yellow; do webp $r 45; done
+# Phones held upright show under 480 px of a picture 700 to 1650 px wide: these are the part they see, at full sharpness.
+phone() { # name quality share height
+  [ -f "$from/$1.png" ] || { echo "missing $1"; return; }
+  set -- "$1" "$2" "$3" "$4" $(sips -g pixelWidth -g pixelHeight "$from/$1.png" | awk '/pixel/ {print $2}')
+  wide=$(($5 * $3 / 100))
+  cwebp -quiet -m 6 -sharp_yuv -q "$2" -alpha_q 60 -crop $((($5 - wide) / 2)) 0 $wide $6 -resize 0 "$4" "$from/$1.png" -o "$to/$1-phone.webp"
+}
+for g in sea-day green-day dry-day dry-dusk forest-day vines-night; do phone $g 36 48 1400; done
+phone shore-up-day 44 69 319
+for s in treeline-day treeline-dusk treeline-night; do phone $s 44 69 504; done
+phone ridge-dusk 42 45 896
 ls -l $to | awk 'NR>1 {print int($5/1024)"K", $NF}'

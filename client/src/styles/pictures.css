@@ -28,7 +28,7 @@
     --shoulder-left: url("../assets/scenery/shoulder-night.webp");
     --shoulder-right: url("../assets/scenery/shoulder-right-night.webp");
   }
-  .dark, .front-car[data-night="true"] {
+  .dark, .front-car[data-night] {
     --car-up: image-set(url("../assets/scenery/car-up-night.webp") 1x, url("../assets/scenery/car-up-night-2x.webp") 2x);
     --car-down: image-set(url("../assets/scenery/car-down-night.webp") 1x, url("../assets/scenery/car-down-night-2x.webp") 2x);
     --bike-up: image-set(url("../assets/scenery/bike-up-night.webp") 1x, url("../assets/scenery/bike-up-night-2x.webp") 2x);

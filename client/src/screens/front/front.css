@@ -11,26 +11,36 @@
 .drawing { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .field { position: absolute; inset-inline: 0; overflow: hidden; }
 /* The land lies lower than the road, so it slips past slower. */
-.ground { position: absolute; inset: -28vh 0; background: var(--ground) 0 0 / var(--ground-size, 1400px); will-change: translate; }
+.ground { position: absolute; inset: -28vh 0; background: var(--ground) 0 0 / var(--ground-size, 1400px); }
 .field-dawn { --ground: image-set(url("../../assets/scenery/sea-day.webp") 1x, url("../../assets/scenery/sea-day-2x.webp") 2x); }
 .field-morning { --ground: image-set(url("../../assets/scenery/green-day.webp") 1x, url("../../assets/scenery/green-day-2x.webp") 2x); }
 .field-noon { --ground: image-set(url("../../assets/scenery/dry-day.webp") 1x, url("../../assets/scenery/dry-day-2x.webp") 2x); }
 .field-ghat { --ground: image-set(url("../../assets/scenery/forest-day.webp") 1x, url("../../assets/scenery/forest-day-2x.webp") 2x); }
 .field-dusk { --ground: image-set(url("../../assets/scenery/dry-dusk.webp") 1x, url("../../assets/scenery/dry-dusk-2x.webp") 2x); }
 .field-night { --ground: image-set(url("../../assets/scenery/vines-night.webp") 1x, url("../../assets/scenery/vines-night-2x.webp") 2x); }
+/* The light goes before the last line of trees and is still going after it. */
+.field-dusk::after, .field-night::after { content: ""; position: absolute; inset-inline: 0; height: 260px; }
+.field-dusk::after { bottom: 0; background: linear-gradient(transparent, #07110ee0); }
+.field-night::after { top: 0; background: linear-gradient(#07110e90, transparent); }
+/* One line of trees has gaps you can see the join through; three of them, set apart, have none. */
+.seam, .ridge-forest { --thicket: var(--seam) 50% 0 / auto 100% repeat-x, var(--seam) calc(50% + 11rem) 0 / auto 100% repeat-x, var(--seam) calc(50% + 21rem) 0 / auto 100% repeat-x; }
 /* A line of trees, or the shore, where one country meets the next. */
-.seam { position: absolute; inset-inline: 0; height: 504px; translate: 0 -50%; background: var(--seam) 50% 0 / auto 100% repeat-x; }
-.seam-morning { --seam: image-set(url("../../assets/scenery/shore-up-day.webp") 1x, url("../../assets/scenery/shore-up-day-2x.webp") 2x); height: 319px; translate: 0 -94%; }
-.seam-noon, .seam-ghat { --seam: image-set(url("../../assets/scenery/treeline-day.webp") 1x, url("../../assets/scenery/treeline-day-2x.webp") 2x); }
+.seam { position: absolute; inset-inline: 0; height: 504px; translate: 0 -54%; background: var(--thicket); }
+.seam-morning { --seam: image-set(url("../../assets/scenery/shore-up-day.webp") 1x, url("../../assets/scenery/shore-up-day-2x.webp") 2x); height: 319px; translate: 0 -94%; background: var(--seam) 50% 0 / auto 100% repeat-x; }
+.seam-noon, .seam-ghat, .ridge-forest { --seam: image-set(url("../../assets/scenery/treeline-day.webp") 1x, url("../../assets/scenery/treeline-day-2x.webp") 2x); }
 .seam-dusk { --seam: image-set(url("../../assets/scenery/treeline-dusk.webp") 1x, url("../../assets/scenery/treeline-dusk-2x.webp") 2x); }
 .seam-night { --seam: image-set(url("../../assets/scenery/treeline-night.webp") 1x, url("../../assets/scenery/treeline-night-2x.webp") 2x); }
 .sea-wall { position: absolute; inset-inline: 0; }
 .sea-wall > * { position: absolute; inset-block: 0; width: 308px; }
 .shore-left { background: image-set(url("../../assets/scenery/shore-left-day.webp") 1x, url("../../assets/scenery/shore-left-day-2x.webp") 2x) right top / 308px repeat-y; }
 .shore-right { background: image-set(url("../../assets/scenery/shore-right-day.webp") 1x, url("../../assets/scenery/shore-right-day-2x.webp") 2x) left top / 308px repeat-y; }
-/* Held back until useDrive marks them as near. */
-.field:not([data-near]) > .ground, .seam:not([data-near]), .planted:not([data-near]) .tree::before, .rail:not([data-near]) > *, .rail:not([data-near]) .coach, .ridge:not([data-near]) > *, .ridge:not([data-near]) > *::before, .ridge:not([data-near]) > *::after { background-image: none; }
-.road-drawing { position: absolute; inset: 0; }
+/* Held back until useDrive marks them as near, or wakes the whole road. */
+.front-road:not([data-awake]) {
+  .field:not([data-near]) > .ground, .seam:not([data-near]), .sea-wall:not([data-near]) > *, .planted:not([data-near]) .tree::before,
+  .rail:not([data-near]) > *, .rail:not([data-near]) .coach, .ridge:not([data-near]) > *, .ridge:not([data-near]) > *::before, .ridge:not([data-near]) > *::after { background-image: none; }
+}
+.road-surfaces { position: absolute; width: 0; height: 0; }
+.road-drawing { position: absolute; left: 0; overflow: hidden; }
 .drawing path[class^="road-"] { fill: none; stroke-linejoin: round; }
 /* Rounded ends run under the next piece, so no land shows through the joints. */
 .road-tar, .road-edge { stroke-linecap: round; }
@@ -43,11 +53,11 @@
 .drawing .road-gravel-thin.is-shape { fill: url(#road-thin); stroke: none; }
 .drawing .road-gravel-thick.is-shape { fill: url(#road-thick); stroke: none; }
 /* Tyres have polished two dark tracks. */
-.drawing path.road-wear { fill: rgb(0 0 0 / 0.07); fill-rule: evenodd; }
+.drawing path.road-wear { fill: rgb(0 0 0 / 0.07); }
 .road-edge { stroke: url(#road-white); }
 .drawing .road-tar.is-shape { fill: url(#road-tar); stroke: none; }
 .drawing .road-edge.is-shape { fill: url(#road-white); stroke: none; }
-.road-dash { stroke: url(#road-yellow); stroke-width: 4; stroke-dasharray: 22 22; }
+.road-dash { stroke: url(#road-yellow); stroke-width: 4; }
 .roadside { position: absolute; }
 .roadside .stone { width: 3.75rem; }
 
@@ -55,7 +65,10 @@
 .front-car { position: fixed; z-index: 1; top: 0; left: 0; width: 0; height: 0; pointer-events: none; }
 .front-car .vehicle { position: absolute; width: 100px; height: 179px; left: -50px; top: -89px; max-width: none; }
 .front .front-car .beam { opacity: 0; }
-.front .front-car[data-night="true"] .beam { opacity: 1; }
+.front .front-car[data-night] .beam { opacity: 1; }
+/* Asked for ahead of the ridge, so the lights are on the moment it comes out. */
+.front-road[data-awake] .front-car::after { content: ""; background: image-set(url("../../assets/scenery/car-down-night.webp") 1x, url("../../assets/scenery/car-down-night-2x.webp") 2x); }
+.front-road[data-awake] .front-car:has(.vehicle-bike)::after { background: image-set(url("../../assets/scenery/bike-down-night.webp") 1x, url("../../assets/scenery/bike-down-night-2x.webp") 2x); }
 
 /* Words on the land stand on a plot of its own, sown with nothing that would fight them. */
 [data-field="morning"] { --land: var(--turf) 0 0 / 640px, #a7c080; }
@@ -84,9 +97,9 @@
 .ridge { position: relative; z-index: 3; height: 150vh; margin-block: 12vh -52vh; pointer-events: none; }
 .ridge > * { position: absolute; inset-inline: 0; }
 .ridge-forest { top: 14%; height: 68%; background: image-set(url("../../assets/scenery/forest-day.webp") 1x, url("../../assets/scenery/forest-day-2x.webp") 2x) 0 0 / 1400px; }
-.ridge-forest::before, .ridge-forest::after { content: ""; position: absolute; inset-inline: 0; height: 504px; background: image-set(url("../../assets/scenery/treeline-day.webp") 1x, url("../../assets/scenery/treeline-day-2x.webp") 2x) 30% 0 / auto 100% repeat-x; }
-.ridge-forest::before { top: -252px; }
-.ridge-forest::after { bottom: -252px; }
+.ridge-forest::before, .ridge-forest::after { content: ""; position: absolute; inset-inline: 0; height: 504px; background: var(--thicket); }
+.ridge-forest::before { top: -272px; }
+.ridge-forest::after { bottom: -232px; }
 .ridge-crest { top: 26%; height: max(62vh, 680px); background: url("../../assets/scenery/ridge-dusk.webp") 50% 0 / auto 100% repeat-x; }
 .ridge-trees { top: 52%; height: 504px; background: image-set(url("../../assets/scenery/treeline-dusk.webp") 1x, url("../../assets/scenery/treeline-dusk-2x.webp") 2x) 70% 0 / auto 100% repeat-x; }
 
@@ -245,7 +258,8 @@
 /* Kasara: hairpins, seen from higher up */
 /* The bridge's shadow reaches this far; the words start below it. */
 .ghat-climb { padding-top: 7.5rem; }
-.ghat-words { padding: 0 1.25rem 3rem calc(17vw + 1.25rem); }
+/* Beside the road, not over it: the plot's own background would hide the tar. */
+.ghat-words { margin-left: calc(17vw + 0.625rem); padding: 0 1.25rem 3rem 0; }
 .ghat-road { height: 120vh; }
 
 /* Igatpuri: big names on the hillside */
@@ -342,7 +356,7 @@
   .overhead-demo { display: inline-flex; }
   .phone-demo { display: none; }
   .roadside .stone { width: 5.5rem; }
-  .road-dash { stroke-width: 6; stroke-dasharray: 36 34; }
+  .road-dash { stroke-width: 6; }
 
   .leg { padding-block: 24vh; }
   .town + .stretch, .town + .ghat-climb { margin-top: 0; }
@@ -367,7 +381,7 @@
   .food-places { padding: 1rem 4vw 0 3.5rem; }
 
   .ghat-climb { position: relative; padding-top: 11.5rem; }
-  .ghat-words { position: sticky; top: 30vh; width: 34vw; padding: 0 0 0 4vw; }
+  .ghat-words { position: sticky; top: 30vh; width: 34vw; margin-left: calc(-1 * var(--margin)); padding: 0 0 0 4vw; }
   .front { --margin: 1.25rem; }
   .shore .planted { margin-left: 0; }
   .rail { --m: calc(11rem / 5.24); height: 11rem; }
@@ -408,14 +422,31 @@
   .field-night { --ground: image-set(url("../../assets/scenery/vines-night-sm.webp") 1x, url("../../assets/scenery/vines-night.webp") 2x); }
   .seam { height: 262px; }
   .seam-morning { --seam: image-set(url("../../assets/scenery/shore-up-day-sm.webp") 1x, url("../../assets/scenery/shore-up-day.webp") 2x); height: 152px; }
-  .seam-noon, .seam-ghat { --seam: image-set(url("../../assets/scenery/treeline-day-sm.webp") 1x, url("../../assets/scenery/treeline-day.webp") 2x); }
+  .seam-noon, .seam-ghat, .ridge-forest { --seam: image-set(url("../../assets/scenery/treeline-day-sm.webp") 1x, url("../../assets/scenery/treeline-day.webp") 2x); }
   .seam-dusk { --seam: image-set(url("../../assets/scenery/treeline-dusk-sm.webp") 1x, url("../../assets/scenery/treeline-dusk.webp") 2x); }
   .seam-night { --seam: image-set(url("../../assets/scenery/treeline-night-sm.webp") 1x, url("../../assets/scenery/treeline-night.webp") 2x); }
   .sea-wall { display: none; }
   .ridge-forest { background: image-set(url("../../assets/scenery/forest-day-sm.webp") 1x, url("../../assets/scenery/forest-day.webp") 2x) 0 0 / 1000px; }
-  .ridge-forest::before, .ridge-forest::after { height: 262px; background-image: image-set(url("../../assets/scenery/treeline-day-sm.webp") 1x, url("../../assets/scenery/treeline-day.webp") 2x); }
-  .ridge-forest::before { top: -131px; }
-  .ridge-forest::after { bottom: -131px; }
+  .ridge-forest::before, .ridge-forest::after { height: 262px; }
+  .ridge-forest::before { top: -141px; }
+  .ridge-forest::after { bottom: -121px; }
   .ridge-crest { height: 60vh; background-image: image-set(url("../../assets/scenery/ridge-dusk-sm.webp") 1x, url("../../assets/scenery/ridge-dusk.webp") 2x); }
   .ridge-trees { height: 262px; background-image: image-set(url("../../assets/scenery/treeline-dusk-sm.webp") 1x, url("../../assets/scenery/treeline-dusk.webp") 2x); }
+}
+/* A phone sees less than half the width of those, so it gets only that part. */
+@media (max-width: 480px) {
+  .field { --ground-size: 480px; }
+  .field-dawn { --ground: url("../../assets/scenery/sea-day-phone.webp"); }
+  .field-morning { --ground: url("../../assets/scenery/green-day-phone.webp"); }
+  .field-noon { --ground: url("../../assets/scenery/dry-day-phone.webp"); }
+  .field-ghat { --ground: url("../../assets/scenery/forest-day-phone.webp"); }
+  .field-dusk { --ground: url("../../assets/scenery/dry-dusk-phone.webp"); }
+  .field-night { --ground: url("../../assets/scenery/vines-night-phone.webp"); }
+  .seam-morning { --seam: url("../../assets/scenery/shore-up-day-phone.webp"); }
+  .seam-noon, .seam-ghat, .ridge-forest { --seam: url("../../assets/scenery/treeline-day-phone.webp"); }
+  .seam-dusk { --seam: url("../../assets/scenery/treeline-dusk-phone.webp"); }
+  .seam-night { --seam: url("../../assets/scenery/treeline-night-phone.webp"); }
+  .ridge-forest { background: url("../../assets/scenery/forest-day-phone.webp") 0 0 / 480px; }
+  .ridge-crest { background-image: url("../../assets/scenery/ridge-dusk-phone.webp"); }
+  .ridge-trees { background-image: url("../../assets/scenery/treeline-dusk-phone.webp"); }
 }

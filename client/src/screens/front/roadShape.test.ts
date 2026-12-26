@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { headingAt, kmAt, roadAt, roadPieces, yOfKm } from './roadShape';
+import { centreDashes, headingAt, kmAt, roadAt, roadPieces, yOfKm } from './roadShape';
 
 const anchors = [{ top: 0, bottom: 100, x: 50, w: 40 }, { top: 200, bottom: 300, x: 150, w: 20 }];
 const posts = [{ y: 0, km: 170 }, { y: 100, km: 145 }, { y: 300, km: 0 }];
@@ -29,4 +29,16 @@ test('the inside of a hairpin is a circle that touches both legs, and a gentle b
   expect(tight.split('Z')).toHaveLength(2);
   const wide = [{ top: 0, bottom: 0, x: 0, w: 20 }, { top: 900, bottom: 900, x: 100, w: 20 }, { top: 1800, bottom: 1800, x: 0, w: 20 }];
   expect(roadPieces(wide, 0, 1800)[0].corners(0, 10)).toBe('');
+});
+
+test('a span cuts a path down to the part that shows, and the dashes keep out of the words', () => {
+  const [piece] = roadPieces([{ top: 0, bottom: 4000, x: 50, w: 40 }], 0, 4000);
+  const span = { top: 1000, bottom: 1100 };
+  const ys = [...piece.outline(0, span).matchAll(/ (?<y>[\d.]+)/gu)].map((m) => Number(m.groups?.y));
+  expect(Math.min(...ys)).toBeGreaterThan(950);
+  expect(Math.min(...ys)).toBeLessThanOrEqual(1000);
+  expect(Math.max(...ys)).toBeGreaterThanOrEqual(1100);
+  const dashes = centreDashes(anchors, [{ top: 0, bottom: 90 }, { top: 200, bottom: 300 }], 20, 20);
+  expect(dashes.map(({ top }) => Math.round(top))).toHaveLength(4);
+  expect(dashes.some(({ top, bottom }) => bottom > 90 && top < 200)).toBe(false);
 });

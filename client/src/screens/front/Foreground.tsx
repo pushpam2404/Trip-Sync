@@ -6,7 +6,7 @@ import type { Planted } from './planting';
 export const Foreground = memo(({ trees }: { trees: Array<Planted> }) => (
   <div className="foreground" aria-hidden="true">
     {trees.map(({ x, y, size, depth, kind, pick, field }) => (
-      <div key={y} data-depth={depth} className={`planted leaf-${field}`} style={{ left: x - size / 2, top: y - size / 2, width: size, height: size }}>
+      <div key={pick} data-depth={depth} className={`planted leaf-${field}`} style={{ left: x - size / 2, top: y - size / 2, width: size, height: size }}>
         <Tree kind={kind} pick={pick} />
       </div>
     ))}
