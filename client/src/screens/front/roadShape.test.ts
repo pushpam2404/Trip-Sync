@@ -22,8 +22,9 @@ test('kilometres count down and stones stand where the count says', () => {
   expect(kmAt(posts, yOfKm(posts, 90))).toBeCloseTo(90);
 });
 
+const bend = (width: number) => [{ top: 0, bottom: 0, x: 0, w: width }, { top: 300, bottom: 300, x: 900, w: width }, { top: 600, bottom: 600, x: 0, w: width }];
+
 test('the inside of a hairpin is a circle that touches both legs, and a gentle bend is left alone', () => {
-  const bend = (width: number) => [{ top: 0, bottom: 0, x: 0, w: width }, { top: 300, bottom: 300, x: 900, w: width }, { top: 600, bottom: 600, x: 0, w: width }];
   const [tight] = roadPieces(bend(60), 0, 600).map((piece) => piece.corners(0, 40));
   expect(tight).toMatch(/A40\.0 40\.0 0 0 0 /u);
   expect(tight.split('Z')).toHaveLength(2);

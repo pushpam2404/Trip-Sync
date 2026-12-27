@@ -154,7 +154,7 @@ export function roadPieces(anchors: Array<Anchor>, from: number, to: number): Ar
         const radius = round + inset;
         return bendsAt(reach).filter(({ legs }) => inside(legs, span, reach).length > 0).map(({ middle, legs }) => {
           const touch = (p: Point) => ({ x: middle.x + ((p.x - middle.x) / reach) * radius, y: middle.y + ((p.y - middle.y) / reach) * radius });
-          const [from, to] = [touch(legs[0]), touch(legs[legs.length - 1])];
+          const [from, to] = [touch(legs[0]), touch(legs.at(-1) ?? legs[0])];
           const sweep = middle.x < legs[legs.length >> 1].x ? 0 : 1;
           return `${join([from, ...legs, to])}A${radius.toFixed(1)} ${radius.toFixed(1)} 0 0 ${sweep} ${from.x.toFixed(1)} ${from.y.toFixed(1)}Z`;
         }).join('');
