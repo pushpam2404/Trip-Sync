@@ -16,7 +16,7 @@ Live: https://trip-sync-rho.vercel.app
 </p>
 
 <p>
-  <img src="docs/screenshots/navigation-directions-mobile.png" alt="Navigation screen showing directions as a list when the map cannot load" width="190">
+  <img src="docs/screenshots/navigation-directions-mobile.png" alt="Navigation screen on a phone, with the next turns on a green road sign" width="190">
   <img src="docs/screenshots/trip-setup-mobile.png" alt="Choosing a vehicle before starting a trip" width="190">
 </p>
 
