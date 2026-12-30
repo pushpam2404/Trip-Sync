@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://trip-sync-rho.vercel.app/sitemap.xml

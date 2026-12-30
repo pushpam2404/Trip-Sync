@@ -1,3 +1,6 @@
 {
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/(login|signup|sakha|planner|saved|history|account|navigation|app)", "destination": "/index.html" },
+    { "source": "/profile/:step", "destination": "/index.html" }
+  ]
 }
