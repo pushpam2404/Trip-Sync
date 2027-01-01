@@ -38,7 +38,7 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 | `JWT_SECRET` | yes | Signing secret. No default. |
 | `ALLOWED_ORIGINS` | no | Comma separated browser origins. Defaults to `http://localhost:5173,http://localhost:3000`. Set it to your Vercel URL in production. |
 | `GEMINI_API_KEY` | no | Turns on the real Sakha. Without it `POST /api/sakha` answers from the built-in demo responder (`server/src/utils/sakhaDemo.ts`) and `GET /api/sakha` reports `{ demo: true }`, which makes the client show a "Demo mode" badge. |
-| `GEMINI_MODEL` | no | Defaults to `gemini-2.5-flash`, which Google lists as free of charge. Google's pricing page also lists `gemini-3.8-flash` and `gemini-3.6-flash` as free; set `GEMINI_MODEL` to try one. There is no `gemini-3.5-flash`. |
+| `GEMINI_MODEL` | no | Defaults to `gemini-3.5-flash-lite`, which answers on a free-tier key. If it fails or runs out of quota, the server tries `gemini-3.1-flash-lite` once. `gemini-2.5-flash` is closed to new keys. |
 | `PORT` | no | Defaults to 3001. Hosts such as Render set it. |
 
 ### `client/.env.local`
@@ -112,7 +112,7 @@ The live setup uses free tiers.
 The API runs on Vercel as a serverless function (`server/api/index.ts` wraps the same Express app that `npm start` runs, and `server/vercel.json` sends every path to it).
 
 1. Create a free MongoDB Atlas M0 cluster, a database user, and allow access from anywhere (`0.0.0.0/0`), since Vercel has no fixed outbound addresses.
-2. Create a Vercel project from this repo with `server` as the root directory, and set `MONGO_URI`, `JWT_SECRET` and `ALLOWED_ORIGINS` (the client's Vercel URL). Leave `GEMINI_API_KEY` unset to keep Sakha in demo mode.
+2. Create a Vercel project from this repo with `server` as the root directory, and set `MONGO_URI`, `JWT_SECRET` and `ALLOWED_ORIGINS` (the client's Vercel URL). Set `GEMINI_API_KEY` too, or Sakha runs in demo mode.
 3. Deploy. `GET <api url>/health` should return `healthy`, and `GET <api url>/api/sakha` should answer without a login error page.
 4. In the client's Vercel project set `VITE_API_URL` to `<api url>/api` and redeploy it. Vite reads it at build time.
 

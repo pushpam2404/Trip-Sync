@@ -38,7 +38,7 @@ I stopped working on this for a while and have now gone through it again. The ma
 
 What I have checked: both packages typecheck and build, the server and client tests pass, and I clicked through sign-up, sign-in, Sakha, the planner, saved routes, history, account, the trip setup sheets and the navigation screen in a browser at phone and desktop widths. An automated accessibility scan (axe) reported nothing on the main screens in both themes.
 
-What I have not checked: the map and turn-by-turn guidance against a live Mappls account while moving, Sakha against a live Gemini key, and the server against a real MongoDB in this pass. Those need credentials, so treat them as the likeliest places for a remaining bug.
+What I have not checked: the map and turn-by-turn guidance against a live Mappls account while moving, and the server against a real MongoDB in this pass. Those need credentials, so treat them as the likeliest places for a remaining bug.
 
 ## How it is built
 
@@ -79,7 +79,7 @@ Open https://trip-sync-rho.vercel.app and tap one of these under Try a demo acco
 | Diya Rao | `9000000002` | Motorcycle, Bengaluru and Coorg trips |
 | Kabir Singh | `9000000003` | Car, Delhi to Rajasthan trips |
 
-Sakha runs in demo mode on the live site, so its answers come from a built-in rule-based responder and not from a language model. To load the same accounts into your own database run `MONGO_URI=... npm run seed:demo` in `server/`. It can be repeated safely and refuses to run with `NODE_ENV=production` unless `ALLOW_DEMO_SEED=1` is set.
+Sakha on the live site answers with Gemini on Google’s free tier, so it can run out of replies on a busy day. To load the same accounts into your own database run `MONGO_URI=... npm run seed:demo` in `server/`. It can be repeated safely and refuses to run with `NODE_ENV=production` unless `ALLOW_DEMO_SEED=1` is set.
 
 ## Running it locally
 
@@ -109,7 +109,7 @@ Leave `GEMINI_API_KEY` unset and `POST /api/sakha` answers from a small rule-bas
 |------|----------|------------|
 | `server/.env` | `MONGO_URI`, `JWT_SECRET` | required, the server will not start without them |
 | `server/.env` | `ALLOWED_ORIGINS` | CORS, set to the client URL in production |
-| `server/.env` | `GEMINI_API_KEY`, `GEMINI_MODEL` | real Sakha instead of demo mode; the model defaults to `gemini-2.5-flash` (free tier) |
+| `server/.env` | `GEMINI_API_KEY`, `GEMINI_MODEL` | real Sakha instead of demo mode; the model defaults to `gemini-3.5-flash-lite` (free tier) and falls back to `gemini-3.1-flash-lite` |
 | `client/.env.local` | `VITE_API_URL` | required, API base URL such as `http://localhost:3001/api`; read at build time |
 | `client/.env.local` | `VITE_MAPPLS_MAP_SDK_KEY` | the map on the navigation screen |
 
@@ -136,7 +136,7 @@ The live site uses free tiers: the client on Vercel, the API on Vercel, the data
 - History stores the route estimate from when the trip ended, not a measured time or distance.
 - Distance and drive time on the navigation screen are fixed at the moment the route was fetched.
 - The client tests cover the pure logic only. There are no component or end-to-end tests.
-- Sakha runs in demo mode until a `GEMINI_API_KEY` is set. I could not test it against a real key.
+- Sakha has no live weather, traffic or prices, and shares one free Gemini quota across everyone using the site.
 
 ## Roadmap
 

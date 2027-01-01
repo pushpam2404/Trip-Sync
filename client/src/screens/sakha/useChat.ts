@@ -31,7 +31,10 @@ export function useChat(onDemo: (demo: boolean) => void) {
     if (!message || sending) { return; }
 
     // Replies that failed are display-only, so they never go back to the model as history.
-    const history = base.flatMap(({ id, isError, role, text }) => (id === 'welcome' || isError ? [] : [{ role, text }]));
+    // The server turns away more than 40 turns or 4000 characters in one, which would block a long chat for good.
+    const history = base
+      .flatMap(({ id, isError, role, text }) => (id === 'welcome' || isError ? [] : [{ role, text: text.slice(0, 4000) }]))
+      .slice(-20);
     setMessages([...base, { id: nextId(), role: 'user', text: message }]);
     setSending(true);
 

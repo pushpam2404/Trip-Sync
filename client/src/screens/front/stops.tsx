@@ -186,21 +186,21 @@ export function StayStop({ choices, onChoose }: StopProps) {
   );
 }
 
-// Word for word what the server answers in demo mode (server/src/utils/sakhaDemo.ts).
+// Real replies from the live model, trimmed of greetings and sign-offs.
 const CHATS = [
   {
     ask: 'From Nashik to Sula Vineyards',
-    reply: 'Here’s a route from Nashik to Sula Vineyards. I’m in demo mode, so I can’t tell you the distance, time or stops. Tap Start navigation and TripSync will work them out from the map.',
+    reply: 'A vineyard trip sounds lovely and relaxing. The drive from Nashik city out to the vineyards is short and scenic, usually taking around thirty to forty minutes depending on traffic. Enjoy the rolling green hills along Gangapur Road. Tap Add stop on your TripSync navigation screen for local spots nearby.',
     route: true,
   },
   {
     ask: 'Any good dhaba for dinner?',
-    reply: 'I can’t look up restaurants in demo mode. While you’re navigating, tap Add stop and choose Food to see what’s close. Dhabas with trucks parked outside are usually a good bet, because the food doesn’t sit around for long.',
+    reply: 'Nothing beats a hot meal at a roadside dhaba on an Indian highway! Look out for places buzzing with trucks, as they always serve fresh, tasty food. Try local dal tadka, fresh tandoori rotis, and paneer bhurji. Since I cannot check live spots, just tap Add stop on your TripSync navigation screen to find great dhabas nearby!',
     route: false,
   },
   {
     ask: 'Will there be fog?',
-    reply: 'I don’t have weather data in demo mode. Check the IMD forecast or your phone’s weather app before you leave. In the monsoon, start early because ghat roads take longer. In winter, expect fog on the north Indian plains before 9 am.',
+    reply: 'I cannot check live weather or fog conditions right now. Depending on the winter season, early mornings and late nights on Indian highways can get quite foggy, especially through the northern plains. Drive slow, use your fog lamps, and keep a safe distance from other vehicles.',
     route: false,
   },
 ];
