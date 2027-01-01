@@ -185,7 +185,8 @@ export default function NavigationScreen() {
       </DriveRoad>
 
       <div className="drive-map">
-        <div ref={mapEl} id={MAP_CONTAINER_ID} className={`absolute inset-0 ${mapReady ? '' : 'hidden'}`} />
+        {/* Sized, not pinned: the map SDK's own styles turn off absolute positioning here. */}
+        <div ref={mapEl} id={MAP_CONTAINER_ID} className={`size-full ${mapReady ? '' : 'hidden'}`} />
         {!mapReady && !loadError && <div className="grid h-full place-items-center p-6"><Spinner label="Loading the map" /></div>}
         {!loadError && <div className="drive-notices">{notices}</div>}
         {mapReady && !followUser && position && (
