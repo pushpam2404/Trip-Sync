@@ -108,11 +108,11 @@
   /* ---- The map keeps the rest ---- */
   .drive-map { grid-area: map; position: relative; min-width: 0; min-height: 0; background: var(--raised); }
   .drive[data-map="off"] .drive-map { display: none; }
-  .drive-notices { position: absolute; z-index: 20; inset: 0.75rem 0.75rem auto; max-height: calc(100% - 1.5rem); overflow-y: auto; display: grid; gap: 0.5rem; }
+  .drive-notices { position: absolute; z-index: 20; inset: 0.75rem 0.75rem auto; max-height: calc(100% - 1.5rem); overflow-y: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; }
   .drive .callout { flex-wrap: wrap; font-size: 1rem; }
   /* The action drops under the words; `!important` because Notice sets its basis with a utility. */
   .drive .callout > div { flex-basis: calc(100% - 2rem) !important; }
-  .drive .callout > button { margin-left: 2rem; }
+  .drive .callout > button { flex: 1; white-space: normal; }
 
   .drive-country { display: none; }
   .drive[data-map="on"] > .drive-verge { display: none; }
@@ -167,6 +167,7 @@
     .drive-own { padding-block: 1rem 1.5rem; }
     .drive-own .vehicle { width: 4.5rem; }
     .drive-notices { inset: 2rem 2rem auto 3rem; max-width: 32rem; }
+    .drive .callout > button { flex: none; margin-left: 2rem; }
     .drive-land { flex-flow: row wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: 1.25rem 2rem; }
     .drive-facts { justify-content: flex-start; gap: 2rem; }
     .drive-actions .btn { padding-inline: 1.25rem; }
