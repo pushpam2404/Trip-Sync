@@ -4,7 +4,7 @@ import { useNavigation } from '../contexts/NavigationContext';
 import { useTrips } from '../contexts/TripContext';
 import { useMap } from '../hooks/useMap';
 import { useDriveRoute } from '../hooks/useDriveRoute';
-import { calculateDistance, formatDistance, formatDuration } from '../services/mapService';
+import { calculateDistance, formatDistance, formatDuration, reverseGeocode } from '../services/mapService';
 import type { WaypointStop } from '../types';
 import type { Fix } from '../components/map/progress';
 import { AddStopSheet } from '../components/map/AddStopSheet';
@@ -28,7 +28,7 @@ const SETTING_OUT = 2000;
 const MAP_CONTAINER_ID = 'tripsync-nav-map';
 
 export default function NavigationScreen() {
-  const { origin, destination, mode, travelers, vehicleNumber, endNavigation } = useNavigation();
+  const { origin, destination, mode, travelers, vehicleNumber, setOrigin, endNavigation } = useNavigation();
   const { addTrip } = useTrips();
 
   const [waypoints, setWaypoints] = useState<Array<WaypointStop>>([]);
@@ -38,6 +38,8 @@ export default function NavigationScreen() {
   const [addingStop, setAddingStop] = useState(false);
   const [showSteps, setShowSteps] = useState(false);
   const [ending, setEnding] = useState(false);
+  const [relocating, setRelocating] = useState(false);
+  const [relocateFailed, setRelocateFailed] = useState(false);
 
   const { plan, routeError, retry, progress, stepIndex } = useDriveRoute(origin, destination, waypoints, position);
   const route = plan?.route ?? null;
@@ -70,6 +72,14 @@ export default function NavigationScreen() {
   // Set out again from the road, the route is only the rest of the trip.
   const whole = route && { distance: route.distance + (plan?.before?.distance ?? 0), duration: route.duration + (plan?.before?.duration ?? 0) };
 
+  const startFromHere = async (here: Fix) => {
+    setRelocating(true);
+    const address = await reverseGeocode(here.lat, here.lng);
+    setRelocateFailed(!address);
+    if (address) { setOrigin(address); }
+    setRelocating(false);
+  };
+
   const finish = () => {
     // If the route never loaded, still log the trip as planned rather than dropping it.
     if (route || routeError) {
@@ -100,7 +110,7 @@ export default function NavigationScreen() {
   const metresLeft = steps?.slice(stepIndex).reduce((sum, s) => sum + s.distance, metresToNext) ?? 0;
   const secondsLeft = route ? route.duration * Math.min(1, metresLeft / Math.max(1, route.distance)) : 0;
   const arriveBy = route && new Date(Date.now() + secondsLeft * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
-  const rerouting = plan !== null && plan.asked !== waypoints && !routeError;
+  const rerouting = plan !== null && (plan.asked !== waypoints || plan.origin !== origin) && !routeError;
   const unreachedStop = plan && routeError && waypoints.length > plan.asked.length ? waypoints.at(-1) : undefined;
   const removeStop = (index: number) => setWaypoints((prev) => prev.filter((_, i) => i !== index));
 
@@ -113,6 +123,20 @@ export default function NavigationScreen() {
   const notices = (
     <>
       {rerouting && <div className="callout"><Spinner label="Updating the route" /></div>}
+      {position && notThereYet && !rerouting && !routeError && (
+        <Notice
+          tone="info"
+          action={
+            <button type="button" className="btn btn-outline" disabled={relocating} onClick={() => { void startFromHere(position); }}>
+              {relocating ? 'Finding your address' : 'Start from my location'}
+            </button>
+          }
+        >
+          {relocateFailed
+            ? 'Couldn’t find an address for where you are. Try again in a moment.'
+            : `This route starts in ${placeParts(origin).name}, ${formatDistance(toStart)} from you.`}
+        </Notice>
+      )}
       {unreachedStop && (
         <Notice
           action={

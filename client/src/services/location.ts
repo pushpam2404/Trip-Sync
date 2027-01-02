@@ -26,4 +26,4 @@ export async function getCurrentAddress(): Promise<string> {
 }
 
 /** Leaves a typed place alone and swaps "Current Location" for the user's address. */
-export const resolvePlace = async (place: string): Promise<string> => (place === CURRENT_LOCATION ? getCurrentAddress() : place);
+export const fillCurrentLocation = async (place: string): Promise<string> => (place === CURRENT_LOCATION ? getCurrentAddress() : place);

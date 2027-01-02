@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useNavigation } from '../contexts/NavigationContext';
-import { resolvePlace } from '../services/location';
+import { fillCurrentLocation } from '../services/location';
 import { useStartTrip } from './useStartTrip';
 
 /** From and to, "my location" turned into an address, then on to choosing a vehicle. */
@@ -20,7 +20,7 @@ export function useRouteForm() {
     }
     setBusy(true);
     try {
-      const [from, to] = await Promise.all(places.map(resolvePlace));
+      const [from, to] = await Promise.all(places.map(fillCurrentLocation));
       startTrip(from, to);
     } catch (error_) {
       setError(error_ instanceof Error ? error_.message : String(error_));

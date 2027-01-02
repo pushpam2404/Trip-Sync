@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useStartTrip } from '../../hooks/useStartTrip';
-import { CURRENT_LOCATION, resolvePlace } from '../../services/location';
+import { CURRENT_LOCATION, fillCurrentLocation } from '../../services/location';
 import { m, AnimatePresence } from '../../components/ui/motion';
 import { placeParts } from '../../components/road/placeNames';
 import { Notice } from '../../components/ui/Notice';
@@ -104,7 +104,7 @@ function Turn({ message, live, onRetry }: { message: ChatMessage; live: boolean;
     setError(null);
     setLocating(true);
     try {
-      startTrip(await resolvePlace(origin), destination);
+      startTrip(await fillCurrentLocation(origin), destination);
     } catch (error_) {
       setError(error_ instanceof Error ? error_.message : String(error_));
     } finally {

@@ -9,6 +9,8 @@ import type { WaypointStop } from '../types';
 export interface DrivePlan {
   route: RouteResult;
   track: Track;
+  /** The trip's starting place when this route was worked out. */
+  origin: string;
   /** The stops this route goes through. */
   stops: Array<WaypointStop>;
   /** Every stop asked for when it was worked out, which lags behind the list while a new route loads. */
@@ -57,7 +59,7 @@ export function useDriveRoute(origin: string, destination: string, waypoints: Ar
       const before = fromHere && old
         ? { distance: (old.before?.distance ?? 0) + old.route.distance * share, duration: (old.before?.duration ?? 0) + old.route.duration * share }
         : null;
-      drive.plan = { route, track: measureTrack(route), stops, asked: waypoints, before };
+      drive.plan = { route, track: measureTrack(route), origin, stops, asked: waypoints, before };
       drive.progress = NOT_STARTED;
       setPlan(drive.plan);
       setProgress(NOT_STARTED);

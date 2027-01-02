@@ -273,7 +273,11 @@ export const resolvePlace = async (text: string): Promise<LatLng | null> => {
 export const reverseGeocode = async (lat: number, lng: number): Promise<string | null> => {
   try {
     const r = await nominatim<NominatimPlace>('/reverse', { lat, lon: lng, zoom: 16 });
-    return r?.display_name ? shortAddress(r.display_name) : null;
+    const address = shortAddress(r?.display_name);
+    if (!address) { return null; }
+    // A route from this address should start at the exact spot, not wherever a search for its text lands.
+    geocoded.set(address.toLowerCase(), Promise.resolve({ lat, lng }));
+    return address;
   } catch (error) {
     console.error('Reverse geocoding failed:', error);
     return null;
