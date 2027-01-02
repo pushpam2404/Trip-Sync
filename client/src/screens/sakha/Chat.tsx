@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { useStartTrip } from '../../hooks/useStartTrip';
+import { CURRENT_LOCATION, resolvePlace } from '../../services/location';
 import { m, AnimatePresence } from '../../components/ui/motion';
 import { placeParts } from '../../components/road/placeNames';
+import { Notice } from '../../components/ui/Notice';
 import { SendIcon, NavigateIcon } from '../../components/ui/icons';
 import type { ChatMessage } from '../../types';
 import { FIRST_QUESTIONS } from './questions';
@@ -95,6 +97,20 @@ export function Chat({ chat }: { chat: ReturnType<typeof useChat> }) {
 function Turn({ message, live, onRetry }: { message: ChatMessage; live: boolean; onRetry?: () => void }) {
   const startTrip = useStartTrip();
   const intent = message.navigationIntent;
+  const [locating, setLocating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const go = async (origin: string, destination: string) => {
+    setError(null);
+    setLocating(true);
+    try {
+      startTrip(await resolvePlace(origin), destination);
+    } catch (error_) {
+      setError(error_ instanceof Error ? error_.message : String(error_));
+    } finally {
+      setLocating(false);
+    }
+  };
 
   if (message.role === 'user') {
     return (
@@ -120,11 +136,12 @@ function Turn({ message, live, onRetry }: { message: ChatMessage; live: boolean;
           <p key={i} className="whitespace-pre-wrap">{para}</p>
         ))}
       </div>
+      {error && <Notice>{error}</Notice>}
       {intent && (
-        <button type="button" className={`start-line sk-go ${live ? '' : 'sk-past'}`} onClick={() => startTrip(intent.origin, intent.destination)}>
+        <button type="button" className={`start-line sk-go ${live ? '' : 'sk-past'}`} disabled={locating} onClick={() => { void go(intent.origin, intent.destination); }}>
           <span className="min-w-0">
-            <span className="block break-words">{placeParts(intent.origin).name} to {placeParts(intent.destination).name}</span>
-            <span className="block font-sans text-base font-semibold">Start navigation</span>
+            <span className="block break-words">{intent.origin === CURRENT_LOCATION ? 'Your location' : placeParts(intent.origin).name} to {placeParts(intent.destination).name}</span>
+            <span className="block font-sans text-base font-semibold">{locating ? 'Finding your location' : 'Start navigation'}</span>
           </span>
           <NavigateIcon className="size-7 shrink-0" aria-hidden="true" />
         </button>

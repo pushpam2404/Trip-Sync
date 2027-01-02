@@ -24,3 +24,6 @@ export async function getCurrentAddress(): Promise<string> {
   if (!address) { throw new Error('Couldn’t find an address for your location. Type the place instead.'); }
   return address;
 }
+
+/** Leaves a typed place alone and swaps "Current Location" for the user's address. */
+export const resolvePlace = async (place: string): Promise<string> => (place === CURRENT_LOCATION ? getCurrentAddress() : place);
