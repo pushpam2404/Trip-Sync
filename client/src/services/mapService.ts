@@ -136,6 +136,14 @@ export const formatDuration = (seconds: number): string => {
   return m === 0 ? `${h} h` : `${h} h ${m} min`;
 };
 
+const BREAK_EVERY = 2 * 3600;
+const BREAK_LENGTH = 15 * 60;
+
+/** Rest stops for a drive: 15 minutes after every 2 hours, none on arrival. */
+// shortcut: no overnight halt, add one if trips over a day's driving matter
+export const breakSeconds = (driveSeconds: number): number =>
+  Math.max(0, Math.ceil(driveSeconds / BREAK_EVERY) - 1) * BREAK_LENGTH;
+
 // ─── Search ───
 
 const plain = (text: string) => text.normalize('NFD').replaceAll(/[\u0300-\u036f]/g, '');

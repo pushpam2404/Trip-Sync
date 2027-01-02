@@ -4,7 +4,7 @@ import { useNavigation } from '../contexts/NavigationContext';
 import { useTrips } from '../contexts/TripContext';
 import { useMap } from '../hooks/useMap';
 import { useDriveRoute } from '../hooks/useDriveRoute';
-import { calculateDistance, formatDistance, formatDuration, reverseGeocode } from '../services/mapService';
+import { breakSeconds, calculateDistance, formatDistance, formatDuration, reverseGeocode } from '../services/mapService';
 import type { WaypointStop } from '../types';
 import type { Fix } from '../components/map/progress';
 import { AddStopSheet } from '../components/map/AddStopSheet';
@@ -109,7 +109,8 @@ export default function NavigationScreen() {
   const metresToNext = step && offRoute ? calculateDistance(position, step.location) : roadToNext;
   const metresLeft = steps?.slice(stepIndex).reduce((sum, s) => sum + s.distance, metresToNext) ?? 0;
   const secondsLeft = route ? route.duration * Math.min(1, metresLeft / Math.max(1, route.distance)) : 0;
-  const arrival = route && new Date(Date.now() + secondsLeft * 1000);
+  const resting = mode === 'train' || mode === 'walking' ? 0 : breakSeconds(secondsLeft);
+  const arrival = route && new Date(Date.now() + (secondsLeft + resting) * 1000);
   const arriveBy = arrival?.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
   const arriveDay = arrival && arrival.toDateString() !== new Date().toDateString() ? arrival.toLocaleDateString('en-IN', { weekday: 'long' }) : null;
   const rerouting = plan !== null && (plan.asked !== waypoints || plan.origin !== origin) && !routeError;
@@ -226,7 +227,7 @@ export default function NavigationScreen() {
         {!(routeError && !route) && (
           <dl className="drive-facts tnum">
             <div>
-              <dt>{arriveDay ? `Arrive ${arriveDay} by` : 'Arrive by'}</dt>
+              <dt>{arriveDay ? `Arrive ${arriveDay} by` : 'Arrive by'}{resting > 0 && `, with ${formatDuration(resting)} of breaks`}</dt>
               <dd className="drive-arrive">{arriveBy ?? <span className="skeleton block h-9 w-32" />}</dd>
             </div>
             <div>

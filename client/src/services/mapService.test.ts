@@ -1,6 +1,6 @@
 import polyline from '@mapbox/polyline';
 import { describe, expect, it } from 'vitest';
-import { calculateDistance, decodeGeometry, formatDistance, formatDuration, parseRoute, toManeuver } from './mapService';
+import { breakSeconds, calculateDistance, decodeGeometry, formatDistance, formatDuration, parseRoute, toManeuver } from './mapService';
 
 const pune = { lat: 18.5204, lng: 73.8567 };
 const mumbai = { lat: 19.076, lng: 72.8777 };
@@ -33,6 +33,15 @@ describe('formatDistance and formatDuration', () => {
     expect(formatDuration(45 * 60)).toBe('45 min');
     expect(formatDuration(2 * 3600)).toBe('2 h');
     expect(formatDuration(8940)).toBe('2 h 29 min');
+  });
+});
+
+describe('breakSeconds', () => {
+  it('adds 15 minutes after every 2 hours, but none on arrival', () => {
+    expect(breakSeconds(0)).toBe(0);
+    expect(breakSeconds(2 * 3600)).toBe(0);
+    expect(breakSeconds(2 * 3600 + 1)).toBe(15 * 60);
+    expect(breakSeconds(9 * 3600)).toBe(60 * 60);
   });
 });
 
