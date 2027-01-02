@@ -109,7 +109,9 @@ export default function NavigationScreen() {
   const metresToNext = step && offRoute ? calculateDistance(position, step.location) : roadToNext;
   const metresLeft = steps?.slice(stepIndex).reduce((sum, s) => sum + s.distance, metresToNext) ?? 0;
   const secondsLeft = route ? route.duration * Math.min(1, metresLeft / Math.max(1, route.distance)) : 0;
-  const arriveBy = route && new Date(Date.now() + secondsLeft * 1000).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  const arrival = route && new Date(Date.now() + secondsLeft * 1000);
+  const arriveBy = arrival?.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+  const arriveDay = arrival && arrival.toDateString() !== new Date().toDateString() ? arrival.toLocaleDateString('en-IN', { weekday: 'long' }) : null;
   const rerouting = plan !== null && (plan.asked !== waypoints || plan.origin !== origin) && !routeError;
   const unreachedStop = plan && routeError && waypoints.length > plan.asked.length ? waypoints.at(-1) : undefined;
   const removeStop = (index: number) => setWaypoints((prev) => prev.filter((_, i) => i !== index));
@@ -224,7 +226,7 @@ export default function NavigationScreen() {
         {!(routeError && !route) && (
           <dl className="drive-facts tnum">
             <div>
-              <dt>Arrive by</dt>
+              <dt>{arriveDay ? `Arrive ${arriveDay} by` : 'Arrive by'}</dt>
               <dd className="drive-arrive">{arriveBy ?? <span className="skeleton block h-9 w-32" />}</dd>
             </div>
             <div>
